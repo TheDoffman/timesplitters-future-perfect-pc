@@ -264,8 +264,8 @@ def test_upgrade_previous_controls_with_newer_input_features(checkout):
     # Historical state: controls/debug/prompts applied before display/textures
     # and the later Mac bring-up patch. Upgrade it with the complete stack.
     for patch in installer.active_patch_paths(PATCHES):
-        if patch.name.endswith(('-mapmaker-responsive-canvas.patch', '-mapmaker-ui-renderer.patch')):
-            continue  # Historical subsets predate the responsive canvas and its renderer dependencies.
+        if '-mapmaker-' in patch.name:
+            continue  # This input snapshot predates MapMaker UI and its omitted scope/display wrappers.
         if patch.name in RENDERER_STARTUP_PATCHES or patch.name in ('2730-pause-glass-texture-copy.patch','2731-pause-glass-placement.patch', '2810-arcade-player-name-anchor.patch', '2815-arcade-marker-name-layout.patch', '3001-host-visibility-queries.patch'):
             continue  # Requires the complete graphics stack installed by the upgrade.
         if '-developer-tools-' in patch.name or patch.name in ('2815-arcade-marker-name-layout.patch','2940-modern-control-presets.patch','2950-controller-deadzones.patch','2955-native-explicit-controller-prompts.patch','2960-keyboard-gameplay-independence.patch','2965-independent-keyboard-actions.patch','2970-active-player-pad-sharing.patch','2990-rollback-control-presets.patch','3010-present-frame-capture.patch','3020-arcade-join-contexts.patch'):
@@ -364,6 +364,8 @@ def test_upgrade_previous_controls_with_newer_input_features(checkout):
         assert '#if defined(_WIN32) || defined(TSFP_RHI_RENDERER)' in text
         assert 'xbox_D3D8PrepareSharedDepthTarget' in text
     assert_current_sharing_installed(checkout)
+    assert b'pc_display_mapmaker_prompt(sub_00081980_gen);' in manual.read_bytes()
+    assert b'pc_display_mapmaker_help(sub_0030B150_gen);' in manual.read_bytes()
     assert b'pc_display_aim_panel(sub_00137010_gen,0x00137010u);' in manual.read_bytes()
     assert b'pc_display_ui(sub_00142D10_gen,0x00142D10u);' in manual.read_bytes()
     assert b'pc_display_ui(sub_0012DBA0_gen,0x0012DBA0u);' in manual.read_bytes()

@@ -1083,3 +1083,16 @@ concatenated body text and identical dispatch/declaration bytes, includes UTF-8
 and an oversized body, then compiles and executes the separated translations.
 Shared register-alias tests cover the accompanying preprocessor selection repair.
 Normal generation/build/gameplay acceptance are recorded separately in STATUS.
+
+## MapMaker release fixtures
+
+See [MapMaker compiler checks](limitless-shared.md#compiler-checks) and
+[Preview publication](../release/releasing.md). The historical controls upgrade
+fixture predates MapMaker patches and their deliberately omitted scope/display
+prerequisites; the full upgrade must install the prompt/help hooks. The lossy
+two-process map transport fixture allows 65 seconds for two revisions and explicit
+consent delays (Windows Sleep can tick at 15.6 ms), with a 70-second process
+watchdog. Production transfer inactivity remains 30 seconds; both installs, exact
+map/music bytes, stale consent rejection and packet-loss coverage remain required.
+Local release validation needs private/pipeline/disasm alongside private/game so
+classification tests run rather than skip.

@@ -70,7 +70,7 @@ def test_map_transport(tmp_path,mode,size,choice):
         guest=subprocess.Popen([str(exe),'guest',*common],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,**flags);processes.append(guest)
         outputs=[]
         for process in processes:
-            out,err=process.communicate(timeout=25);outputs.append((process.returncode,out,err))
+            out,err=process.communicate(timeout=70);outputs.append((process.returncode,out,err))
         assert not failures,failures
         assert all(code==0 and 'PASS:' in out for code,out,_ in outputs),outputs
         if mode=='online':assert 1 in forwarded and 2 in forwarded and 3 in forwarded

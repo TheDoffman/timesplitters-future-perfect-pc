@@ -61,7 +61,9 @@ int main(int argc,char **argv)
     if(host)CHECK(generation);
     unsigned approvals=0;uint64_t asked=0;
     unsigned rounds=0;uint64_t started=net_milliseconds(),completed=0;
-    while(net_milliseconds()-started<20000u) {
+    /* Two revisions may each use the production 30-second inactivity budget,
+     * plus the explicit consent delays. Windows Sleep(2) can tick at 15.6ms. */
+    while(net_milliseconds()-started<65000u) {
         args[0]=socket_id;args[1]=addr(1000);args[2]=1;args[3]=0;args[4]=0;args[5]=0;
         CHECK(call(0x431866)==UINT32_MAX); /* extensions are consumed before Xbox's one-byte receive limit */
         if(!host) {
