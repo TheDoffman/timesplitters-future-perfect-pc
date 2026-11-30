@@ -48835,3 +48835,24 @@ downloaded171706126bytes and verified SHA256
 8853be3454fdb9b696f79717e43b92c5d17e4ed54b3ca30e636f5beb7dcc0025.
 Record: logs/stable-public-preview-download-verified.json. Personal installation
 was inspected read-only; no installed game, launcher, preferences or saves changed.
+
+## Automatic game and Preview release detection (2026-11-30)
+
+User requested automatic detection of new versions/Preview builds. Focused branch
+fix/launcher-auto-update-checks starts from43c3d4457 because the user is running
+the unmerged MapMaker launcher and those controls must be retained. Shared
+ReleaseCheckSchedule adds monotonic five-minute/single-flight policy. Windows
+and native Mac/Linux timer/activation adapters refresh the same verified catalog;
+new Preview tracks appear without switching, and the selected track's newer
+build updates its existing install action. Startup/manual checks remain. Game
+installation stays opt-in; launcher self-update remains its startup workflow.
+
+Background offline errors keep prior catalog/action/notices; busy/gameplay and
+render fixtures defer/skip. Window close stops polling and cancels requests.
+Native checking guards include both appearance menu and actual shared picker.
+Windows build/test passed before the final fixture timing hardening; real WPF
+HTTP fixture verified new-track discovery, selected MapMaker build updates,
+focus throttling, offline retention and no asset download/installation. Shared
+fake-clock schedule contract passed. Final clean build and native Mac/Linux host
+checks are recorded below when complete. No published asset replaced and the
+user's D: installation has not been modified by this development build.

@@ -158,6 +158,8 @@ namespace TimeSplitters.Launcher
         bool pendingCrash;
         bool gameMonitoring;
         System.Windows.Threading.DispatcherTimer sessionTimer;
+        System.Windows.Threading.DispatcherTimer releaseTimer;
+        readonly ReleaseCheckSchedule releaseChecks;
         CancellationTokenSource maintenanceStop, updateStop;
         Func<Task> retryOperation;
         bool closeAfterTransfer;
@@ -181,9 +183,9 @@ namespace TimeSplitters.Launcher
         public void SetStatus(string value) { Text("StatusText", LocalReleaseSource.Decorate(value));if(Appearance!=null)Appearance.RefreshState(); }
         public LauncherWindow(string path, bool preview)
             : this(path,preview,new ReleaseClient()) { }
-        internal LauncherWindow(string path,bool preview,ReleaseClient releases)
+        internal LauncherWindow(string path,bool preview,ReleaseClient releases,ReleaseCheckSchedule checks=null)
         {
-            root = path; previewMode = preview; client = releases;
+            root = path; previewMode = preview; client = releases;releaseChecks=checks??new ReleaseCheckSchedule();
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Launcher.xaml"))
                 Window = (Window)XamlReader.Load(stream);
             textureUpdatesState=new TextureUpdateCheck(root);textureUpdatesState.Changed+=()=>Ui.Post(TextureCheckChanged);
@@ -254,8 +256,8 @@ namespace TimeSplitters.Launcher
             Button("RecoveryRepairButton").Click+=(s,e)=>ShowMaintenance(false);
             Button("RecoveryLogsButton").Click+=(s,e)=> {if(!previewMode)OpenFolder(".launcher");};
             Button("OpenDataButton").Click+=(s,e)=> {if(!previewMode)OpenFolder("Data");};
-            Window.Closed += (s,e)=> { closed=true;textureUpdatesState.Dispose(); if(consolePage!=null)consolePage.Dispose(); if(sessionTimer!=null)sessionTimer.Stop();if(issuesTimer!=null)issuesTimer.Stop();lifetime.Cancel(); client.Dispose(); };
-            Window.Activated+=async(s,e)=>{if(KnownIssuesVisible())await RefreshKnownIssues(false);};
+            Window.Closed += (s,e)=> { closed=true;releaseChecks.Stop();if(releaseTimer!=null)releaseTimer.Stop();textureUpdatesState.Dispose(); if(consolePage!=null)consolePage.Dispose(); if(sessionTimer!=null)sessionTimer.Stop();if(issuesTimer!=null)issuesTimer.Stop();lifetime.Cancel(); client.Dispose(); };
+            Window.Activated+=async(s,e)=>{if(!previewMode)await Check(true);if(KnownIssuesVisible())await RefreshKnownIssues(false);};
             if (previewMode)
             {
                 SetChannels(new[]{new Release {Tag="v0.4.0-story-coop.1",Channel="story-coop",ChannelName="Story Co-op Preview"}},"story-coop");
@@ -302,6 +304,9 @@ namespace TimeSplitters.Launcher
                 try { await Task.Run(() => Core.CleanupGameAfterStartup(root)); }
                 finally { busy = false; }
                 await textureUpdatesState.StartAfter(Check());
+                if(closed)return;
+                releaseTimer=new System.Windows.Threading.DispatcherTimer {Interval=ReleaseCheckSchedule.WakeInterval};
+                releaseTimer.Tick+=async(sender,args)=>await Check(true);releaseTimer.Start();
                 string result = Core.PathIn(root, ".launcher/last-result.txt");
                 if (File.Exists(result)) { SetStatus(File.ReadAllText(result)); File.Delete(result); }
                 string selfResult = Core.PathIn(root, ".launcher/self-last-result.txt");
@@ -789,45 +794,66 @@ namespace TimeSplitters.Launcher
         {
             return GameChannels.CanInstall(available,installed);
         }
-        async Task Check()
+        async Task Check() { await Check(false); }
+        async Task Check(bool automatic)
         {
-            if (busy || checking) return;
-            ClearRecovery();checking = true; available = null;
-            GameUpdateNotice.Publish(root,null,SelectedGameChannel);
-            Refresh();
-            ShowUpdateState(UpdatePresentationState.Checking);
-            Text("ReleaseTitle", "Checking for updates…");
-            Text("ReleaseDescription", "Looking for published " + GameChannels.Name(SelectedGameChannel) + " releases on GitHub.");
-            SetStatus("Checking GitHub Releases…");
-            using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token))
-            {
-                timeout.CancelAfter(TimeSpan.FromSeconds(25));
-                try
-                {
-                    string selected=SelectedGameChannel;
-                    var catalog=await client.ReadGameCatalog(timeout.Token);
-                    AppearanceOffline=false;SetChannels(catalog,selected);available=GameChannels.Select(catalog,selected);
-                    GameUpdateNotice.Publish(root,available,selected);
-                    if (available == null)
-                    {
-                        ShowUpdateState(UpdatePresentationState.Empty);
-                        Text("ReleaseTitle", PreviewChannel ? "No compatible release yet." : "No stable release yet.");
-                        Text("ReleaseDescription", PreviewChannel ? "A verified package for this testing channel will appear here." : "Stable excludes test builds. Choose Preview and a testing track to opt into testing.");
-                        SetStatus(gameInstalled ? "Your installed game is available offline." : "No compatible published release was found for this channel.");
-                    }
-                    else
-                    {
-                        bool newer = CanUpdate();
-                        ShowUpdateState(newer?UpdatePresentationState.Available:UpdatePresentationState.Ready);
-                        Text("ReleaseTitle", newer ? available.Tag + " is ready." : "You're on the latest release.");
-                        Text("ReleaseDescription", newer ? "Published on GitHub · " + (available.Size / 1048576.0).ToString("0.0") + " MB\n" + (gameInstalled ? "Update available." : "Install the game runtime, then import your game data.") : "The installed game is up to date. Check release notes for details.");
-                        SetStatus(newer ? "Release available. Select " + (gameInstalled ? "Update" : "Install") + " to download and verify." : "Ready.");
-                    }
+            if (!releaseChecks.TryBegin(automatic,!previewMode && !closed && !busy && !checking &&
+                (!automatic || (!gameMonitoring && !Core.GameRunning())))) return;
+            checking = true;
+            try {
+                if(!automatic) {
+                    ClearRecovery();available = null;
+                    GameUpdateNotice.Publish(root,null,SelectedGameChannel);
+                    ShowUpdateState(UpdatePresentationState.Checking);
+                    Text("ReleaseTitle", "Checking for updates…");
+                    Text("ReleaseDescription", "Looking for published " + GameChannels.Name(SelectedGameChannel) + " releases on GitHub.");
+                    SetStatus("Checking GitHub Releases…");
                 }
-                catch (OperationCanceledException) { if (!lifetime.IsCancellationRequested) { AppearanceOffline=true;Text("ReleaseTitle", "Release check timed out."); Text("ReleaseDescription", "Your installed game is available offline. Check again when connected."); ShowRecovery(new TimeoutException("Release check timed out."),Check,false); } }
-                catch (Exception ex) { AppearanceOffline=true;Text("ReleaseTitle", "Update check failed."); Text("ReleaseDescription", "Your installed game is available offline. Try checking again later."); Fail(ex);ShowRecovery(ex,Check,false); }
+                Refresh();
+                using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token))
+                {
+                    timeout.CancelAfter(TimeSpan.FromSeconds(25));
+                    try
+                    {
+                        string selected=SelectedGameChannel;
+                        var catalog=await client.ReadGameCatalog(timeout.Token);
+                        if(closed || lifetime.IsCancellationRequested)return;
+                        AppearanceOffline=false;SetChannels(catalog,selected);available=GameChannels.Select(catalog,selected);
+                        GameUpdateNotice.Publish(root,available,selected);
+                        if (available == null)
+                        {
+                            ShowUpdateState(UpdatePresentationState.Empty);
+                            Text("ReleaseTitle", PreviewChannel ? "No compatible release yet." : "No stable release yet.");
+                            Text("ReleaseDescription", PreviewChannel ? "A verified package for this testing channel will appear here." : "Stable excludes test builds. Choose Preview and a testing track to opt into testing.");
+                            SetStatus(gameInstalled ? "Your installed game is available offline." : "No compatible published release was found for this channel.");
+                        }
+                        else
+                        {
+                            bool newer = CanUpdate();
+                            ShowUpdateState(newer?UpdatePresentationState.Available:UpdatePresentationState.Ready);
+                            Text("ReleaseTitle", newer ? available.Tag + " is ready." : "You're on the latest release.");
+                            Text("ReleaseDescription", newer ? "Published on GitHub · " + (available.Size / 1048576.0).ToString("0.0") + " MB\n" + (gameInstalled ? "Update available." : "Install the game runtime, then import your game data.") : "The installed game is up to date. Check release notes for details.");
+                            SetStatus(newer ? "Release available. Select " + (gameInstalled ? "Update" : "Install") + " to download and verify." : "Ready.");
+                        }
+                    }
+                    catch (Exception ex) { ReleaseCheckFailed(ex,automatic); }
+                }
+            } finally {checking = false;releaseChecks.Complete();if(!closed)Refresh();}
+        }
+        void ReleaseCheckFailed(Exception error,bool automatic)
+        {
+            if(closed || lifetime.IsCancellationRequested)return;
+            if(automatic){Program.Log(root,"Automatic release check deferred: "+error.GetType().Name);return;}
+            AppearanceOffline=true;
+            if(error is OperationCanceledException) {
+                Text("ReleaseTitle", "Release check timed out.");
+                Text("ReleaseDescription", "Your installed game is available offline. Check again when connected.");
+                ShowRecovery(new TimeoutException("Release check timed out."),Check,false);
+            } else {
+                Text("ReleaseTitle", "Update check failed.");
+                Text("ReleaseDescription", "Your installed game is available offline. Try checking again later.");
+                Fail(error);ShowRecovery(error,Check,false);
             }
-            checking = false; Refresh();
         }
         async Task Import(bool folder)
         {

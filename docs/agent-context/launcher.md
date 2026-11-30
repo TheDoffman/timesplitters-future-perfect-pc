@@ -989,4 +989,4 @@ their licenses and receipt. Package metadata lists both backends and the default
 The GPU Vulkan loader/driver remains system-owned. See
 [Windows Vulkan](../players/windows-vulkan.md).
 
-[Music bundles](map-transfer.md); [Preview launcher requirement](../release/releasing.md).
+[Music bundles](map-transfer.md); [automatic release checks](release-auto-checks.md).
