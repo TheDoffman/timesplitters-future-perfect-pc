@@ -29,3 +29,10 @@ Stopwatch time; no test environment switch changes their real interval.
 
 Build with the existing Windows/native launcher builders and host tests. See
 [STATUS](../project/STATUS.md) for measured host results and publication state.
+
+
+PR633's inherited game-package fixtures must create verified synthetic DXC and
+SPIRV-Cross pins in the shared _fixture helper. Both normal and compile-only
+package tests use that helper; keep the real file verifiers active. Setup in
+only the normal test left local-preview pins missing and referenced helper-local
+put/upstream names outside their scope. No production packager guard changed.

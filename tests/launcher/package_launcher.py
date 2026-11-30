@@ -108,6 +108,29 @@ class LauncherPackaging(unittest.TestCase):
                          'third_party/ffmpeg/bin/swresample-6.dll']:
             put(upstream / relative)
         put(root / 'ProgramFiles/Microsoft Visual Studio/2022/Test/VC/Redist/MSVC/1/x64/Microsoft.VC143.CRT/vcruntime140.dll')
+        # Keep the real pinned-file verifier active in this synthetic package.
+        dxc = upstream / 'third_party/dxc'
+        dxc_hashes = {}
+        for relative in DXC_FILES:
+            path = dxc / relative
+            put(path)
+            dxc_hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+        pin = {'version': 'fixture', 'sha256': hashlib.sha256(b'fixture archive').hexdigest()}
+        (root / 'config/build').mkdir(parents=True)
+        (root / 'config/build/dxc-windows.json').write_text(json.dumps(pin))
+        (dxc / 'receipt.json').write_text(json.dumps({'archive_sha256': pin['sha256'], 'files': dxc_hashes}))
+        # Exercise the real OpenGL source verifier without downloading dependencies.
+        cross = root / 'external/spirv-cross'
+        cross_hashes = {}
+        for relative in (*package.spirv_cross.SOURCES, 'LICENSE', 'spirv_glsl.hpp', 'spirv_cross.hpp'):
+            path = cross / relative
+            put(path)
+            cross_hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+        cross_pin = {'commit': 'fixture', 'sha256': hashlib.sha256(b'cross archive').hexdigest()}
+        (root / 'config/build/spirv-cross.json').write_text(json.dumps(cross_pin))
+        (cross / 'receipt.json').write_text(json.dumps({
+            'commit': cross_pin['commit'], 'archive_sha256': cross_pin['sha256'], 'files': cross_hashes}))
+        (root / 'build/windows/CMakeCache.txt').write_text('XBOXRECOMP_VULKAN:BOOL=ON\n')
         return key, dds, discord_default
 
     def test_manifest_and_user_data_exclusion(self):
@@ -115,41 +138,6 @@ class LauncherPackaging(unittest.TestCase):
             root = Path(directory)
             key, dds, discord_default = self._fixture(root)
             icon_credit = (ROOT / 'assets/ui/input-icons/ATTRIBUTION.md').read_bytes()
-            (root / 'assets/ui/input-icons/ATTRIBUTION.md').write_bytes(icon_credit)
-            (root / 'config/pc-discord.default.ini').write_bytes(discord_default)
-            (root / 'config/pc-discord.ini').write_text('TSFP_DISCORD_V1 1 999999999999999999\n')
-            manifest_path = root / 'build/launcher/Support/Launcher/manifest.json'
-            manifest_path.parent.mkdir(parents=True, exist_ok=True)
-            manifest_path.write_text(json.dumps({'schema': 1, 'version': '1.1.0', 'files': {}}))
-            for relative in ['LICENSE', 'LICENSE.upstream-MIT', 'NOTICE', 'LICENSES/LGPL-2.1.txt',
-                             'third_party/SDL/LICENSE.txt', 'third_party/ffmpeg/LICENSE.txt',
-                             'third_party/ffmpeg/bin/avcodec-62.dll', 'third_party/ffmpeg/bin/avutil-60.dll',
-                             'third_party/ffmpeg/bin/swresample-6.dll']:
-                put(upstream / relative)
-            put(root / 'ProgramFiles/Microsoft Visual Studio/2022/Test/VC/Redist/MSVC/1/x64/Microsoft.VC143.CRT/vcruntime140.dll')
-            # Keep the real pinned-file verifier active in this synthetic package.
-            dxc = upstream / 'third_party/dxc'
-            dxc_hashes = {}
-            for relative in DXC_FILES:
-                path = dxc / relative
-                put(path)
-                dxc_hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
-            pin = {'version': 'fixture', 'sha256': hashlib.sha256(b'fixture archive').hexdigest()}
-            (root / 'config/build').mkdir(parents=True)
-            (root / 'config/build/dxc-windows.json').write_text(json.dumps(pin))
-            (dxc / 'receipt.json').write_text(json.dumps({'archive_sha256': pin['sha256'], 'files': dxc_hashes}))
-            # Exercise the real OpenGL source verifier without downloading dependencies.
-            cross = root / 'external/spirv-cross'
-            cross_hashes = {}
-            for relative in (*package.spirv_cross.SOURCES, 'LICENSE', 'spirv_glsl.hpp', 'spirv_cross.hpp'):
-                path = cross / relative
-                put(path)
-                cross_hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
-            cross_pin = {'commit': 'fixture', 'sha256': hashlib.sha256(b'cross archive').hexdigest()}
-            (root / 'config/build/spirv-cross.json').write_text(json.dumps(cross_pin))
-            (cross / 'receipt.json').write_text(json.dumps({
-                'commit': cross_pin['commit'], 'archive_sha256': cross_pin['sha256'], 'files': cross_hashes}))
-            (root / 'build/windows/CMakeCache.txt').write_text('XBOXRECOMP_VULKAN:BOOL=ON\n')
             with mock.patch.object(package, 'ROOT', root), \
                     mock.patch.object(sys, 'argv', ['package-release.py', '--version', 'v1.2.3']), \
                     mock.patch.dict(os.environ, {'ProgramFiles': str(root / 'ProgramFiles')}), \
