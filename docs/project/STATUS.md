@@ -47501,3 +47501,27 @@ Ignored receipts: `logs/332-measurements.json`, `logs/332-cadence-tests.log`,
 `logs/online-bots-issue332-community9/community-route.json` and
 `logs/online-bots-issue332-community11/community-route.json`. The exploratory
 probe scripts are ignored and are not maintained acceptance tooling.
+
+## Launcher1.8.2 publication preparation (2026-11-30)
+
+User requested publishing Windows/Mac/Linux automatic checks and updating the
+existing D: copy while preserving all maps, saves and settings. Version1.8.2
+was unused in the release catalog. release/launcher-1.8.2 starts from main
+bf03b3d82. A scoped three-way patch brings launcher/launcher-test changes from
+PR633's lineage; it does not merge the experimental game branch or move its
+published tag/assets. Main's Home update/current-Play behavior, console colors,
+focus fixes and status-row layout are preserved. Overlapping native UI guards
+and tests were combined. Launcher version is numeric1.8.2; reviewed notes cover
+auto checks, MapMaker map/music UI and additional launcher changes since1.8.1.
+
+Windows candidate build/test passed in62.56seconds, including the real HTTP
+automatic-discovery case and current main's UI contracts. Official four-platform
+CI must pass before main integration/publication; this is not a published build.
+Root D: game's current version/channel and every personal file will be measured
+at installation time, backed up and reverified after a launcher-only update.
+
+PR633 itself is still separate against feature/mapmaker-upstream. Its Scope
+failure came from an obsolete five-topic context-reader allowlist rejecting
+that branch's supported seven-topic manifest. The targeted fix explicitly
+admits limitless/mapmaker-canvas without loosening path/size/redirect guards;
+all seven Node tests pass. That branch is being revalidated rather than bypassed.

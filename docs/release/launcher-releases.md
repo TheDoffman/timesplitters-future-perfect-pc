@@ -1,10 +1,11 @@
 # One launcher release for Windows, Mac and Linux
 
-The next Stable launcher is **1.8.1**, a maintenance update to make game updates
-visible on Home while retaining **Play current version**. Reviewed notes are in
-`notes/launcher-v1.8.1.md`. Publish through the four-platform workflow after its
-version PR reaches main, then verify all22 assets, aliases and Linux installer.
-Game **0.7.2** remains unchanged. Published launcher1.8.0 is immutable.
+The next Stable launcher is **1.8.2**, selected for publication on2026-11-30.
+It adds automatic game/Preview checks and MapMaker launcher controls while keeping
+main's newer console/focus/status fixes. Reviewed notes: `notes/launcher-v1.8.2.md`.
+Publish through the four-platform workflow after its focused launcher-only PR
+reaches main, then verify all22 assets. Game Stable0.7.2 and the opt-in MapMaker
+Preview remain independent; their published binaries/tags are unchanged.
 
 Earlier Stable launcher **1.6.0** included shared
 audio/control settings, independent deadzones and texture/update-notice support.

@@ -1005,7 +1005,9 @@ static class LauncherTests
             string archive = Path.Combine(output, Json.String(metadata, "asset_name"));
             long size = new FileInfo(archive).Length;
             Assert(Core.Hash(archive) == Json.String(metadata, "sha256"));
-            var candidate = ReleaseClient.SelectLauncher(Json.Encode(new[] { SelfRelease(LauncherVersion.Value, false, false, size, "") }), false);
+            bool preview = GameVersion.Parse(LauncherVersion.Value).Pre.Length != 0;
+            var candidate = ReleaseClient.SelectLauncher(Json.Encode(new[] { SelfRelease(LauncherVersion.Value, preview, false, size, "") }), preview);
+            Assert(candidate != null);
             ReleaseClient.VerifyLauncherMetadata(candidate, metadataText);
             var changes = SelfUpdate.Unpack(archive, Path.Combine(temp, "compiled-launcher-payload"), LauncherVersion.Value);
             string root = NewRoot("compiled-launcher-install");

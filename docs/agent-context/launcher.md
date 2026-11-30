@@ -8,11 +8,10 @@ Tests: `test_launcher_release.py`, `test_publish_release.py`; no OS adapter chan
 [Cold startup network ordering and tests](launcher-startup.md). Both launcher
 hosts use shared TextureUpdateCheck.StartAfter; request ordering changes only.
 
-Launcher1.8.1 prepares the merged Home Update now / Play current version fix
-since published1.8.0. Game stays0.7.2. Notes: launcher-v1.8.1.md; policy/host
-checks: launcher-update-action.md. Use the official four-platform workflow after
-main merge; verify22 assets/aliases. Formats and optional textures unchanged.
-[Procedure](../release/launcher-releases.md).
+Launcher1.8.2 adds [automatic game/Preview checks](release-auto-checks.md) and
+MapMaker map/music controls while retaining1.8.1 Home update behavior. Notes:
+launcher-v1.8.2.md. Use the four-platform workflow after main merge; verify all22
+assets. Game releases and selected tracks stay independent.
 
 Renderer restart metadata and shared preference: [in-game flow](opengl-recovery.md#in-game-renderer-restart).
 

@@ -8223,6 +8223,13 @@ none of the renderer entries above is a confirmed diagnosis of that symptom.
 
 ### MAC-062 - Stable and named game release channels
 
+- **Launcher1.8.2 release integration (2026-11-30):** Automatic game/Preview
+  polling from PR633 and MapMaker map/music controls are ported to a focused
+  branch from current main, preserving its Home update, console and focus fixes.
+  Shared policy/native adapters included; game runtime changes remain on the
+  MapMaker branch. Windows release-candidate regressions pass. Four-platform
+  native CI/package acceptance pending; see STATUS. No new OS capability added.
+
 - **Status:** Awaiting validation
 - **PC behavior:** Launcher 1.3.0 chooses Stable or a named opt-in game preview,
   keeps launcher updates independent, and confirms return to a lower Stable game.

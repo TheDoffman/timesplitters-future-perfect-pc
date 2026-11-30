@@ -30,6 +30,14 @@ public static class LauncherSharedUiChecks
         return LogicalTreeHelper.GetChildren(root).OfType<Element>().SelectMany(c=>new[]{c}.Concat(All(c)));
 #endif
     }
+    static bool Shown(Element view)
+    {
+#if MACOS || LINUX
+        return view.IsVisible;
+#else
+        return view.Visibility==Visibility.Visible;
+#endif
+    }
     static T Find<T>(Element root,string name) where T:Element { return All(root).OfType<T>().Single(c=>c.Name==name); }
     public static void ConsolePresentation()
     {
@@ -148,6 +156,24 @@ public static class LauncherSharedUiChecks
                 }finally{window.Close();}
             });
 #endif
+            Test("automatic release checks share focus deadlines, defer busy work and never overlap",()=>{
+                var now=TimeSpan.Zero;var checks=new ReleaseCheckSchedule(()=>now);
+                Need(!checks.TryBegin(true,true),"Background request ran before startup checking");
+                Need(checks.TryBegin(false,true),"Startup/manual check was blocked");
+                now=TimeSpan.FromMinutes(8);
+                Need(!checks.TryBegin(true,true)&&!checks.TryBegin(false,true),"Overlapping release request started");
+                checks.Complete();now+=TimeSpan.FromMinutes(4);
+                Need(!checks.TryBegin(true,true),"Focus bypassed the polling interval");
+                now+=TimeSpan.FromMinutes(1);
+                Need(!checks.TryBegin(true,false),"Download/game activity did not defer checking");
+                Need(checks.TryBegin(true,true),"Deferred check did not resume when idle");
+                checks.Complete();
+                Need(checks.TryBegin(false,true),"Manual refresh could not bypass the deadline");
+                checks.Complete();now+=ReleaseCheckSchedule.Interval;
+                Need(checks.TryBegin(true,true),"A failed/manual attempt prevented the next periodic check");
+                checks.Stop();checks.Complete();now+=ReleaseCheckSchedule.Interval;
+                Need(!checks.TryBegin(true,true)&&!checks.TryBegin(false,true),"Closed launcher started another request");
+            });
             Test("tutorial spotlight leaves its live target clear and dims the rest",()=>{
                 var shade=new TutorialShade();shade.SetSpotlight(new Rect(10,20,100,40));var mask=shade.Mask(new Size(300,200));
                 Need(!mask.FillContains(new Point(60,40)),"Highlighted control is still covered by the scrim");Need(mask.FillContains(new Point(200,100)),"Background lost its dimming");
@@ -491,6 +517,58 @@ public static class LauncherSharedUiChecks
             });
 #endif
             SaveBackupChecks.Run(root,Test);
+            Test("MapMaker Preview stays opt-in within the existing track picker",()=>{
+                var stable=new Release {Tag="v0.7.2",Channel="stable",ChannelName="Stable"};
+                var preview=new Release {Tag="v0.8.0-mapmaker.1",Channel="mapmaker",ChannelName="MapMaker Preview",IsPreview=true};
+                var catalog=new[]{stable,preview};
+                Need(GameChannels.Select(catalog,"stable")==stable && GameChannels.Select(catalog,"mapmaker")==preview,"MapMaker leaked into Stable selection");
+                var picker=new GameChannelPickerPage();picker.SetReleases(catalog,"stable");
+                Need(!picker.ShowingTracks && picker.Selected=="stable","Preview became the default");
+                picker.Channel.SelectedIndex=1;picker.Track.SelectedItem=picker.Track.Items.Cast<GameChannelChoice>().Single(c=>c.Id=="mapmaker");
+                Need(picker.Selected=="mapmaker" && picker.ShowingTracks,"Named MapMaker track missing");
+                picker.Channel.SelectedIndex=0;Need(picker.Selected=="stable" && picker.LastPreview=="mapmaker","Returning to Stable changed track behavior");
+                Need(GameChannels.CanInstall(stable,preview.Tag),"Stable return blocked by the newer Preview version");
+                Need(GameUpdateNotice.Encode(stable.Tag,preview,"stable",123)=="","Stable game advertised the Preview");
+            });
+            MapTransferChecks.Run(root,Test);
+            Test("save manager lists MapMaker maps and only exports valid ones",()=>{
+                string folder=MapTransferChecks.Fixture(root,"maps-page");string saves=Core.PathIn(folder,LauncherPlatform.Saves(folder));
+                string dir=Path.Combine(saves,"UserData","45410066",MapTransfer.DirectoryName("MapMaker: Arena"));Directory.CreateDirectory(dir);
+                File.WriteAllBytes(Path.Combine(dir,"anicemap.mkr"),MapTransferChecks.Map("Arena",12));File.WriteAllBytes(Path.Combine(dir,"SaveMeta.xbx"),System.Text.Encoding.Unicode.GetBytes("﻿Name=MapMaker: Arena\r\n"));
+                var page=new SavesPage(folder,false);var maps=Find<ComboBox>(page.View,"MapChoices");
+                Need(maps.Items.Count==1 && ((MapEntry)maps.SelectedItem).Name=="Arena" && page.ExportMap.IsEnabled,"Map list or export action missing");
+                Need(Find<TextBlock>(page.View,"MapDetails").Text.Contains("12 pieces"),"Map details missing");
+                Need(!Shown(page.IncludeMapMusic),"Stock map showed a music export option");
+                File.WriteAllBytes(Path.Combine(dir,"anicemap.mkr"),MapTransferChecks.MusicalMap("Arena","song.wav"));page.Reload();
+                Need(Shown(page.IncludeMapMusic),"Custom music export option missing");
+                File.WriteAllBytes(Path.Combine(dir,"anicemap.mkr"),MapTransferChecks.Map("Arena",12));page.Reload();
+                Need(!Shown(page.IncludeMapMusic),"Music export option stayed visible after switching to stock music");
+                string picked=null;page.PickMapExportFile=name=>{picked=name;return System.Threading.Tasks.Task.FromResult<string>(null);};
+                Click(page.ExportMap);Need(picked=="Arena.tsmap" && !Directory.Exists(Core.PathIn(folder,MapTransfer.ExportFolder)),"Cancelled export wrote a file");
+                Click(page.ImportMap);Need(Find<TextBlock>(page.View,"SaveManagerStatus").Text.Contains("not available"),"Import without a picker not explained");
+                var preview=new SavesPage(folder,true);Need(Find<ComboBox>(preview.View,"MapChoices").Items.Count==0,"Preview listed real maps");
+                File.WriteAllBytes(Path.Combine(dir,"anicemap.mkr"),new byte[100]);page.Reload();Need(!page.ExportMap.IsEnabled && Find<TextBlock>(page.View,"MapDetails").Text.Contains("cannot be exported"),"Damaged map offered for export");
+            });
+            MusicLibraryChecks.Run(root,Test);
+            Test("save manager lists imported music and confirms removal",()=>{
+                string folder=MusicLibraryChecks.Fixture(root,"music-page");
+                var page=new SavesPage(folder,false);var tracks=Find<ComboBox>(page.View,"MusicChoices");
+                Need(tracks.Items.Count==0 && !page.RemoveMusic.IsEnabled && Find<TextBlock>(page.View,"MusicDetails").Text.Contains("No imported music"),"Empty music folder not explained");
+                Click(page.ImportMusic);Need(Find<TextBlock>(page.View,"SaveManagerStatus").Text.Contains("not available"),"Import without a picker not explained");
+                bool asked=false;page.PickMusicFiles=()=>{asked=true;return System.Threading.Tasks.Task.FromResult<string[]>(null);};
+                Click(page.ImportMusic);Need(asked && !Directory.Exists(MusicLibrary.Folder(folder)),"Cancelled music import wrote a folder");
+                Directory.CreateDirectory(MusicLibrary.Folder(folder));
+                File.WriteAllBytes(Path.Combine(MusicLibrary.Folder(folder),"Theme.wav"),MusicLibraryChecks.Wav());File.WriteAllBytes(Path.Combine(MusicLibrary.Folder(folder),"Boss.mp3"),MusicLibraryChecks.Mp3(true));
+                File.WriteAllText(Path.Combine(MusicLibrary.Folder(folder),"readme.txt"),"not music");
+                page.Reload();
+                Need(tracks.Items.Count==2 && ((MusicTrack)tracks.SelectedItem).Name=="Boss.mp3" && page.RemoveMusic.IsEnabled,"Music list or removal action missing");
+                Need(Find<TextBlock>(page.View,"MusicDetails").Text.Contains("MP3"),"Track details missing");
+                string recycled=null;page.RecycleMusic=p=>{recycled=p;};
+                Click(page.RemoveMusic);Need(Find<Button>(page.View,"ConfirmMusicRemove")!=null,"Removal did not ask for confirmation");
+                Click(Find<Button>(page.View,"CancelMusicRemove"));Need(recycled==null && File.Exists(Path.Combine(MusicLibrary.Folder(folder),"Boss.mp3")),"Cancelled removal changed music");
+                var preview=new SavesPage(folder,true);Need(Find<ComboBox>(preview.View,"MusicChoices").Items.Count==0,"Preview listed real music");
+                Click(preview.ImportMusic);Need(Find<TextBlock>(preview.View,"SaveManagerStatus").Text.Contains("Preview"),"Preview import not explained");
+            });
             Test("complete language packs save, cancel, launch and restore English",()=>{
                 string folder=Path.Combine(root,"languages");Directory.CreateDirectory(folder);
                 File.WriteAllText(Path.Combine(folder,"BUILD.json"),"{\"language_packs\":true}");

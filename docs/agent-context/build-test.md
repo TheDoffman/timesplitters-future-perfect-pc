@@ -1023,7 +1023,7 @@ Physics: [checks](build-test-details.md#guest-physical-state-regression).
 [Story flag and Clang fixtures](build-test-details.md#story-release-flag-regression).
 
 [Languages](launcher.md#complete-game-language-packs-discussion-263).
-[UI](launcher.md), [exit](pause-settings.md).
+[UI checks](release-auto-checks.md), [exit](pause-settings.md).
 
 [2x](original-upscale.md).
 
@@ -1038,4 +1038,4 @@ Coronas: [tests](hud-sizing.md#world-light-coronas).
 
 [Linux ARM64 build/tests](build-test-continuation.md#linux-arm64).
 
-[Linux installer and CPU selection](linux-launcher-architecture.md).
+[Linux installer/CPU](linux-launcher-architecture.md).

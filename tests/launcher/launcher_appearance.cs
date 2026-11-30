@@ -17,11 +17,18 @@ using TimeSplitters.Launcher;
 public static class LauncherAppearanceChecks
 {
     sealed class Endpoint:HttpMessageHandler {
-        public int Assets;public bool Offline;
+        public int Assets,CatalogRequests;public bool Offline,IncludePreview;
+        public string PreviewTag="v9.1.0-mapmaker.1";
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token){
             if(Offline)return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
             string tag="v9.0.0",name="TimeSplitters-Future-Perfect-PC-"+tag+"-windows-x64.zip";
-            if(request.RequestUri.AbsolutePath.EndsWith("/releases"))return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(Json.Encode(new[]{new {tag_name=tag,prerelease=false,draft=false,body="Fixture release",assets=new[]{new {name=name,state="uploaded",size=12,digest="sha256:"+new string('a',64),browser_download_url=ReleaseClient.ReleasesPage+"/download/"+tag+"/"+name}}}}))});
+            if(request.RequestUri.AbsolutePath.EndsWith("/releases")){
+                CatalogRequests++;
+                var records=new System.Collections.Generic.List<object>{new {tag_name=tag,prerelease=false,draft=false,body="Fixture release",assets=new[]{new {name=name,state="uploaded",size=12,digest="sha256:"+new string('a',64),browser_download_url=ReleaseClient.ReleasesPage+"/download/"+tag+"/"+name}}}};
+                string previewAsset="TimeSplitters-Future-Perfect-PC-"+PreviewTag+"-windows-x64.zip";
+                if(IncludePreview)records.Add(new {tag_name=PreviewTag,prerelease=true,draft=false,body="Fixture preview",assets=new[]{new {name=previewAsset,state="uploaded",size=12,digest="sha256:"+new string('a',64),browser_download_url=ReleaseClient.ReleasesPage+"/download/"+PreviewTag+"/"+previewAsset}}});
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(Json.Encode(records))});
+            }
             Assets++;return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new ByteArrayContent(Encoding.UTF8.GetBytes("bad-package!"))});
         }
     }
@@ -54,8 +61,10 @@ public static class LauncherAppearanceChecks
     static void CoreRun(){
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
         string root=Path.Combine(Path.GetTempPath(),"tsfp-working-appearance-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(root);
-        var endpoint=new Endpoint();var client=new ReleaseClient(endpoint);var ui=new LauncherWindow(root,false,client);new LauncherAppearance(ui);
+        var now=TimeSpan.Zero;var schedule=new ReleaseCheckSchedule(()=>now);
+        var endpoint=new Endpoint();var client=new ReleaseClient(endpoint);var ui=new LauncherWindow(root,false,client,schedule);new LauncherAppearance(ui);
         try{
+            Need(ui.Window.Title=="TimeSplitters — Launcher "+LauncherVersion.Value,"Window title does not identify the running launcher version");
             var focusButton=new Button {Content="Menu option",Style=(Style)ui.Window.FindResource(typeof(Button))};
             var focusWindow=new Window {Content=focusButton,Width=240,Height=100,Left=-20000,Top=-20000,WindowStartupLocation=WindowStartupLocation.Manual};
             try{focusWindow.Show();focusWindow.Activate();Need(focusButton.Focus(),"menu button lost focusability");focusWindow.UpdateLayout();
@@ -73,6 +82,29 @@ public static class LauncherAppearanceChecks
             Console.WriteLine("PASS working layout: dropdown and disclosure pointer focus keep normal borders; keyboard cues retained");
             var shell=ui.Appearance;Need(!shell.MainAction.IsEnabled,"empty installation offered an enabled launch");
             Await(ui.AppearanceCheck());shell.RefreshState();Need(ui.AppearanceCatalog.Length==1 && shell.MainAction.IsEnabled && ui.AppearanceCommand=="UpdateButton","live catalog did not drive Install");
+            int requests=endpoint.CatalogRequests;
+            Await(ui.AppearanceCheck(true));Need(endpoint.CatalogRequests==requests,"Focus refresh bypassed the interval");
+            endpoint.IncludePreview=true;now+=ReleaseCheckSchedule.Interval;
+            Await(ui.AppearanceCheck(true));
+            Need(ui.AppearanceCatalog.Length==2 && ui.AppearancePicker.Selected=="stable","New Preview track switched the selected channel");
+            Need(ui.AppearancePicker.Track.Items.Cast<GameChannelChoice>().Any(c=>c.Id=="mapmaker"),"New Preview track was not discovered");
+            ui.AppearancePicker.Channel.SelectedIndex=1;
+            Until(()=>!ui.AppearanceChecking);
+            ui.AppearancePicker.Track.SelectedItem=ui.AppearancePicker.Track.Items.Cast<GameChannelChoice>().Single(c=>c.Id=="mapmaker");
+            Until(()=>!ui.AppearanceChecking);
+            endpoint.PreviewTag="v9.1.0-mapmaker.2";now+=ReleaseCheckSchedule.Interval;
+            Await(ui.AppearanceCheck(true));
+            Need(((TextBlock)ui.Window.FindName("ReleaseTitle")).Text.Contains(endpoint.PreviewTag) && ui.AppearancePicker.Selected=="mapmaker","New selected-track build was not offered automatically");
+            string preferences=File.ReadAllText(Core.PathIn(root,".launcher/preferences.json"));
+            Put(root,".launcher/game-update-notice.txt","retained verified update notice");
+            endpoint.Offline=true;now+=ReleaseCheckSchedule.Interval;
+            Await(ui.AppearanceCheck(true));
+            Need(((TextBlock)ui.Window.FindName("ReleaseTitle")).Text.Contains(endpoint.PreviewTag) && ui.AppearanceCommand=="UpdateButton","Background offline check discarded the known update");
+            Need(File.ReadAllText(GameUpdateNotice.Path(root))=="retained verified update notice" && File.ReadAllText(Core.PathIn(root,".launcher/preferences.json"))==preferences,"Background failure changed the notice or track preference");
+            Need(endpoint.Assets==0 && !File.Exists(Core.PathIn(root,"BUILD.json")),"Automatic detection installed or downloaded a game");
+            endpoint.Offline=false;endpoint.IncludePreview=false;
+            ui.AppearancePicker.Channel.SelectedIndex=0;Until(()=>!ui.AppearanceChecking);Await(ui.AppearanceCheck());
+            Console.WriteLine("PASS working layout: periodic Preview discovery/new builds, focus throttle, quiet offline retention and no automatic install");
             Put(root,"Saves/profile","my save");Put(root,"custom.txt","keep");
             Click(shell.MainAction);Until(()=>!ui.AppearanceBusy);Need(endpoint.Assets>0 && ui.AppearanceCommand=="RetryButton","primary did not use actual download/recovery command");
             Need(!File.Exists(Core.PathIn(root,"BUILD.json")) && File.ReadAllText(Core.PathIn(root,"Saves/profile"))=="my save" && File.ReadAllText(Core.PathIn(root,"custom.txt"))=="keep","corrupt download changed installed/personal files");
@@ -82,6 +114,14 @@ public static class LauncherAppearanceChecks
             Console.WriteLine("PASS working layout: real catalog -> Install -> checksum rejection -> Retry; personal files kept");
             endpoint.Offline=true;Await(ui.AppearanceCheck());Need(ui.AppearanceCommand=="RetryButton","offline failure did not retain real recovery");endpoint.Offline=false;
             ui.AppearanceNavigate("Game settings");var settings=ui.AppearanceSettings;Need(settings!=null,"settings were not reachable");
+            // Category buttons are labelled from the real tab headers: MapMaker opens the
+            // MapMaker switches, and Audio still opens Audio & language.
+            var title=Tree(settings.View).OfType<TextBlock>().First(text=>text.Name=="MinimalCategoryTitle");
+            Func<string,Button> category=wanted=>Tree(settings.View).OfType<Button>().First(candidate=>System.Windows.Automation.AutomationProperties.GetName(candidate)==wanted);
+            // Stop at the page: the test window itself is never shown.
+            Func<FrameworkElement,bool> shown=item=>{for(DependencyObject node=item;node!=null && node!=settings.View;node=LogicalTreeHelper.GetParent(node)){var element=node as UIElement;if(element!=null && element.Visibility!=Visibility.Visible)return false;}return true;};
+            Click(category("MapMaker"));Need(title.Text=="MapMaker" && shown(Named<CheckBox>(settings.View,"MapMakerLimits")),"MapMaker switches were not under the MapMaker category");
+            Click(category("Audio & language"));Need(title.Text=="Audio & language" && !shown(Named<CheckBox>(settings.View,"MapMakerLimits")),"Audio category showed MapMaker switches");
             var vsync=Named<CheckBox>(settings.View,"VSync");bool initial=vsync.IsChecked==true;vsync.IsChecked=!initial;
             var back=Tree(settings.View).OfType<Button>().First(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Back to Launcher tools");Click(back);ui.AppearanceNavigate("Game settings");Need(ui.AppearanceSettings==settings && vsync.IsChecked==!initial,"Back lost the native settings draft");
             Click(Named<Button>(settings.View,"SettingsSaveButton"));Need(GameSettings.Load(root,null).VSync==!initial,"real settings did not persist");
