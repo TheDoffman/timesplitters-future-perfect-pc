@@ -22,9 +22,10 @@ platforms in **Preview -> Beta**. Preserve that immutable release; it is not the
 new Stable0.7.0. See [beta scope](online-beta.md), current
 [player instructions](../players/multiplayer.md) and [evidence](../project/STATUS.md).
 
-## MapMaker Preview preparation (2026-11-29)
+## MapMaker Preview publication (2026-11-29)
 
-The local feature/mapmaker-upstream work is prepared as **0.8.0-mapmaker.1**.
+Published [Windows Preview **v0.8.0-mapmaker.1**](https://github.com/TheDoffman/timesplitters-future-perfect-pc/releases/tag/v0.8.0-mapmaker.1)
+from `feature/mapmaker-upstream` at `c9b9b6d312bb92eda9299a1996cf227a28c3b5bb`.
 This uses the existing **Preview > MapMaker** named track. Stable stays on its
 published release and does not automatically select MapMaker. The user's chosen
 workflow is the existing in-place channel switch: saves/settings remain shared,
@@ -33,17 +34,13 @@ copied-save policy. Back up saves before testing and before returning to Stable.
 Use the version selector to switch back through the usual confirmation.
 
 Player notes: [v0.8.0-mapmaker.1](notes/v0.8.0-mapmaker.1.md). The version was
-checked against the public release catalog before local preparation. This preparation targets Windows x64 only; native platform/public WAN
+checked against the public release catalog before publication. This release targets Windows x64 only; native platform/public WAN
 acceptance remains incomplete. MapMaker requires bundled Preview launcher1.8.2-mapmaker.1; first-time testers
 use the portable Preview ZIP, then the existing track updater. No Stable launcher
-assets are replaced. Clean committed/pushed source, reviewed notes,
-matching platform assets and the existing release checks are still required.
-
-```powershell
-# Existing publisher workflow, after source/platform acceptance is complete:
-.\Publish-Release.ps1 -Branch feature/mapmaker-upstream -ChannelName 'MapMaker Preview' -PrepareOnly
-# Review the resulting assets and notes before publication.
-```
+assets were replaced. Clean source, the full regression suite, launcher tests,
+exact-ZIP fresh/upgrade installation, portable Online checks and package integrity
+all passed. The release contains the Windows ZIP, checksum and BUILD.json. Its tag
+is pinned to the tested commit; use a new Preview version for changed builds.
 
 Do not merge the feature into Stable merely to publish its Preview. Named
 previews publish from their selected feature branch and remain prereleases with

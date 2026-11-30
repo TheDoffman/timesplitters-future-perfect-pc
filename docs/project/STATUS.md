@@ -48650,3 +48650,43 @@ Stable launcher publication or main merge is requested. Launcher-only repair of
 this bundled version needs retaining its game ZIP; no standalone launcher tag is
 advertised. Public notes disclose this plus native Mac/Linux/WAN gaps. Existing
 public Stable launcher meets the generic1.3.0 channel-selection requirement.
+
+
+## MapMaker Preview published (2026-11-29)
+
+Public Windows prerelease: [v0.8.0-mapmaker.1](https://github.com/TheDoffman/timesplitters-future-perfect-pc/releases/tag/v0.8.0-mapmaker.1).
+Exact tested/tagged source: c9b9b6d312bb92eda9299a1996cf227a28c3b5bb on
+feature/mapmaker-upstream. Bundled launcher1.8.2-mapmaker.1; no standalone
+launcher release, Stable asset replacement or main merge. Existing Preview >
+MapMaker workflow; first install uses the portable ZIP and its bundled launcher.
+
+Official publisher final gates: Windows game build/native checks passed;
+8892 Python tests passed,62 skipped,127 subtests passed; all launcher build/tests
+passed (verified cached inputs); exact171706126-byte ZIP fresh install and upgrade
+with personal-file preservation passed; portable Python/Tk/HTTPS, invitations,
+directory and three-peer UDP relay passed; package integrity passed. ZIP SHA256:
+8853be3454fdb9b696f79717e43b92c5d17e4ed54b3ca30e636f5beb7dcc0025.
+GitHub uploaded digests match all three validated assets. Published as prerelease
+with latest=false at2026-11-30T04:17:24Z; Latest remained launcher-v1.8.1.
+Reviewed player notes retained, with generated first-download directions corrected
+to use the bundled Preview launcher. No original game data distributed.
+
+Release validation used a clean D: worktree with adequate storage and private
+disassembly fixtures. Early C: disk guards and inherited empty unrelated Sites
+Git overrides were environmental; the publication helper sanitized only those
+Sites overrides. Fresh LF checkout exposed a stale generated2650 patch index,
+which was refreshed. Regression fixture corrections preserve strict production
+behavior: historical inputs predate MapMaker dependencies but the full upgrade
+must install its prompt/help hooks; two lossy transfers get a65-second test cap
+with70-second process watchdog (production inactivity remains30 seconds); the
+produced launcher integration test uses its actual Preview eligibility rather
+than the Stable-only selector. Both affected transport/upgrade groups passed
+13 focused cases; complete launcher tests also passed before the final full run.
+
+Evidence retained locally under D:/CodexBuilds/TSFP-mapmaker-publish/logs:
+mapmaker-preview-public-prepare.log, preview-launcher-all-tests.log,
+mapmaker-preview-draft.log, mapmaker-preview-finalize.log and
+mapmaker-preview-published-verification.json. Earlier failed/interrupted runs are
+retained separately and were not treated as successful release validation.
+MAC-138/139/141/142 native Mac, Linux GPU/public WAN and physical controller
+acceptance gaps remain; Windows publication does not close them.
