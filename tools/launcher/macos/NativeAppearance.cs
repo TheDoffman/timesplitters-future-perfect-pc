@@ -179,7 +179,7 @@ public sealed partial class NativeWindow {
             bool running=owner.AppearanceGameRunning;owner.AppearanceRefreshPlayAvailability(running);bool installed=File.Exists(Core.PathIn(owner.root,LauncherPlatform.GamePath(owner.root)));bool canPlay=owner.Find<Button>("PlayButton").IsEnabled;bool canUpdate=owner.Find<Button>("UpdateButton").IsEnabled;
             string action=running?"●  Playing":owner.operation!=null?Convert.ToString(owner.Find<Button>("PauseDownloadButton").Content):canPlay?"Play":canUpdate?Convert.ToString(owner.Find<Button>("UpdateButton").Content):installed?"Import game data":"Check for updates";
             primary.Content=action.ToUpperInvariant();primary.IsEnabled=!running&&(!owner.busy||owner.operation!=null)&&owner.Find<Button>(PrimaryAction).IsEnabled;primary.Background=Ink(running?"#667583":"#85D4FF");AutomationProperties.SetName(primary,running?"Playing":action);kind.Text=running?"GAME RUNNING":owner.busy?"OPERATION IN PROGRESS":"READY";
-            UpdateVersionMenu();channel.IsEnabled=!owner.busy&&!running;version.Text=InstalledCaption+" ▾";
+            UpdateVersionMenu();channel.IsEnabled=!owner.busy&&!owner.checking&&!running;version.Text=InstalledCaption+" ▾";
             foreach(var pair in navigation)pair.Value.IsEnabled=!owner.busy&&(!running||pair.Key=="Diagnostics"||pair.Key=="Console");
             if(tutorial!=null)tutorial.UpdateSetup(installed,installed&&SetupDataValid(),Directory.Exists(Core.PathIn(owner.root,LauncherPlatform.Data(owner.root))),canUpdate,owner.Find<TextBlock>("StatusText").Text);
             if(replayTutorial!=null)replayTutorial.IsEnabled=!owner.busy&&!running;
@@ -202,7 +202,7 @@ public sealed partial class NativeWindow {
         void Channels(){UpdateVersionMenu();versionMenu.ShowMain();}
         void Tracks(){UpdateVersionMenu();versionMenu.ShowPreview();}
         void CloseChannel(){versionMenu.Close();}
-        void UpdateVersionMenu(){string tag="",installedChannel="stable";try{tag=Core.InstalledVersion(owner.root);installedChannel=GameChannels.Installed(owner.root);}catch(Exception){}versionMenu.Update(owner.appearanceCatalog,new Release {Tag=String.IsNullOrEmpty(tag)?(File.Exists(Core.PathIn(owner.root,LauncherPlatform.GamePath(owner.root)))?"Unversioned":"Not installed"):tag,Channel=installedChannel},owner.busy||owner.AppearanceGameRunning,owner.appearanceOffline);}
+        void UpdateVersionMenu(){string tag="",installedChannel="stable";try{tag=Core.InstalledVersion(owner.root);installedChannel=GameChannels.Installed(owner.root);}catch(Exception){}versionMenu.Update(owner.appearanceCatalog,new Release {Tag=String.IsNullOrEmpty(tag)?(File.Exists(Core.PathIn(owner.root,LauncherPlatform.GamePath(owner.root)))?"Unversioned":"Not installed"):tag,Channel=installedChannel},owner.busy||owner.checking||owner.AppearanceGameRunning,owner.appearanceOffline);}
         // Uses the real native visual tree and window scaling. No network,
         // installation or personal preferences are touched by this render route.
         internal async Task Validate(string output){

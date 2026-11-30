@@ -8244,6 +8244,16 @@ none of the renderer entries above is a confirmed diagnosis of that symptom.
 
 ### MAC-062 - Stable and named game release channels
 
+- **Automatic detection follow-up (2026-11-30):** Shared ReleaseCheckSchedule and
+  native timer/activation adapter implemented on fix/launcher-auto-update-checks,
+  based on the unmerged MapMaker launcher work. Five-minute checks preserve
+  selected tracks, defer gameplay/installations and keep prior results offline;
+  close cancels requests. Native appearance/picker check guards included. Windows
+  behavior/build checks passed. Exact06b481a02 Mac native build/tests, strict
+  signing and79 shared UI groups passed; Linux x64 build/tests and81 UI groups
+  passed. Native injected-HTTP discovery/physical activation remains unrun.
+  No new native OS capability required. [Contract](../agent-context/release-auto-checks.md).
+
 - **Status:** Awaiting validation
 - **PC behavior:** Launcher 1.3.0 chooses Stable or a named opt-in game preview,
   keeps launcher updates independent, and confirms return to a lower Stable game.

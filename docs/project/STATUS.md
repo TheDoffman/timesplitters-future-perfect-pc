@@ -48835,3 +48835,55 @@ downloaded171706126bytes and verified SHA256
 8853be3454fdb9b696f79717e43b92c5d17e4ed54b3ca30e636f5beb7dcc0025.
 Record: logs/stable-public-preview-download-verified.json. Personal installation
 was inspected read-only; no installed game, launcher, preferences or saves changed.
+
+## Automatic game and Preview release detection (2026-11-30)
+
+User requested automatic detection of new versions/Preview builds. Focused branch
+fix/launcher-auto-update-checks starts from43c3d4457 because the user is running
+the unmerged MapMaker launcher and those controls must be retained. Shared
+ReleaseCheckSchedule adds monotonic five-minute/single-flight policy. Windows
+and native Mac/Linux timer/activation adapters refresh the same verified catalog;
+new Preview tracks appear without switching, and the selected track's newer
+build updates its existing install action. Startup/manual checks remain. Game
+installation stays opt-in; launcher self-update remains its startup workflow.
+
+Background offline errors keep prior catalog/action/notices; busy/gameplay and
+render fixtures defer/skip. Window close stops polling and cancels requests.
+Native checking guards include both appearance menu and actual shared picker.
+Windows build/test passed before the final fixture timing hardening; real WPF
+HTTP fixture verified new-track discovery, selected MapMaker build updates,
+focus throttling, offline retention and no asset download/installation. Shared
+fake-clock schedule contract passed. Final clean build and native Mac/Linux host
+checks are recorded below when complete. No published asset replaced and the
+user's D: installation has not been modified by this development build.
+
+Clean source06b481a02 passed Windows build-launcher -RequireArtwork -Test:
+116 updater regressions,76 shared UI groups, real WPF automatic-detection
+integration, Play-state/scaling plus download/version/startup/news/settings/
+maintenance suites; final build67.65seconds. Isolated output on D:, real user
+installation/settings untouched. Native Mac ARM64 build, ad-hoc strict signing,
+native tests and79 shared UI groups passed on the M4 Mini. Linux x64 native
+launcher build/tests and81 shared UI groups passed under isolated WSL/Xvfb.
+Both native checkouts use exact committed source and reused pinned dependency
+caches; no game binaries rebuilt. Mac Desktop output initially failed the Finder
+metadata signing guard; a durable local Developer output passed unchanged strict
+signing. Failed logs retained, no guard weakened. Linux ARM64 and physical window
+activation were not run; shared policy tests cover its clock/host-independent
+contracts. Native new-build discovery was compiled and its shared schedule tested;
+the real injected-HTTP shell discovery test ran on WPF.
+
+Logs: D:/CodexBuilds/TSFP-mapmaker-publish/logs/launcher-auto-checks-windows-final.log;
+Mac Desktop/TS-Launcher-Auto-Checks/logs/auto-checks-build.log, output under
+Developer/TSFP-builds/launcher-auto-checks; Linux
+/root/tsfp-launcher-auto-checks/logs/auto-checks-build.log. Development launcher
+artifacts retain their current source version; they are not replacements for any
+published immutable package. Publication/installation requires a new launcher
+version through the existing workflow. No release or user install changed here.
+
+PR633 Scope blocker: the optional context reader allowed only five topics while
+the MapMaker branch's manifest declares seven. Both real-repository Node tests
+returned invalid, preventing downstream launcher checks. Explicitly allowlisted
+limitless/mapmaker-canvas and made the count follow that fixed table. All seven
+Node tests pass, including denial of arbitrary/private paths and existing byte/
+redirect caps. No CI gate or security bound disabled. Launcher release1.8.2 is
+being integrated separately against main to preserve newer launcher fixes.

@@ -173,6 +173,33 @@ namespace TimeSplitters.Launcher
         public string ManifestUrl;
     }
 
+    // UI-thread policy shared by WPF and Avalonia. Focus and timer events use
+    // one deadline; manual checks bypass the deadline, never an active request.
+    public sealed class ReleaseCheckSchedule
+    {
+        public static readonly TimeSpan Interval = TimeSpan.FromMinutes(5);
+        public static readonly TimeSpan WakeInterval = TimeSpan.FromSeconds(30);
+        readonly Func<TimeSpan> clock;
+        TimeSpan next;
+        bool running, stopped;
+        public ReleaseCheckSchedule(Func<TimeSpan> clock = null)
+        {
+            this.clock = clock ?? (() => TimeSpan.FromSeconds(
+                (double)System.Diagnostics.Stopwatch.GetTimestamp() / System.Diagnostics.Stopwatch.Frequency));
+            next = this.clock() + Interval;
+        }
+        public bool TryBegin(bool automatic, bool allowed)
+        {
+            if (stopped || running || !allowed || (automatic && clock() < next)) return false;
+            running = true; return true;
+        }
+        public void Complete()
+        {
+            running = false; next = clock() + Interval;
+        }
+        public void Stop() { stopped = true; }
+    }
+
     public static class Json
     {
         public static JavaScriptSerializer Serializer() { return new JavaScriptSerializer { MaxJsonLength = 8 * 1024 * 1024 }; }

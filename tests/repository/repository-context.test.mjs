@@ -54,3 +54,16 @@ test('Unicode context bytes remain bounded and overlarge excerpts are rejected',
   fs.writeFileSync(path.join(doc,'README.md'),'<!-- packet:start -->'+ '\u754c'.repeat(1100)+'<!-- packet:end -->');
   assert.equal(readRepositoryContext(root).status,'invalid');
 });
+
+test('MapMaker topics are explicitly allowlisted without admitting arbitrary files',t=>{
+  const root=fixture(t),doc=path.join(root,'docs/agent-context');
+  const ids=['runtime','launcher','systems','build-test','limitless','mapmaker-canvas','investigation'];
+  const manifest={version:1,overview:'docs/agent-context/README.md',topics:ids.map(id=>({id,file:'docs/agent-context/'+id+'.md',keywords:[id]}))};
+  for(const name of ['README',...ids])fs.writeFileSync(path.join(doc,name+'.md'),'<!-- packet:start -->bounded reference<!-- packet:end -->');
+  fs.writeFileSync(path.join(doc,'manifest.json'),JSON.stringify(manifest));
+  const packet=readRepositoryContext(root,'mapmaker-canvas');
+  assert.equal(packet.status,'loaded');assert.ok(packet.files.includes('docs/agent-context/mapmaker-canvas.md'));assert.ok(packet.bytes<=6500);
+  manifest.topics[6]={id:'unknown',file:'private/data',keywords:['mapmaker-canvas']};
+  fs.writeFileSync(path.join(doc,'manifest.json'),JSON.stringify(manifest));
+  assert.equal(readRepositoryContext(root,'mapmaker-canvas').status,'invalid');
+});

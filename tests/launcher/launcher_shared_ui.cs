@@ -76,6 +76,24 @@ public static class LauncherSharedUiChecks
     {
         string root=Path.Combine(TestBase(),"tsfp-shared-ui-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(root);
         try {
+            Test("automatic release checks share focus deadlines, defer busy work and never overlap",()=>{
+                var now=TimeSpan.Zero;var checks=new ReleaseCheckSchedule(()=>now);
+                Need(!checks.TryBegin(true,true),"Background request ran before startup checking");
+                Need(checks.TryBegin(false,true),"Startup/manual check was blocked");
+                now=TimeSpan.FromMinutes(8);
+                Need(!checks.TryBegin(true,true)&&!checks.TryBegin(false,true),"Overlapping release request started");
+                checks.Complete();now+=TimeSpan.FromMinutes(4);
+                Need(!checks.TryBegin(true,true),"Focus bypassed the polling interval");
+                now+=TimeSpan.FromMinutes(1);
+                Need(!checks.TryBegin(true,false),"Download/game activity did not defer checking");
+                Need(checks.TryBegin(true,true),"Deferred check did not resume when idle");
+                checks.Complete();
+                Need(checks.TryBegin(false,true),"Manual refresh could not bypass the deadline");
+                checks.Complete();now+=ReleaseCheckSchedule.Interval;
+                Need(checks.TryBegin(true,true),"A failed/manual attempt prevented the next periodic check");
+                checks.Stop();checks.Complete();now+=ReleaseCheckSchedule.Interval;
+                Need(!checks.TryBegin(true,true)&&!checks.TryBegin(false,true),"Closed launcher started another request");
+            });
             Test("tutorial spotlight leaves its live target clear and dims the rest",()=>{
                 var shade=new TutorialShade();shade.SetSpotlight(new Rect(10,20,100,40));var mask=shade.Mask(new Size(300,200));
                 Need(!mask.FillContains(new Point(60,40)),"Highlighted control is still covered by the scrim");Need(mask.FillContains(new Point(200,100)),"Background lost its dimming");

@@ -78,3 +78,11 @@ actual kernel import binding and native ownership/barriers remain unfinished.
 The [original execution-ownership adapter](execution-ownership.md) now binds
 production kernel entry/return, resource-ledger abandonment and thread teardown.
 Guest-context capture, actual302/312 binding and foreign native barriers remain.
+
+
+Repository-context MapMaker compatibility: repository-context.mjs explicitly
+allowlists limitless and mapmaker-canvas alongside the original five guides.
+The maximum manifest topic count follows that fixed table; arbitrary/private
+paths, redirects, oversized files/excerpts and the6500-byte packet cap remain
+rejected. Real-repository tests and a seven-topic fixture prevent CI Scope from
+rejecting the supported MapMaker manifest before launcher jobs can run.
