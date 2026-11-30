@@ -47525,3 +47525,12 @@ failure came from an obsolete five-topic context-reader allowlist rejecting
 that branch's supported seven-topic manifest. The targeted fix explicitly
 admits limitless/mapmaker-canvas without loosening path/size/redirect guards;
 all seven Node tests pass. That branch is being revalidated rather than bypassed.
+
+Release-branch CI found an unrelated assertion carried from the experimental
+native game helper: test_native_mac_launcher.py expected TSFP_MUSIC_DIR from a
+Python game environment adapter that this launcher-only port deliberately does
+not change. Restored that file to current main, retaining its original tests;
+launcher music routing remains covered by the shared C# launcher tests. No game
+helper or CI gate was changed. The source-only release now excludes all such
+portable-game packaging/helper test additions. Native/Windows release packages
+are rebuilt and revalidated from the resulting commit.
