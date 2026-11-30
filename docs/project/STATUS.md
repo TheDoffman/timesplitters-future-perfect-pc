@@ -48856,3 +48856,26 @@ focus throttling, offline retention and no asset download/installation. Shared
 fake-clock schedule contract passed. Final clean build and native Mac/Linux host
 checks are recorded below when complete. No published asset replaced and the
 user's D: installation has not been modified by this development build.
+
+Clean source06b481a02 passed Windows build-launcher -RequireArtwork -Test:
+116 updater regressions,76 shared UI groups, real WPF automatic-detection
+integration, Play-state/scaling plus download/version/startup/news/settings/
+maintenance suites; final build67.65seconds. Isolated output on D:, real user
+installation/settings untouched. Native Mac ARM64 build, ad-hoc strict signing,
+native tests and79 shared UI groups passed on the M4 Mini. Linux x64 native
+launcher build/tests and81 shared UI groups passed under isolated WSL/Xvfb.
+Both native checkouts use exact committed source and reused pinned dependency
+caches; no game binaries rebuilt. Mac Desktop output initially failed the Finder
+metadata signing guard; a durable local Developer output passed unchanged strict
+signing. Failed logs retained, no guard weakened. Linux ARM64 and physical window
+activation were not run; shared policy tests cover its clock/host-independent
+contracts. Native new-build discovery was compiled and its shared schedule tested;
+the real injected-HTTP shell discovery test ran on WPF.
+
+Logs: D:/CodexBuilds/TSFP-mapmaker-publish/logs/launcher-auto-checks-windows-final.log;
+Mac Desktop/TS-Launcher-Auto-Checks/logs/auto-checks-build.log, output under
+Developer/TSFP-builds/launcher-auto-checks; Linux
+/root/tsfp-launcher-auto-checks/logs/auto-checks-build.log. Development launcher
+artifacts retain their current source version; they are not replacements for any
+published immutable package. Publication/installation requires a new launcher
+version through the existing workflow. No release or user install changed here.
