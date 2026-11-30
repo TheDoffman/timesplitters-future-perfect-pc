@@ -1096,3 +1096,8 @@ watchdog. Production transfer inactivity remains 30 seconds; both installs, exac
 map/music bytes, stale consent rejection and packet-loss coverage remain required.
 Local release validation needs private/pipeline/disasm alongside private/game so
 classification tests run rather than skip.
+
+The produced Windows launcher bundle integration test derives Preview eligibility
+from LauncherVersion.Value, matching its synthetic release flag and selector. A
+prerelease bundle must still verify metadata/hashes and install in isolation;
+Stable filtering remains strict.
