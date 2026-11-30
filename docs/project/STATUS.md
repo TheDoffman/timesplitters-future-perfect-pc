@@ -48802,3 +48802,36 @@ tag/source c9b9b6d312bb92eda9299a1996cf227a28c3b5bb; all three Windows hashes
 unchanged. Latest remains launcher-v1.8.1; Stable game/assets untouched. Public
 receipt: logs/mapmaker-native-published-verification.json in the D: publishing
 worktree. [Downloads](https://github.com/TheDoffman/timesplitters-future-perfect-pc/releases/tag/v0.8.0-mapmaker.1).
+
+## MapMaker channel switch from Stable launcher1.8.1 (2026-11-30)
+
+The user's active Windows launcher was the latest public1.8.1. Its log proved
+both an overly strict published minimum1.8.2-mapmaker.1 and later insufficient
+space on C: (about250MiB free versus955259960-byte pre-download guard).
+The bundle is171706126bytes and384839804bytes expanded; the extraction guard
+needs903897336bytes remaining. Do not bypass these checks or delete personal
+files to force installation. Storage location is pending the user's preference.
+
+Verified the actual installed1.8.1 assembly, not newly compiled source, on an
+isolated D: upgrade fixture using the exact published Preview ZIP. Its existing
+Core.Unpack/InstallPending installs gamev0.8.0-mapmaker.1 and bundled launcher
+1.8.2-mapmaker.1; launcher hashes verify and sentinel Data/Saves/Settings survive.
+Normal channel updates use game_only=false; exact-version/game-only installs
+intentionally keep the older launcher. The download minimum is the supported
+installer, not the bundled UI version. tools/release/release_channels.py now
+requires1.8.1 for MapMaker; other channels retain1.3.0. Publisher checks156passed.
+
+Corrected the public tsfp-release minimum and update directions to admit1.8.1
+normal channel updates; all nine asset digests, source tag and Latest unchanged.
+Historical BUILD receipts remain original. New MapMaker controls/music bundle UI
+still require the bundled1.8.2-mapmaker.1, installed during that normal update.
+Evidence: publishing worktree logs/stable-to-mapmaker-actual-installer.json and
+logs/mapmaker-launcher-switch-public-correction.json. Native launcher adapters
+are unchanged; native1.8.1-to-Preview installation was not rerun on host here.
+
+Post-correction live check used the actual released Windows1.8.1 ReleaseClient
+assembly against public GitHub. It selected the MapMaker track with minimum1.8.1,
+downloaded171706126bytes and verified SHA256
+8853be3454fdb9b696f79717e43b92c5d17e4ed54b3ca30e636f5beb7dcc0025.
+Record: logs/stable-public-preview-download-verified.json. Personal installation
+was inspected read-only; no installed game, launcher, preferences or saves changed.

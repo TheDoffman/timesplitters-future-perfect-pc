@@ -1127,3 +1127,12 @@ baseline. Keep source/builds outside disposable Library/Caches. Native test inpu
 must follow observed menu readiness; cold WSL game-data loading can outlast the
 fixed15-second navigation script. Build/package success and complete editor
 input acceptance remain separate; see STATUS's native package evidence.
+
+
+MapMaker switching: release_channels.identity's minimum is installer1.8.1,
+not bundled UI1.8.2-mapmaker.1. Actual released Windows1.8.1 Core installed the
+Preview ZIP and upgraded its bundled launcher while preserving personal files.
+Normal channel updates use game_only=false; exact history installs can preserve
+an older launcher. Public note metadata gates Download; historical BUILD receipts
+stay unchanged. See STATUS's Stable-launcher channel-switch evidence. Keep disk
+space guards; this correction does not solve a full installation volume.

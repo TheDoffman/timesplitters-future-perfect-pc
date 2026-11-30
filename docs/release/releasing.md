@@ -36,8 +36,9 @@ Use the version selector to switch back through the usual confirmation.
 Player notes: [v0.8.0-mapmaker.1](notes/v0.8.0-mapmaker.1.md). The version was
 checked against the public release catalog before publication. Matching native Mac ARM64 and Linux x64 ZIP/SHA/BUILD assets were added on
 2026-11-30 from the same immutable source tag. Native packages remain experimental;
-complete editor/physical input/public WAN acceptance remains incomplete. MapMaker requires bundled Preview launcher1.8.2-mapmaker.1; first-time testers
-use the portable Preview ZIP, then the existing track updater. No Stable launcher
+complete editor/physical input/public WAN acceptance remains incomplete. MapMaker requires installer1.8.1+; the normal channel update installs bundled
+Preview launcher1.8.2-mapmaker.1 for its new controls. The portable ZIP is an
+alternative. Exact-version/game-only installation can preserve an older launcher. No Stable launcher
 assets were replaced. Clean source, the full regression suite, launcher tests,
 exact-ZIP fresh/upgrade installation, portable Online checks and package integrity
 passed for the original Windows publication. Native checks and remaining gaps are
