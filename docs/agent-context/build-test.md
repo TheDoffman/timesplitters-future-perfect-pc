@@ -1026,7 +1026,7 @@ Physics: [checks](build-test-details.md#guest-physical-state-regression).
 
 [Linux CI](linux-game.md#ci-package-mirror).
 
-[RTL](guest-stack-trace.md), [host policy](execution-host.md), [context](context-execution.md).
+[RTL](guest-stack-trace.md), [host policy](execution-host.md), [CI context](context-execution.md).
 Mac omits2620/2625; Story uses production guards.
 
 [PR](release-speed.md).

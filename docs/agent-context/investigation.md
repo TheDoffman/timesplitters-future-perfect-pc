@@ -547,3 +547,5 @@ Stage the intended patch before refreshing; focused patch tracking/context tests
 and actual full apply/generation/build are separate from historical upgrade suites.
 
 ARM64 integration615 uses a focused worktree; bounded build/system guide notes continue in their existing continuation files to preserve the 64KiB guide limit. See linux-game.md#linux-arm64.
+
+MapMaker context allowlist: see [reader contract](context-execution.md).

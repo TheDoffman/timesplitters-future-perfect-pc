@@ -48879,3 +48879,11 @@ Developer/TSFP-builds/launcher-auto-checks; Linux
 artifacts retain their current source version; they are not replacements for any
 published immutable package. Publication/installation requires a new launcher
 version through the existing workflow. No release or user install changed here.
+
+PR633 Scope blocker: the optional context reader allowed only five topics while
+the MapMaker branch's manifest declares seven. Both real-repository Node tests
+returned invalid, preventing downstream launcher checks. Explicitly allowlisted
+limitless/mapmaker-canvas and made the count follow that fixed table. All seven
+Node tests pass, including denial of arbitrary/private paths and existing byte/
+redirect caps. No CI gate or security bound disabled. Launcher release1.8.2 is
+being integrated separately against main to preserve newer launcher fixes.
