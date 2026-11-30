@@ -116,6 +116,9 @@ static float *native_shader_vertices(const void *data,UINT count,UINT stride) {
     if(!d3d8_vsh_is_programmable(g.current_vsh)||!count||count>1000000)return NULL;
     NV2AVshSlot *s=&native_slots[g.current_vsh-0x10000];
     float *out=malloc((size_t)count*25*sizeof(float));if(!out)return NULL;
+    float screen_scale[4],screen_offset[4];
+    memcpy(screen_scale,native_scale,sizeof screen_scale);memcpy(screen_offset,native_offset,sizeof screen_offset);
+    if(native_screen)pc_ui_canvas_screen(screen_scale,screen_offset,g.backbuf_w,native_canvas_w());
     int writes_fog=native_program_writes_fog(&native_programs[g.current_vsh-0x10000]);
     /* Shared shader literal is parenthesized; parse its numeric payload once. */
     float unwritten_fog=strtof(D3D8_VSH_FOG_UNWRITTEN+1,NULL);
@@ -130,7 +133,7 @@ static float *native_shader_vertices(const void *data,UINT count,UINT stride) {
         NV2AVshState st;nv2a_vsh_execute(&native_programs[g.current_vsh-0x10000],inputs,native_constants,NV2A_VS_MAX_CONSTANTS,&st);
         float *v=out+i*25;memcpy(v,st.out[NV2A_VSH_OUT_POS],16);
         if(native_screen) {
-            for(int k=0;k<4;k++)v[k]=(v[k]-native_offset[k])/native_scale[k];
+            for(int k=0;k<4;k++)v[k]=(v[k]-screen_offset[k])/screen_scale[k];
             if(v[3]==0)v[3]=1;for(int k=0;k<3;k++)v[k]*=v[3];
         }
         v[2]=2*v[2]-v[3];
@@ -164,6 +167,7 @@ static void native_place_draw(const void *vertices,UINT stride,UINT count) {
         }
         if(!found)pos=-1;
     } else if(d3d8_fvf_transformed(g.current_fvf))pos=0;
+    native_canvas_screen=pos>=0;
     float k=1,ky=1,anchor=.5f,anchor_y=.5f;
     if(native_scene_active && pos>=0 && pc_display_wide_now() && offset+8<=stride && count) {
         float left=INFINITY,right=-INFINITY;

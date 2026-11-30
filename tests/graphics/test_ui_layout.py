@@ -102,6 +102,7 @@ def test_production_viewport_and_scissor(tmp_path, fixture_name, broken):
             depth+=(source[end]=='{')-(source[end]=='}');end+=1
         return source[start:end]
     signatures=(
+        'float d3d8_GetUiCanvasWidth(void)',
         'static BOOL two_d_squeeze(float *k_out, float *cx_out)',
         'static float two_d_vertical_scale(void)',
         'static float two_d_vertical_anchor(void)',

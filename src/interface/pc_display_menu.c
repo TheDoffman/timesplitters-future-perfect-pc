@@ -290,14 +290,15 @@ void pc_display_camera(void (*original)(void))
     if(!pc_display_writable(&region,g_xbox_mem_offset,player,0x384)) return;
     matrix=WORD_AT(player+0x204u);
     if(!pc_display_writable(&region,g_xbox_mem_offset,matrix,64)) return;
-    factor=pc_display_camera_factor();
+    float *projection=(float *)((uintptr_t)matrix+g_xbox_mem_offset);
+    factor=pc_mapmaker_canvas_camera_factor(pc_display_camera_factor(),
+        projection[0]!=0.f?projection[5]/projection[0]:0.f);
     zoom=cutscene_camera_zoom();
     if(factor!=last_factor) {
         last_factor=factor;
         fprintf(stderr,"[PC-DISPLAY] Camera horizontal factor %.6f; projection and CPU frustum\n",factor);
     }
     if(factor!=1.f || zoom!=1.f || fov_scale!=1.f) {
-        float *projection=(float *)((uintptr_t)matrix+g_xbox_mem_offset);
         float *horizontal=(float *)((uintptr_t)(player+0x380u)+g_xbox_mem_offset);
         float *vertical=(float *)((uintptr_t)(player+0x37cu)+g_xbox_mem_offset);
         /* Fit the cinematic aperture; ultrawide crops vertically to fill.
@@ -307,6 +308,28 @@ void pc_display_camera(void (*original)(void))
         projection[5]*=zoom/fov_scale;
         *horizontal*=factor*fov_scale/zoom;
         *vertical*=fov_scale/zoom;
+    }
+    {
+        /* One line per change of what drives this view (scene, player mode,
+         * camera flags/viewport, factors), capped, so a playtest log shows
+         * the aspect a mounted gun or MapMaker camera view actually got. */
+        static uint32_t last_key[4];static unsigned logs;
+        uint32_t actor=WORD_AT(0x007B0C7Cu),mode=0,viewport=WORD_AT(0x007E71C8u),vx=0,vy=0;
+        float *projection=(float *)((uintptr_t)matrix+g_xbox_mem_offset);
+        if(pc_display_writable(&region,g_xbox_mem_offset,actor,0x118)) mode=WORD_AT(actor+0x114u);
+        if(pc_display_writable(&region,g_xbox_mem_offset,viewport,0x1C)) {
+            vx=WORD_AT(viewport+4u)-WORD_AT(viewport);vy=WORD_AT(viewport+0x18u)-WORD_AT(viewport+0x14u);
+        }
+        uint32_t key[4]={WORD_AT(0x0079094Cu)^(mode<<8),WORD_AT(player+0x21Cu),vx<<16^vy,
+                         (uint32_t)(factor*1000.f)^(uint32_t)(zoom*1000.f)<<12^(uint32_t)(fov_scale*1000.f)<<22};
+        if(logs<48u && memcmp(key,last_key,sizeof key)) {
+            memcpy(last_key,key,sizeof key);logs++;
+            fprintf(stderr,"[PC-DISPLAY] View: scene %d, player mode 0x%X, camera flags 0x%08X, viewport %ux%u, "
+                    "factor %.4f zoom %.4f fov %.4f, projection x/y %.4f/%.4f (aspect %.4f), fov %.1f\n",
+                    (int32_t)WORD_AT(0x0079094Cu),(unsigned)mode,(unsigned)WORD_AT(player+0x21Cu),(unsigned)vx+1u,(unsigned)vy+1u,
+                    factor,zoom,fov_scale,projection[0],projection[5],
+                    projection[0]!=0.f?projection[5]/projection[0]:0.f,*(float *)((uintptr_t)(player+0x384u)+g_xbox_mem_offset));
+        }
     }
 }
 
@@ -617,7 +640,8 @@ uint32_t pc_network_bots_revive(unsigned slot)
         0u,0u,0u,0u,UINT32_MAX,1u,variant);
     if(!entity || !guest_writable(entity,0x25cu) || WORD_AT(actor)!=entity ||
        WORD_AT(entity+0x7cu)!=actor) return 0;
-    WORD_AT(0x007a2d00u+(slot-humans)*4u)=entity;
+    /* AI table (relocated by actors-list.json; see pc_network_bot_lifecycle.inc) */
+    WORD_AT(PC_GUEST_AI_TABLE+(slot-humans)*4u)=entity;
     guest_call(sub_000D7570,1,actor);
     pc_network_bots_register_body(actor,entity);
     return entity;
@@ -1038,6 +1062,7 @@ static uint32_t bits(float f) { uint32_t u; memcpy(&u,&f,4); return u; }
 #include "pc_kill_feed_guest.inc"
 #include "pc_tutorial_ui.inc"
 #include "pc_keycaps.inc"
+#include "pc_mapmaker_prompts.inc"
 
 /* The title's focus painter takes (menu, row, float bounds[4]). Replace
  * every shared focus bar, retaining native background, tint and fade. */

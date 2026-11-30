@@ -1,0 +1,19 @@
+--- a/titles/futureperfect/src/recomp_manual.c
++++ b/titles/futureperfect/src/recomp_manual.c
+@@ -6740,6 +6740,16 @@
+ }
+ 
+ /* MapMaker button sprites follow the shared last-input prompt policy. */
++extern void sub_0030B480_gen(void);
++void sub_0030B480(void)
++{
++#if defined(TSFP_PC_CONTROLS) || defined(TSFP_NATIVE_DISPLAY)
++    pc_display_mapmaker_shortcuts(sub_0030B480_gen);
++#else
++    sub_0030B480_gen();
++#endif
++}
++
+ extern void sub_00081980_gen(void);
+ void sub_00081980(void)
+ {

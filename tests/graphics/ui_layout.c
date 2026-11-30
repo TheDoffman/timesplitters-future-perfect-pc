@@ -17,6 +17,8 @@ static float drawn_projection[1024];
 static uint32_t phase,mode;
 static uint32_t view_address=0x100,view[9]={0,639,320,640,0,0,479,240,480};
 static uint32_t *word(uint32_t a) {
+    static uint32_t absent;
+    if(a==0x7844a8)return &absent;
     if(a>=0x4000 && a<0x4080)return &effect_data[(a-0x4000)/4];
     if(a==0x7e7270)return &font_xy[0];
     if(a==0x7e7280)return &font_xy[1];

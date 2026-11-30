@@ -1,0 +1,137 @@
+--- a/src/d3d/d3d8_device.c
++++ b/src/d3d/d3d8_device.c
+@@ -24,6 +24,7 @@
+ #include "graphics/interpolation_depth.h"
+ #include "graphics/msaa_targets.h"
+ #include "graphics/guest_scissor.h"
++#include "graphics/ui_canvas.h"
+ #include "graphics/graphics_settings.h"
+ #ifdef TSFP_PC_DISPLAY
+ #include "pc_display.h"
+@@ -371,6 +372,14 @@
+  * (xbox_D3D8SetTwoDPlacement), and which of its call sites they come from. */
+ static int      g_2d_placement = XBOX_D3D8_2D_AUTO;
+ static uint32_t g_2d_tag;
++static unsigned g_ui_canvas_width;
++float d3d8_GetUiCanvasWidth(void)
++{
++    const D3DVIEWPORT8 *v=&g_device_state.viewport;
++    unsigned guest=d3d8_GetGuestWidth();
++    return pc_ui_canvas_width(g_ui_canvas_width,guest,!g_cur_rt && !v->X && !v->Y &&
++        v->Width==guest && v->Height==d3d8_GetGuestHeight());
++}
+ /* The edge a squeezed draw is anchored to: LEFT, RIGHT or CENTRE. The
+  * title's placement for LEFT and RIGHT; chosen per draw for SIDE. */
+ static int      g_2d_anchor = XBOX_D3D8_2D_CENTRE;
+@@ -530,6 +539,9 @@
+ {
+     if (out) {
+         double sx = rt_scale_x(), sy = rt_scale_y();
++        if(d3d8_vsh_is_programmable(g_device_state.vertex_shader)
++           ? d3d8_vsh_bound_pos_input()>=0 : d3d8_fvf_transformed(g_device_state.vertex_shader))
++            sx*=d3d8_GetGuestWidth()/d3d8_GetUiCanvasWidth();
+         int32_t clip[4]={g_scissor.left,g_scissor.top,g_scissor.right,g_scissor.bottom};
+ #ifdef TSFP_PC_DISPLAY
+         pc_ui_vignette_clip(g_2d_tag,g_2d_placement,clip);
+@@ -2140,6 +2150,10 @@
+ 
+ void xbox_D3D8SetTwoDPlacement(int placement, uint32_t tag)
+ {
++    if(pc_ui_canvas_hint(placement,tag)) {
++        g_ui_canvas_width=tag&0xffffu;
++        return;
++    }
+     if(tsfp_native_hud_hint(placement,tag)) {
+ #if defined(TSFP_PC_CONTROLS) || defined(TSFP_PC_DISPLAY)
+         g_developer_hud_hidden=placement==TSFP_NATIVE_HUD_BEGIN && !d3d8_developer_hud_visible();
+--- a/src/d3d/d3d8_internal.h
++++ b/src/d3d/d3d8_internal.h
+@@ -35,6 +35,7 @@
+ UINT                 d3d8_GetBackbufferWidth(void);
+ /* The guest's presentation size (d3d8_device.c); the back buffer's when unset. */
+ UINT                 d3d8_GetGuestWidth(void);
++float                d3d8_GetUiCanvasWidth(void);
+ /* The finished frame as a shader input: the offscreen scene target when
+  * the host renders larger than the guest, the swap chain's back buffer
+  * when it does not. NULL before the device exists. */
+--- a/src/d3d/d3d8_shaders.c
++++ b/src/d3d/d3d8_shaders.c
+@@ -941,7 +941,7 @@
+             /* Pre-transformed vertices are in the guest's screen pixels,
+              * not the host back buffer's: the two differ once the host
+              * renders larger than the guest asked (d3d8_GetGuestWidth). */
+-            cb->screen_w = (float)d3d8_GetGuestWidth();
++            cb->screen_w = d3d8_GetUiCanvasWidth();
+             cb->screen_h = (float)d3d8_GetGuestHeight();
+             cb->flags = 0x01; /* pre-transformed */
+         } else {
+--- a/src/d3d/d3d8_vsh.c
++++ b/src/d3d/d3d8_vsh.c
+@@ -25,6 +25,7 @@
+ #include "d3d8_vsh.h"
+ #ifdef TSFP_PC_DISPLAY
+ #include "pc_screen_space.h"
++#include "graphics/ui_canvas.h"
+ #endif
+ #include "recomp_config.h"
+ #include <string.h>
+@@ -1824,10 +1825,15 @@
+ 
+     /* And the screen-space undo to b2 */
+     if (g_vsh_screen_cb) {
+-        if (g_vsh_screen_dirty) {
++        static float uploaded_canvas;
++        float canvas=g_bound_pos_input>=0 ? d3d8_GetUiCanvasWidth() : (float)d3d8_GetGuestWidth();
++        if (g_vsh_screen_dirty || uploaded_canvas!=canvas) {
+             mapped = rhi_buffer_map(g_vsh_screen_cb, RHI_MAP_WRITE_DISCARD);
+             if (mapped) {
+-                memcpy(mapped, &g_vsh_screen, sizeof(g_vsh_screen));
++                VshScreenspace screen=g_vsh_screen;
++                if(screen.enable[0])pc_ui_canvas_screen(screen.scale,screen.offset,(float)d3d8_GetGuestWidth(),canvas);
++                memcpy(mapped, &screen, sizeof(screen));
++                uploaded_canvas=canvas;
+                 rhi_buffer_unmap(g_vsh_screen_cb);
+                 g_vsh_screen_dirty = FALSE;
+             }
+--- a/src/d3d/d3d8_device.c
++++ b/src/d3d/d3d8_device.c
+@@ -373,6 +373,7 @@
+ static int      g_2d_placement = XBOX_D3D8_2D_AUTO;
+ static uint32_t g_2d_tag;
+ static unsigned g_ui_canvas_width;
++unsigned d3d8_GetUiCanvasHint(void) { return g_ui_canvas_width; }
+ float d3d8_GetUiCanvasWidth(void)
+ {
+     const D3DVIEWPORT8 *v=&g_device_state.viewport;
+--- a/src/d3d/d3d8_internal.h
++++ b/src/d3d/d3d8_internal.h
+@@ -36,6 +36,7 @@
+ /* The guest's presentation size (d3d8_device.c); the back buffer's when unset. */
+ UINT                 d3d8_GetGuestWidth(void);
+ float                d3d8_GetUiCanvasWidth(void);
++unsigned             d3d8_GetUiCanvasHint(void);
+ /* The finished frame as a shader input: the offscreen scene target when
+  * the host renders larger than the guest, the swap chain's back buffer
+  * when it does not. NULL before the device exists. */
+--- a/src/hle/hle_d3d8_record.c
++++ b/src/hle/hle_d3d8_record.c
+@@ -583,6 +583,8 @@
+     {
+         uint32_t tag;
+         int placement = xbox_D3D8GetTwoDPlacement(&tag);
++        /* Canvas intent survives a capture starting between scope changes. */
++        rec_two_d_placement(8, 0xCA4E0000u | d3d8_GetUiCanvasHint());
+         rec_two_d_placement(placement, tag);
+     }
+ 
+--- a/src/hle/hle_d3d8_record.c
++++ b/src/hle/hle_d3d8_record.c
+@@ -2189,6 +2189,8 @@
+                     NULL, 0, NULL);
+     }
+     {
++        dq_two_d_placement canvas={8,0xCA4E0000u | d3d8_GetUiCanvasHint()};
++        hle_d3d8_interp_op(op_two_d_placement, &canvas, sizeof canvas);
+         dq_two_d_placement p;
+         p.placement = xbox_D3D8GetTwoDPlacement(&p.tag);
+         hle_d3d8_interp_op(op_two_d_placement, &p, sizeof p);

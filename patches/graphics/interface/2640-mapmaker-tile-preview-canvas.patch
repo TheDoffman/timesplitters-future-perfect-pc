@@ -1,0 +1,29 @@
+--- a/titles/futureperfect/src/recomp_manual.c
++++ b/titles/futureperfect/src/recomp_manual.c
+@@ -6740,6 +6740,26 @@
+ }
+ 
+ /* MapMaker button sprites follow the shared last-input prompt policy. */
++extern void sub_0030CCD0_gen(void);
++void sub_0030CCD0(void)
++{
++#if defined(TSFP_PC_CONTROLS) || defined(TSFP_NATIVE_DISPLAY)
++    pc_mapmaker_tile_frame(sub_0030CCD0_gen);
++#else
++    sub_0030CCD0_gen();
++#endif
++}
++
++extern void sub_0032DBA0_gen(void);
++void sub_0032DBA0(void)
++{
++#if defined(TSFP_PC_CONTROLS) || defined(TSFP_NATIVE_DISPLAY)
++    pc_mapmaker_tile_preview(sub_0032DBA0_gen);
++#else
++    sub_0032DBA0_gen();
++#endif
++}
++
+ extern void sub_0030B480_gen(void);
+ void sub_0030B480(void)
+ {

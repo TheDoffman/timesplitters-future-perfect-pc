@@ -5,6 +5,7 @@
 #include "pc_ui_layout.h"
 #include "graphics/guest_scissor.h"
 #include "graphics/native_hud.h"
+#include "graphics/ui_canvas.h"
 static int g_developer_hud_hidden;
 static int d3d8_developer_hud_visible(void) { return 1; }
 static int hud_begins;
@@ -18,10 +19,19 @@ typedef struct {float X,Y,Width,Height,MinZ,MaxZ;} D3DVIEWPORT8;
 typedef struct {float x,y,width,height,min_depth,max_depth;} RhiViewport;
 typedef struct {int32_t left,top,right,bottom;} RhiRect;
 enum {XBOX_D3D8_2D_AUTO,XBOX_D3D8_2D_STRETCH,XBOX_D3D8_2D_CENTRE,XBOX_D3D8_2D_LEFT,XBOX_D3D8_2D_RIGHT,XBOX_D3D8_2D_SIDE};
-static struct {unsigned width,height;D3DVIEWPORT8 viewport;} g_device_state;
+static struct {unsigned width,height,vertex_shader;D3DVIEWPORT8 viewport;} g_device_state;
 static int g_2d_squeeze=1,g_cur_rt,g_2d_anchor=XBOX_D3D8_2D_CENTRE,g_scissor_enabled=1;
 static uint32_t g_2d_tag;
 static int g_2d_placement;
+static unsigned g_ui_canvas_width;
+/* STRETCH clears squeeze's screen-space flag after shader classification.
+   Canvas scissors must consult the actual vertex path instead. */
+static int g_2d_screen_space=0,g_vertex_screen_space=1;
+static int d3d8_vsh_is_programmable(unsigned handle){return handle==1;}
+static int d3d8_vsh_bound_pos_input(void){return g_vertex_screen_space?0:-1;}
+static int d3d8_fvf_transformed(unsigned handle){return !handle && g_vertex_screen_space;}
+static unsigned d3d8_GetGuestWidth(void){return 640;}
+static unsigned d3d8_GetGuestHeight(void){return 480;}
 static RhiRect g_scissor={20,20,620,460};
 static RhiViewport actual;
 typedef struct {unsigned width,height;} Mode;
@@ -138,5 +148,22 @@ int main(void){
   xbox_D3D8SetTwoDPlacement(TSFP_NATIVE_HUD_END,TSFP_NATIVE_HUD_TAG);
   CHECK(hud_begins==1 && g_2d_placement==placement && g_2d_anchor==anchor && g_2d_tag==tag);
  }
+ /* Expanded screen pixels normalize before clipping; the full viewport is
+    retained. Partial viewports/offscreen targets must keep their own scale. */
+ g_device_state.width=3440;g_device_state.height=1440;
+ g_device_state.viewport=(D3DVIEWPORT8){0,0,640,480,0,1};
+ g_2d_squeeze=0;g_scissor=(RhiRect){0,0,1146,479};
+ xbox_D3D8SetTwoDPlacement(TSFP_UI_CANVAS_HINT,TSFP_UI_CANVAS_TAG|1147);
+ CHECK(d3d8_GetUiCanvasWidth()==1147);apply_host_viewport();
+ CHECK(actual.width==3440 && actual.height==1440);
+ RhiRect canvas_clip;CHECK(d3d8_GetScissor(&canvas_clip));
+ CHECK(canvas_clip.left==0 && canvas_clip.right==3440 && canvas_clip.bottom==1440);
+ g_device_state.vertex_shader=1;CHECK(d3d8_GetScissor(&canvas_clip));CHECK(canvas_clip.right==3440);
+ g_vertex_screen_space=0;CHECK(d3d8_GetScissor(&canvas_clip));CHECK(canvas_clip.right>3440);
+ g_vertex_screen_space=1;
+ g_cur_rt=1;CHECK(d3d8_GetUiCanvasWidth()==640);g_cur_rt=0;
+ g_device_state.viewport.Width=320;CHECK(d3d8_GetUiCanvasWidth()==640);
+ xbox_D3D8SetTwoDPlacement(TSFP_UI_CANVAS_HINT,TSFP_UI_CANVAS_TAG);
+ CHECK(g_ui_canvas_width==0);
  puts("PASS: production viewport/scissor and named skulls at 18 ratios");return 0;
 }

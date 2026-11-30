@@ -24,6 +24,7 @@
 #include "rhi.h"
 #include "graphics/combiner_constants.h"
 #include "graphics/native_hud.h"
+#include "graphics/ui_canvas.h"
 #include "graphics/guest_scissor.h"
 static PcCombinerConstants native_float_constants;
 #include "graphics/present_metrics.h"
@@ -944,7 +945,7 @@ static void update_mvp(DWORD fvf)
     /* GL is column-major; D3D MATRIX is row-major. Tell GL to transpose. */
     glUniformMatrix4fv(g.u_mvp, 1, GL_TRUE, (const GLfloat *)mvp.m);
     glUniform1i(g.u_use_xform, d3d8_fvf_transformed(fvf) ? 0 : 1);
-    glUniform2f(glGetUniformLocation(g.prog,"u_size"),native_target_width,native_target_height);
+    glUniform2f(glGetUniformLocation(g.prog,"u_size"),d3d8_fvf_transformed(fvf)&&native_scene_active?native_canvas_w():native_target_width,native_target_height);
 }
 
 #include "pc_developer.h"
@@ -1407,6 +1408,8 @@ UINT d3d8_GetBackBufferWidth(void)  { return g_guest_width; }
 UINT d3d8_GetBackBufferHeight(void) { return g_guest_height; }
 UINT d3d8_GetGuestWidth(void)  { return g_guest_width; }
 UINT d3d8_GetGuestHeight(void) { return g_guest_height; }
+unsigned d3d8_GetUiCanvasHint(void) { return native_canvas_width; }
+float d3d8_GetUiCanvasWidth(void) { return native_canvas_w(); }
 
 /* Match the Windows path: the first inclusive rectangle is supported. */
 static UINT g_scissor_count;
@@ -1417,6 +1420,7 @@ static void native_apply_scissor(void) {
     double sx=native_scene_active?(double)native_scene_w/g.backbuf_w:1;
     double sy=native_scene_active?(double)native_scene_h/g.backbuf_h:1;
     int32_t clip[4]={g_scissor_rect.x1,g_scissor_rect.y1,g_scissor_rect.x2,g_scissor_rect.y2};
+    sx*=g.backbuf_w/native_canvas_w();
     pc_ui_vignette_clip(native_placement_tag,native_placement,clip);
     int32_t bounds[4];
     pc_guest_scissor(clip,sx,sy,native_scene_active?native_hud_k:1,
@@ -1447,6 +1451,7 @@ void xbox_D3D8SetWideFrames(BOOL wide) { (void)wide; }
 /* The shared HLE records these tags during interpolation too. */
 void xbox_D3D8SetTwoDPlacement(int placement, uint32_t tag)
 {
+    if(pc_ui_canvas_hint(placement,tag)){native_canvas_width=tag&0xffffu;return;}
     if(tsfp_native_hud_hint(placement,tag)) {
         native_developer_hud_hidden=placement==TSFP_NATIVE_HUD_BEGIN && !pc_developer_hud_visible();
         return;

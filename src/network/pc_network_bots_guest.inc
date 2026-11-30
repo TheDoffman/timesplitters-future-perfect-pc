@@ -544,12 +544,18 @@ static void pc_network_bots_guest_frame_body(void (*original)(void))
 #endif
 static void pc_network_bots_guest_frame(void (*original)(void))
 {
+#if defined(TSFP_PC_CONTROLS) || defined(TSFP_NATIVE_DISPLAY)
+    pc_mapmaker_network_frame(0);
+#endif
 #ifdef TSFP_ARCADE_MIGRATION
     if(pc_arcade_migration_frame(0)) {
         pc_arcade_migration_frame(1);g_esp+=4u;return;
     }
 #endif
     pc_network_bots_guest_frame_body(original);
+#if defined(TSFP_PC_CONTROLS) || defined(TSFP_NATIVE_DISPLAY)
+    pc_mapmaker_network_frame(1);
+#endif
 #if defined(_WIN32) || defined(TSFP_NATIVE_NETWORK)
     pc_network_doors_frame();
 #endif

@@ -720,3 +720,5 @@ The Windows production FOV/menu fixture checks cleanup -> original backend
 initialization -> bridge leave, the owned factory/guest stack, and stage reset;
 removing the initialization call is a required failing control. See STATUS for
 actual paired gameplay and remaining host acceptance.
+
+[Custom MapMaker multiplayer](mapmaker-multiplayer.md): native map selection, expanded document transfer and validation routes.

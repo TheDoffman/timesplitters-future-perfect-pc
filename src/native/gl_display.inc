@@ -5,7 +5,13 @@ static GLuint native_scene_fbo,native_scene_color,native_scene_depth;
 static unsigned native_scene_w,native_scene_h;
 static int native_scene_active=1;
 static float native_hud_k=1,native_hud_ky=1,native_hud_anchor=.5f,native_hud_anchor_y=.5f;
+static unsigned native_canvas_width;
+static int native_canvas_screen;
 static int native_placement;
+static float native_canvas_w(void) {
+    return pc_ui_canvas_width(native_canvas_width,g.backbuf_w,native_canvas_screen && native_scene_active &&
+        !g.viewport.X && !g.viewport.Y && g.viewport.Width==g.backbuf_w && g.viewport.Height==g.backbuf_h);
+}
 static uint32_t native_placement_tag;
 static PcUiWorldAnchor native_world_anchor;
 static void native_place_draw(const void *,UINT,UINT);

@@ -1,0 +1,40 @@
+--- a/titles/futureperfect/src/recomp_manual.c
++++ b/titles/futureperfect/src/recomp_manual.c
+@@ -1903,6 +1903,17 @@
+     pc_display_menu_slider_bar(sub_000814B0_gen);
+ #else
+     sub_000814B0_gen();
++#endif
++}
++
++/* Responsive MapMaker logical canvas; retain the original view calculation. */
++extern void sub_00308F40_gen(void);
++void sub_00308F40(void)
++{
++#if defined(TSFP_PC_CONTROLS) || defined(TSFP_NATIVE_DISPLAY)
++    pc_mapmaker_canvas_view(sub_00308F40_gen);
++#else
++    sub_00308F40_gen();
+ #endif
+ }
+ 
+--- a/titles/futureperfect/src/recomp_manual.c
++++ b/titles/futureperfect/src/recomp_manual.c
+@@ -1903,6 +1903,17 @@
+     pc_display_menu_slider_bar(sub_000814B0_gen);
+ #else
+     sub_000814B0_gen();
++#endif
++}
++
++/* Keep the editor menu/pointer percent transform on its logical canvas. */
++extern void sub_00080EA0_gen(void);
++void sub_00080EA0(void)
++{
++#if defined(TSFP_PC_CONTROLS) || defined(TSFP_NATIVE_DISPLAY)
++    pc_mapmaker_canvas_layout(sub_00080EA0_gen);
++#else
++    sub_00080EA0_gen();
+ #endif
+ }
+ 

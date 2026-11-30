@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "loaderSha256": "9243c4c4d3a7257da95ce34f5a8d125c214a4ef59924fcde44d0489cf23c7e77",
+  "loaderSha256": "b783a9cf79d457198dd1c59486317b3a960f6368c7238761b145983fca12eeb1",
   "patches": [
     {
       "name": "0010-dsound-audio-timing.patch",
@@ -123,6 +123,15 @@
       "targets": [
         "src/hle/hle_dsound.c",
         "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
+      "name": "0059-custom-music-voice.patch",
+      "path": "patches/media/0059-custom-music-voice.patch",
+      "sha256": "6bc1fada268bd0ddd6c6cfa639a11441b0b0ded6992f57db6138b6f25a5c6d23",
+      "targets": [
+        "src/hle/audio_output.h",
+        "src/hle/audio_output_xaudio2.cpp"
       ]
     },
     {
@@ -2117,6 +2126,14 @@
       ]
     },
     {
+      "name": "2620-mapmaker-input-prompts.patch",
+      "path": "patches/graphics/interface/2620-mapmaker-input-prompts.patch",
+      "sha256": "dff2a4f5c784e361fbb25b41a248d59fbe5cebf1cec5328ddfd32a2c8090b0d9",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
       "name": "2620-multiplayer-lobby-return.patch",
       "path": "patches/network/2620-multiplayer-lobby-return.patch",
       "sha256": "ac9c88169a843aea620ab52d2eaaa87d4b905a87ee231fad48460c48dee02376",
@@ -2128,6 +2145,55 @@
       "name": "2625-native-multiplayer-save-wrappers.patch",
       "path": "patches/network/2625-native-multiplayer-save-wrappers.patch",
       "sha256": "6da5c7a67c82e6e30bf3f2ff968074758569e2cce9a5bdbd157f3cbb46e7e41c",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
+      "name": "2630-buffered-stderr.patch",
+      "path": "patches/diagnostics/2630-buffered-stderr.patch",
+      "sha256": "ed8fe11bcc4999957843c6875899ad03e23005b16768e0ed5fe8d3cf53fba492",
+      "targets": [
+        "titles/futureperfect/src/main.c"
+      ]
+    },
+    {
+      "name": "2630-mapmaker-shortcut-panel.patch",
+      "path": "patches/graphics/interface/2630-mapmaker-shortcut-panel.patch",
+      "sha256": "b40fc68a96a5b3ac56fc141cd33b25b7ea6c579de81153a7e987162b36fc2000",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
+      "name": "2640-mapmaker-debug-panel.patch",
+      "path": "patches/diagnostics/2640-mapmaker-debug-panel.patch",
+      "sha256": "3ea6ed7c19be5c64d410d5c4ddbd41b2fcc11ae1ff86fc3911d1b9de00cf40df",
+      "targets": [
+        "src/hle/hle_d3d8.c",
+        "src/hle/hle_d3d8_texture.c"
+      ]
+    },
+    {
+      "name": "2640-mapmaker-tile-preview-canvas.patch",
+      "path": "patches/graphics/interface/2640-mapmaker-tile-preview-canvas.patch",
+      "sha256": "b977149514bdc0668f18902f23520c50bf8b486376710952840b141fe3cf888d",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
+      "name": "2650-mapmaker-help-center.patch",
+      "path": "patches/graphics/interface/2650-mapmaker-help-center.patch",
+      "sha256": "3a340984664578b8949c18265c9998010453fccf601aad1ad2443f880d32899c",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c\r"
+      ]
+    },
+    {
+      "name": "2660-mapmaker-map-consent.patch",
+      "path": "patches/graphics/interface/2660-mapmaker-map-consent.patch",
+      "sha256": "3bf53d81c3b8513ed29c24d64289263c7016f9fcfe2e53cc4cb0ed2771dceb7c",
       "targets": [
         "titles/futureperfect/src/recomp_manual.c"
       ]
@@ -2298,6 +2364,62 @@
       "sha256": "2e1bcb8f23a4a35c7fbde74f08659fdb8675a10d7340c95c624e620e1e9e1a14",
       "targets": [
         "tools/recomp/test_x87_classification.py"
+      ]
+    },
+    {
+      "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-meter-probe.patch",
+      "path": "patches/graphics/interface/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-meter-probe.patch",
+      "sha256": "786faaa5d3cd5ec9c01b97d1a1ec7f20145029b54838809c88409e62f4284bdd",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
+      "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-meter-raise.patch",
+      "path": "patches/graphics/interface/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-meter-raise.patch",
+      "sha256": "8774e4f37a91626160aa9d999eec4e90e31b31bfc04d43c8e25fc8e7d4b4ecba",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
+      "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-meter-stagea.patch",
+      "path": "patches/graphics/interface/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-meter-stagea.patch",
+      "sha256": "1708e624c653c1de723896c1274512fa99d95b113a18dec073a7350abd650b23",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
+      "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-meter-story-chain.patch",
+      "path": "patches/graphics/interface/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-meter-story-chain.patch",
+      "sha256": "0f790e306ec4150a3f4da03d159de44c9e3eab2a1c774c79b4cb8333da8d53f6",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
+      "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-meter-wrappers.patch",
+      "path": "patches/graphics/interface/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-meter-wrappers.patch",
+      "sha256": "b8f50217a11adc74334d0a4dcfbafb16abbaeb6469020a93a812e6b7399917d3",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
+      "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-responsive-canvas.patch",
+      "path": "patches/graphics/interface/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-responsive-canvas.patch",
+      "sha256": "c219f0c69c86519543891be44ecbe8f3ca7d3b079c5b719722ba87bc8746ac64",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
+      "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-guest-memory-extension.patch",
+      "path": "patches/platform/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-guest-memory-extension.patch",
+      "sha256": "49d01691275a0094dd1477ac4a84293087cc02339cc55cb93cb61d2297e2395c",
+      "targets": [
+        "titles/futureperfect/src/main.c"
       ]
     },
     {
@@ -4098,6 +4220,26 @@
       "targets": [
         "src/d3d/d3d8_device.c",
         "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
+      "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-ui-renderer.patch",
+      "path": "patches/graphics/interface/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-mapmaker-ui-renderer.patch",
+      "sha256": "f2e63571df4a8412b70ebf81213a5c07cf350246726c838d9b2275d67b732a18",
+      "targets": [
+        "src/d3d/d3d8_device.c",
+        "src/d3d/d3d8_internal.h",
+        "src/d3d/d3d8_shaders.c",
+        "src/d3d/d3d8_vsh.c",
+        "src/hle/hle_d3d8_record.c"
+      ]
+    },
+    {
+      "name": "2160-custom-music-codec.patch",
+      "path": "patches/media/2160-custom-music-codec.patch",
+      "sha256": "ac44c0cacd1a23e30c78ff56a75cb280d817b4806c58739117a71709b7d3265d",
+      "targets": [
+        "titles/futureperfect/CMakeLists.txt"
       ]
     }
   ]

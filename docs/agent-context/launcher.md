@@ -1,8 +1,6 @@
 [Appearance, color, typography and checks](launcher-appearance.md): shared UI/native palette, focus, package preservation and experimental SteamOS labels.
 
-[Release notes](../release/release-notes.md): `release_notes.py` requires versioned
-Before/Now prose for game preparation and launcher dispatch/publication. All posts
-use the approved emoji-free layout; published retries retain their notes.
+[Release notes](../release/release-notes.md): `release_notes.py` requires versioned Before/Now prose for game/launcher publication; retries retain notes. Posts use the approved emoji-free layout.
 Tests: `test_launcher_release.py`, `test_publish_release.py`; no OS adapter changes.
 
 [Cold startup network ordering and tests](launcher-startup.md). Both launcher
@@ -54,7 +52,7 @@ Mac common OpenGL validates DXC/other shared dylibs and sets its library path
 without Vulkan driver metadata/ICD/loader requirements; full installation Verify
 still checks the primary package. Checkout GL retains pinned SDK integrity checks
 for its shared compiler, but injects no Vulkan overrides. Legacy gl manifests
-keep their existing route. Native Mac execution remains unverified.
+keep their existing route. Mac execution unverified.
 Windows automatic recovery is now accepted; native gates remain0. See
 [selector and acceptance](opengl-recovery.md).
 RendererGameSmoke now selects/saves both choices through the actual UI and
@@ -318,6 +316,8 @@ not trigger the installer's unchanged rejection of linked installation paths.
 Mac Online formula notices now use the existing flat `.txt` license layout;
 notice bytes and the installer's protected-file rules stay unchanged.
 
+MapMaker map export/import (.tsmap) lives on the Saves page through shared MapTransfer.cs, with WPF/Avalonia file pickers supplied by each host; see [map transfer](map-transfer.md) (1023-piece cap since .57). Import backs up first (reason `Before map import`).
+
 Save-folder selection and custom-volume backup/restore now share SaveLocations.cs; see [save locations](save-locations.md). SavesPage exposes native Windows/Mac folder pickers and explicit copy without deleting original saves.
 
 README download buttons now use stable platform ZIP aliases. Launcher publication
@@ -357,10 +357,20 @@ that `Data`, `Settings`, `Saves`, `Bin` and root checkout paths are interchangea
 `DownloadTransfer.cs`: transfers; `InstallationMaintenance.cs`: repairs;
 `GameSessions.cs`: game launch/lifetime; `GameSettings.cs`/`SettingsPage.cs`:
 settings; `TexturePack.cs`/`TextureDownload.cs`: optional textures.
+`TSFP_MUSIC_DIR` = `LauncherPlatform.Music` (`Music`; Mac checkout
+`private/music`), a protected install-root name: [imported music](custom-music.md).
+`MusicLibrary.cs` (Saves page "Imported music") imports/lists/removes WAV/MP3 there;
+hosts supply the multi-select picker and the Recycle Bin/Trash adapter.
 `GameSettings.NativeFps` stores original(0)/120/180/240 beta selection in a separate
 `pc-frame-rate.ini` and exports `TSFP_NATIVE_FPS`; it needs a compatible game
 build and does not revive interpolation or change the console interrupt clock.
 Legacy144 sidecars load as120 without writes; explicit save uses the new preset.
+`GameSettings.MapMaker*` (Settings → MapMaker tab, both hosts) stores
+`launcher.mapmaker_limits/overlap/stack_items/alive` in pc-controls.json and
+`MapMakerEnvironment()` adds only the chosen `TSFP_MAPMAKER_*` after StartInfo's
+inherited-variable strip; `tools/playable-launch.ps1` mirrors it.
+`MinimalSettings` names its category bar from the tab headers (MapMaker after
+Textures), so an added tab cannot shift later labels.
 Launcher version and game version are separate. A source commit is not a
 published release. Use `tools/ci/launcher-compatibility.py --local` for API-free
 shared checks, plus affected host lifecycle/build checks. Never start publishing
@@ -484,9 +494,11 @@ DPI and keyboard acceptance still require a native host.
 
 `SavesPage.cs` is shared WPF/Avalonia UI under `SavesHost`; both navigation adapters
 route Saves there and lock other operations while its cancellable work runs.
-`SavesPage` receives the native Mac window’s lifetime installation-lock ownership;
-its busy state serializes save work without reacquiring `mac.lock`. Standalone
-backup/restore callers still acquire the installation lock, as do Windows calls.
+`SavesPage` receives the launcher window's lifetime installation-lock ownership on
+both hosts (`mac.lock` on Mac; the installation mutex, held on the Windows UI thread),
+so its worker-thread save work does not reacquire it: a Windows mutex is per thread and
+a worker waited 30 s and failed ("Another launcher is using this installation").
+Standalone backup/restore callers still acquire the installation lock.
 `SaveBackups.cs` archives only `LauncherPlatform.Saves(root)` into `Backups/Saves`.
 It records UTC/date, game version and reason, hashes metadata and nonzero 64 KiB
 blocks, omits empty regions and verifies the completed archive before publishing
@@ -664,9 +676,11 @@ already lists versions, before writing either block. This covers empty, filtered
 or category-incomplete responses; intentional removal of the last release needs
 a reviewed manual reference edit. Initially empty categories remain supported.
 PR #303 restored the references from the live published release API; the bad
-refresh's upstream empty response has not been independently attributed.
+refresh's upstream empty response is not independently attributed.
 `repo-context.py` exempts only valid version data inside both existing AUTO blocks;
 question/schema, marker, publisher and workflow changes still require guides.
+
+MapMaker settings tab: [limitless-shared](limitless-shared.md#mapmaker-settings-tab).
 
 ## Weapon-slot bindings
 
@@ -706,8 +720,8 @@ Game checks select exactly one channel; switching to Stable may install a lower
 version after confirmation. Same-channel checks do not downgrade. Exact-version
 installation saves its channel; normal installer/repair/rollback protections stay
 in Core. Visible notes omit channel JSON and describe named game channels
-separately from launcher updates. Saves remain shared and require backup before
-preview testing; no save-format migration or profile copy is introduced.
+separately from launcher updates. MapMaker0.8.0-mapmaker.1 uses this existing flow:
+saves/settings stay shared, with backups; no new profile or installation copy.
 
 Publisher and both game packagers record channel identity; publication requires
 a published stable launcher 1.3.0+ with Windows/Mac assets. VERSION 0.3.2 is the
@@ -718,14 +732,12 @@ metadata checks and return-to-Stable eligibility on both hosts; Windows versions
 fixtures cover paginated discovery. Native Mac host acceptance remains pending
 in MAC-062 and docs/project/STATUS.md.
 
-
 Installation-copy follow-up: README's primary Windows installation row and
 Windows launcher setup now explicitly keep Stable selected. Screenshot provenance
 in docs/assets/README.md treats its old channel as illustrative. Older Windows
 launcher release/update guidance now describes paginated channel-specific game
 selection and independent Stable launcher updates; previews remain opt-in tests.
 This follow-up changes documentation only, with no runtime or installer change.
-
 
 Preview grouping follow-up: `GameChannelPickerPage.cs` is the shared WPF/Avalonia
 Home selector hosted by GameChannelPickerHost. Its top-level choices are Stable
@@ -738,7 +750,6 @@ Shared UI checks exercise grouped options, remembered selections, silent refresh
 missing-track retention and disabled controls. Developer render previews show an
 explicit synthetic Story Co-op sample; normal launchers list published tracks only.
 
-
 Local artwork correction: the Windows builder now prefers hash-verified cached
 resources in build/launcher-art (recovered by fetch-launcher-art.ps1 from the
 config/build/launcher-artwork.json pin), then falls back to legacy private source art.
@@ -747,7 +758,6 @@ the incorrect local banner came from 1.2.12 and lacked the pinned backdrop.
 Top-right badge wording is restored to Stable Channel/Preview Channel on both
 hosts; the grouped selector itself remains Stable/Preview. No release artwork
 pin or published asset was changed.
-
 
 Beta naming (2026-10-23): canonical general-track ID/name are beta/Beta and tags
 use -beta.N. GameChannels.FromTag marks old alpha/preview/rc releases as legacy;
@@ -786,26 +796,8 @@ ancestor. Launcher tags, drafts, future versions and nonancestor previews are
 excluded. tests/launcher/test_publish_release.py verifies baseline selection and generated
 notes payload/range through the existing release test route. No host adapters change.
 
-Story branch preview preparation: `0.4.0-story-coop.1` uses channel ID
-`story-coop` and display name `Story Co-op Preview`. It follows the existing
-clean/pushed branch publisher, optional-texture policy and immutable preview tags.
-This version preparation is not publication or native Mac Online acceptance.
+Release repository and test-only local source: [limitless-shared](limitless-shared.md#release-repository-and-test-only-local-source).
 
-
-Preview packaging follow-up: `Core.AtomicReplace` is shared by metadata,
-`GameSessions` records and `GameSettings` writes. The original atomic replacement
-runs on every host. Windows retries only IO errors32/33/1175, while both paths
-still exist, for at most20 waits of50ms. Other errors, missing paths and
-non-Windows failures propagate immediately. No destination delete/copy fallback
-is used; existing backup arguments and session WriteThrough flushing remain.
-Microsoft documents1175 as retaining both original names;1176/1177 can move or
-remove names and are deliberately not retried:
-[ReplaceFile](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-replacefilew).
-`launcher_updates.cs` covers real locked-file recovery with backup retention,
-synthetic1175 recovery, bounded permanent failure and immediate1176 rejection.
-Existing download/session/settings suites exercise the shared callers.
-Generated preview notes now direct users to Preview, then the named Testing
-track, matching the shared launcher UI. `test_publish_release.py` checks this.
 ## Online companion icon
 
 `IconBuilder.WriteMultiplayer` reuses the launcher/game aperture and supplies a
@@ -936,7 +928,6 @@ MessageDialog bounds its width and scroll body to its owner. --render-deck and
 --render-deck-settings preserve the fitted size for Xvfb visual checks. Shared
 UI tests cover 1280x800, 1024x640, 853x533 and desktop geometry.
 
-
 ## Antivirus blocking diagnostics (issue #476)
 
 `AntivirusErrors` in DownloadTransfer.cs recognizes only Windows native errors
@@ -997,3 +988,5 @@ and verified `third_party/dxc/receipt.json`, and bundles dxcompiler/dxil plus
 their licenses and receipt. Package metadata lists both backends and the default.
 The GPU Vulkan loader/driver remains system-owned. See
 [Windows Vulkan](../players/windows-vulkan.md).
+
+[Music bundles](map-transfer.md); [Preview launcher requirement](../release/releasing.md).

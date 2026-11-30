@@ -3,6 +3,8 @@
 #if defined(_WIN32) || defined(TSFP_NATIVE_NETWORK)
 #include "network/pc_online_menu.h"
 #include "network/pc_online_roster.h"
+#include "network/pc_online_map.h"
+#include "network/pc_network_maps.h"
 #include "pc_feature_flags.h"
 #define MP_BUILD 0x123f3u
 #define MP_SELECT 0x123f4u
@@ -25,6 +27,7 @@ static struct {
     PcOnlineMenuState state;
 } mp_ui;
 static int mp_native_passthrough;
+static void mapmaker_consent_tick(void);
 extern void sub_001A2730(void),sub_001A2720(void),sub_001A4350(void);
 extern void sub_00356870(void),sub_00069720(void);
 extern void sub_001A8CE0(void),sub_001A8EE0(void),sub_001CBA50(void),sub_001CBD40(void);
@@ -442,7 +445,10 @@ static void mp_match_draw(void)
        replaces the actual picture and adds the authored chapter caption. */
     WORD_AT(0x790974u)=mission<13u?48u:row->map_scene;
     WORD_AT(0x790978u)=mission<13u?2u:row->game_type_id;
-    char *title=(char *)ad+0x96u;snprintf(title,54,"%.53s",row->name);
+    char *title=(char *)ad+0x96u;
+    if(row->mode==PC_ONLINE_ARCADE && row->map_scene==100u && row->map[0])
+        snprintf(title,54,"%.24s | %.24s",row->map,row->name);
+    else snprintf(title,54,"%.53s",row->name);
     const uint32_t measure=mp_buffer(29);
     /* Match the original title font and the actual thumbnail boundary. */
     guest_call(sub_0003FA10,1,0x15u);
@@ -508,6 +514,11 @@ static void mp_publish_metadata(void)
     PcOnlineMatchInfo info={0};info.mode=mp_ui.mode;info.map_scene=map;info.game_type_id=type;
     info.in_progress=scene<=100u && WORD_AT(0x76b1a4u)==15u;
     snprintf(info.map_name,sizeof info.map_name,"%.63s",(const char *)((uintptr_t)name+g_xbox_mem_offset));
+    if(mp_ui.mode==PC_ONLINE_ARCADE && map==100u) {
+        char custom[64];
+        if(pc_online_map_name(NULL,mp_roster_read,WORD_AT(0x784014u),custom,sizeof custom))
+            snprintf(info.map_name,sizeof info.map_name,"%s",custom);
+    }
     const uint32_t rules=guest_call(sub_0003D7B0,1,(uint32_t)rules_id);
     if(!guest_writable(rules,32u))return;
     snprintf(info.game_type,sizeof info.game_type,"%.31s",(const char *)((uintptr_t)rules+g_xbox_mem_offset));
@@ -526,6 +537,14 @@ static void mp_root_build(void)
 static const char *native_multiplayer_notice(uint32_t menu)
 {
     static char lobby[256];
+    if(mp_ui.storage && mp_native_passthrough && WORD_AT(0x76b108u)) {
+        PcNetworkMapProgress progress=pc_network_map_progress();
+        if(progress.failed)return "Map transfer failed. Leave and try again.";
+        if(progress.sending || progress.receiving) {
+            snprintf(lobby,sizeof lobby,"%s custom map: %u%%",progress.sending?"Sending":"Downloading",progress.percent);
+            return lobby;
+        }
+    }
     if(native_multiplayer_lobby_notice(menu)) {
         snprintf(lobby,sizeof lobby,"%s %s %s",pc_prompts_keyboard_active()?"[C]":"\vM",
             GetTickCount64()<mp_ui.copied_until?"COPIED":"LOBBY CODE:",mp_ui.state.code);return lobby;
@@ -534,6 +553,8 @@ static const char *native_multiplayer_notice(uint32_t menu)
     if(mp_ui.pending && (mp_ui.page==MP_JOINING || (mp_ui.page==MP_HOST_SERVER && mp_ui.action==PC_OM_PRIVATE_HOST)))return NULL;
     if(*mp_ui.return_notice)return mp_ui.return_notice;
     if(*mp_ui.notice)return mp_ui.notice;
+    if(mp_ui.page==MP_CREATE && mp_ui.mode==PC_ONLINE_ARCADE)
+        return "Your maps: Options > MapMaker Level";
     return NULL;
 }
 static int native_multiplayer_browser_notice(uint32_t menu)
@@ -722,6 +743,7 @@ static void native_multiplayer_refresh_click(uint32_t menu)
 }
 static void native_multiplayer_tick(void)
 {
+    mapmaker_consent_tick();
     if(!mp_ui.storage)return;
     if(mp_native_passthrough && mp_ui.source==2u)return;
     static uint64_t trace_at;
@@ -891,9 +913,13 @@ static void mp_transport_close(void)
     }
     sub_000318A0();
 }
+#include "pc_mapmaker_consent.inc"
 static void (*native_multiplayer_lookup(uint32_t address))(void)
 {
     switch(address) {
+    case MAP_CONSENT_BUILD:return mapmaker_consent_build;
+    case MAP_CONSENT_SELECT:return mapmaker_consent_select;
+    case MAP_CONSENT_BACK:return mapmaker_consent_back;
     case 0x318a0u:if(mp_ui.storage && mp_native_passthrough && mp_ui.source!=2u && WORD_AT(0x79094cu)==101u)return mp_transport_close;break;
     case 0x1a43e0u:case 0x1a4780u:
         if(mp_native_passthrough && mp_ui.source!=2u && mp_ui.autojoin && !mp_ui.host)return mp_joining_browser_build;

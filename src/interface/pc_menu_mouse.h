@@ -43,6 +43,22 @@ static inline int pc_menu_mouse_position(PcMenuPointer p, float aspect,
     return isfinite(*x) && isfinite(*y);
 }
 
+/* A height-scaled, left-anchored logical canvas. Unlike the centred fit,
+ * rounding its integer guest width must not introduce a half-pixel offset
+ * or change the vertical scale. Match the renderer's recorded canvas. */
+static inline int pc_menu_mouse_canvas_position(PcMenuPointer p,float aspect,
+    float guest_w,float guest_h,float *x,float *y)
+{
+    float w=p.width,h=p.height,ox,oy;
+    if(!p.valid || !isfinite(p.x) || !isfinite(p.y) || !(w>0) || !(h>0) ||
+       !isfinite(aspect) || !(aspect>0) || !(guest_w>0) || !(guest_h>0))return 0;
+    if(w>h*aspect)w=h*aspect;else h=w/aspect;
+    ox=(p.width-w)*.5f;oy=(p.height-h)*.5f;
+    if(p.x<ox || p.x>=ox+w || p.y<oy || p.y>=oy+h)return 0;
+    *x=(p.x-ox)*guest_w/w;*y=(p.y-oy)*guest_h/h;
+    return isfinite(*x) && isfinite(*y);
+}
+
 /* Return hover=1, fresh left=2, fresh right=4, wheel up=8/down=16.
  * A stationary cursor must not
  * undo keyboard navigation. Held buttons never select the next screen. */

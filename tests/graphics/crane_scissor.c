@@ -3,13 +3,16 @@
 #include <stdlib.h>
 #include "pc_ui_layout.h"
 #include "graphics/guest_scissor.h"
+#include "graphics/ui_canvas.h"
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"FAIL: %d %s\n",__LINE__,#x);exit(1);}}while(0)
 #define GL_SCISSOR_TEST 1
-static struct {unsigned backbuf_w,backbuf_h;} g={640,480};
+static struct {unsigned backbuf_w,backbuf_h;struct {unsigned X,Y,Width,Height;} viewport;} g={640,480,{0,0,640,480}};
 static struct {int x1,y1,x2,y2;} g_scissor_rect={0,0,639,479};
 static int native_scene_active=1,g_scissor_count=1,g_scissor_exclusive;
 static int native_placement=1,enabled,box[4];
 static unsigned native_scene_w,native_scene_h,native_target_height=480;
+static unsigned native_canvas_width;
+static int native_canvas_screen;
 static uint32_t native_placement_tag=0x137010;
 static double native_hud_anchor=.5,native_hud_k=1,native_hud_ky=1;
 static void glEnable(int v){enabled=1;}
@@ -35,6 +38,13 @@ int main(void){
   int32_t before[4];memcpy(before,rect,sizeof before);pc_ui_vignette_clip(tag,placement,rect);
   CHECK(!memcmp(before,rect,sizeof rect));
  }
+ /* The production helper normalizes a full editor canvas before clipping. */
+ native_canvas_width=1280;native_canvas_screen=1;native_placement_tag=0;
+ g_scissor_rect.x2=1279;g_scissor_rect.y2=479;
+ native_apply_scissor();CHECK(enabled && box[2]==native_scene_w && box[3]==native_scene_h);
+ g.viewport.Width=320;CHECK(native_canvas_w()==640);g.viewport.Width=640;
+ native_scene_active=0;CHECK(native_canvas_w()==640);native_scene_active=1;
+ native_canvas_screen=0;CHECK(native_canvas_w()==640);
  g_scissor_count=0;native_apply_scissor();CHECK(!enabled);
  g_scissor_count=1;g_scissor_exclusive=1;native_apply_scissor();CHECK(!enabled);
  puts("PASS: production GL crane clip covers all pixels and preserves unrelated clips");return 0;

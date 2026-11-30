@@ -52,5 +52,8 @@ def test_native_crane_clip(tmp_path):
     source=(ROOT/'src/native/renderer_gl.c').read_text()
     match=re.search(r'static void native_apply_scissor\(void\) \{.*?\n\}',source,re.S)
     assert match
+    display=(ROOT/'src/native/gl_display.inc').read_text()
+    canvas=re.search(r'static float native_canvas_w\(void\) \{.*?\n\}',display,re.S)
+    assert canvas
     fixture=(ROOT/'tests/graphics/crane_scissor.c').read_text()
-    compile_and_run(tmp_path,fixture.replace('/* PRODUCTION */',match.group()))
+    compile_and_run(tmp_path,fixture.replace('/* PRODUCTION */',canvas.group()+'\n'+match.group()))

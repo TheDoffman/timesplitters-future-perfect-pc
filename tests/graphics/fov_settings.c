@@ -1,6 +1,7 @@
 /* Production display model and guest callbacks with isolated settings and RAM.
  * Original menu drawing/input functions are stubs; no game data is needed. */
 #include <stdint.h>
+#include "network/pc_network_maps.h"
 static unsigned visibility_begin_calls,visibility_end_calls,visibility_result_calls;
 static uint32_t visibility_index,visibility_pixels;
 static int visibility_accepted,visibility_ready;
@@ -139,6 +140,24 @@ int pc_online_menu_active(void){return roster_fixture || native_retire_fixture;}
 void pc_online_menu_leave(void){CHECK(native_retire_fixture);CHECK(native_retire_calls==1 && native_backend_resets==1);native_leave_calls++;}
 int pc_online_menu_copy(const char *text){(void)text;CHECK(0);return 0;}
 int pc_online_menu_paste(char *text,size_t bytes){(void)text;(void)bytes;CHECK(0);return 0;}
+int pc_network_map_pending(PcNetworkMapOffer *offer){(void)offer;return 0;}
+int pc_network_map_prefix_allowed(const void *data,unsigned bytes){(void)data;(void)bytes;return 0;}
+int pc_network_map_decide(const PcNetworkMapOffer *offer,int accept){(void)offer;(void)accept;CHECK(0);return 0;}
+PcNetworkMapProgress pc_network_map_progress(void){PcNetworkMapProgress p={0};return p;}
+uint32_t pc_network_map_context(unsigned role,uint32_t ip){(void)role;(void)ip;CHECK(0);return 0;}
+uint32_t pc_network_map_offer(uint32_t ip,const void *data,unsigned bytes){(void)ip;(void)data;(void)bytes;CHECK(0);return 0;}
+uint32_t pc_network_map_offer_music(uint32_t ip,const void *data,unsigned bytes,const char *name,const void *audio,unsigned audio_bytes)
+{(void)name;(void)audio;(void)audio_bytes;return pc_network_map_offer(ip,data,bytes);}
+int pc_network_map_prepare(PcNetworkMapOffer *offer,void **audio,unsigned *bytes)
+{(void)offer;(void)audio;(void)bytes;return 0;}
+int pc_network_map_install_for(const PcNetworkMapOffer *offer,int (*install)(const void *,unsigned,void *),void *ctx)
+{(void)offer;return pc_network_map_install(install,ctx);}
+int pc_network_map_ready(uint32_t ip,uint32_t generation){(void)ip;(void)generation;CHECK(0);return 0;}
+int pc_network_map_matches(uint32_t ip,uint32_t gen,const void *data,unsigned bytes){(void)ip;(void)gen;(void)data;(void)bytes;CHECK(0);return 0;}
+void pc_network_map_release(uint32_t ip,uint32_t generation){(void)ip;(void)generation;CHECK(0);}
+int pc_network_map_install(int (*install)(const void *,unsigned,void *),void *ctx){(void)install;(void)ctx;CHECK(0);return 0;}
+void pc_network_map_tick(void){CHECK(0);}
+
 int pc_online_menu_publish(PcOnlineMatchInfo *info){(void)info;CHECK(0);return 0;}
 int pc_online_menu_publish_roster(struct PcOnlineRoster *info){CHECK(roster_fixture && info->count==1 && !strcmp(info->people[0].name,"Fixture player") && !strcmp(info->people[0].character_name,"Cortez") && info->people[0].portrait==528);roster_publications++;return 1;}
 PcOnlineMode pc_online_mode(void) { return native_retire_fixture?PC_ONLINE_ARCADE:PC_ONLINE_NONE; }
@@ -164,6 +183,8 @@ uint32_t xbox_HeapAlloc(uint32_t size,uint32_t alignment) {static uint32_t next=
 static int settings_keyboard=1,settings_pad_allowed;
 static unsigned char settings_keys[256];
 int pc_prompts_keyboard_active(void) { return settings_keyboard; }
+int pc_prompts_rewrite(const char *source,char *out,size_t capacity)
+{(void)source;(void)out;(void)capacity;CHECK(0);return 0;}
 void sub_000402D0(void) {CHECK(0);}
 void sub_0001A2E0(void) {CHECK(0);}
 int pc_prompts_keycap_label(const char *label,size_t length) {(void)label;(void)length;CHECK(0);return 0;}
@@ -204,6 +225,12 @@ static int controls_test_menu_active=1;
 int pc_controls_in_menu(void) {return controls_test_menu_active;}
 void pc_controls_menu_mode(int active) { (void)active; CHECK(0); }
 PcMenuPointer pc_controls_menu_pointer(void) { CHECK(0); return (PcMenuPointer){0}; }
+void pc_controls_mapmaker_pointer(int active) { (void)active; }
+void pc_controls_mapmaker_row_press(void) {}
+void pc_controls_mapmaker_editor(int active) { (void)active; }
+void pc_controls_mapmaker_zoom(int notches) { (void)notches; }
+void pc_controls_mapmaker_pulse(int button) { (void)button; }
+int pc_controls_mapmaker_table_key(void) { return 0; }
 static int tab_pointer_enabled;
 static PcMenuPointer tab_pointer;
 PcMenuPointer pc_controls_menu_hover_pointer(void) { CHECK(tab_pointer_enabled);return tab_pointer; }
@@ -218,6 +245,9 @@ MOUSE_STUB(sub_001922D0)
 MOUSE_STUB(sub_002E49F0) MOUSE_STUB(sub_002E4A30)
 /* Audio-slider preview calls are covered by menu_mouse.c, not this fixture. */
 MOUSE_STUB(sub_00045C60)
+/* The Music-slider tick asks for the focused item; none here, so the stock tick runs alone. */
+void sub_00074720(void){g_eax=0;g_esp+=4;}
+void sub_00071A60(void){g_eax=0;g_esp+=4;}
 static unsigned video_sounds,highlight_sounds;
 void sub_00021780(void){uint32_t sound=WORD_AT(g_esp+4);CHECK(sound==0x1234u || sound==0x4321u);if(sound==0x4321u)highlight_sounds++;else video_sounds++;g_esp+=4;}
 #ifdef TSFP_TEST_CONTROLLER_SPEED
@@ -519,6 +549,9 @@ static float drawn;
 void sub_000814B0(void) { uint32_t b=WORD_AT(g_esp+4);memcpy(&drawn,&b,4);g_esp+=4; }
 void sub_00154FE0(void) { g_eax=WORD_AT(g_esp+4);g_esp+=4; }
 void sub_00079B70(void) { returned++;g_esp+=4; }
+void sub_0003DFA0(void) {}
+#define TSFP_FIXTURE_DEFINES_UNLOCK_STUBS /* sub_001CD040, sub_0003D7B0 stubbed above */
+#include "mapmaker_area_stubs.h"
 void sub_00079D60_gen(void) {
     unsigned id=WORD_AT(g_esp+8);CHECK(id<256 || id==UINT32_MAX);
     if(page==DISPLAY_HOME && id>=20 && id<=21)CHECK(!strncmp((char *)(g_xbox_mem_offset+WORD_AT(g_esp+4)),"\vs75",4));
@@ -1266,7 +1299,8 @@ int main(int argc,char **argv)
         WORD_AT(g_esp+12)=0x600000;audio_volume_draw();
         MenuSliderTrack *track=&menu_slider_tracks[id==1?MENU_MUSIC:MENU_SOUND];
         CHECK(track->x==378.f && track->y==51.f && track->w==100.f && track->h==8.f);
-        CHECK(track->item==0x200000+id*0x200 && drawn==(id==1?.5f:.75f) && g_esp==0x700004);
+        /* Music draws its position over 16 stock + extra MapMaker ticks (pc_menu_sliders.inc). */
+        CHECK(track->item==0x200000+id*0x200 && drawn==(id==1?(float)8u/(float)MENU_MUSIC_TICKS:.75f) && g_esp==0x700004);
     }
     slider_capture_enabled=0;
     for(int tab=1;tab<4;tab++) {

@@ -352,3 +352,70 @@ signed-save/process-restart retention passed. Identical full-stick input measure
 336 versus448 degrees/s at1.0/1.5 (60-Hz normalized). The native curve adds0.5
 before scaling; extending the slider50% therefore increased observed turning33%.
 See STATUS for the acceptance build's local MSVC workaround and hardware gaps.
+
+## MapMaker action hints
+
+`2630-mapmaker-shortcut-panel.patch` wraps the complete30B480 hint painter.
+`pc_display_mapmaker_shortcuts` in `pc_mapmaker_prompts.inc` replaces the
+controller diamond with a keyboard/mouse panel in scene102 while the existing
+last-input selector chooses keyboard. Native menu+128 descriptors still own
+availability and localized captions. Caption+4 is already a guest string
+pointer; never pass it through the3D7B0 language-ID lookup. The panel packs available A/B/X/Y actions
+as rows, using tokens2/1/4/3 through the existing binding rewriter/keycap path.
+It anchors to the logical canvas edge, moves left around right-side dialogs,
+and retains the right corner beside left-side pickers. In the root editor it
+shows a mouse-first block: a supplied left-button image plus the available
+native A action caption, right-drag panning and wheel zoom on distinct rows,
+then a separated Keyboard section with remapped bindings. Menus
+show left-click selection and right-click Back;3D mode omits the2D mouse
+navigation block. The 224-unit panel measures/fits each row and moves as one
+unit around dialogs. The panel ends at448 to clear bottom overlays; mouse
+images use 18x16 placement cells with 20-unit row spacing and no badges.
+  The shared painter is scoped to 14x14 icon limits (then restored), so
+  transparent-margin compensation cannot enlarge art into adjacent rows.
+  All supplied keyboard, mouse and controller artwork uses `input_icon_edged`,
+  which caches a soft
+  circular dilation of the source alpha, composited beneath the original RGBA
+  artwork once. The combined spans use the existing filtered GPU upload/quad
+  path (or span fallback), avoiding overlapping-rectangle seams. The edge is
+  0.3 logical units at the 14-unit icon size, at 40% white opacity.
+  The cache reserves one slot per compiled image, shrinks packed allocations,
+  and precomputes dilation weights. Idle/pressed art, tint, fade and placement
+  remain shared; MapMaker restores only its scoped image-size limits.
+  Body/title text fits a 14-unit height and the Keyboard heading uses 12 units;
+  a padded divider separates the two sections. Missing art retains explicit text instructions. Guest measurements fit each
+row, including long remapped names, inside its cell. Font, alignment, scales,
+registers and cdecl stack are restored. Hidden hint groups remain native.
+
+Keyboard mode replaces the controller question-mark hover view with these
+visible action rows; its old hover bit200 is cleared to prevent state leaking
+from a controller frame. The full Controls menu remains available. Controller
+input uses the original diagram/help painter, scoped to the bottom-right
+corner. In full-diamond mode (editor+228=0), the30B480 wrapper temporarily
+rebases the shared7BA180/7BA184 origin to a12-unit right margin and462-unit
+footer baseline, using its authored92-X caption boundary,71-Y top and native
+button spacing. Buttons, labels, question-mark hover rectangle (30B150/711F0)
+and help callbacks consume that same origin. Additive 2650 wraps 30B150:
+  `pc_display_mapmaker_help` centers its quad on the middle 24x22 button cell
+  for caller 30B329 only, keeping the original quad size and passing the same
+  corrected bounds to drawing and 711F0 hit testing. Caller-owned arguments are
+  restored; keyboard, compact diagrams and other callers stay native. Flush and register/origin
+restoration enclose the group; compact mode and other scenes stay native.
+Its81980 button-sprite callback
+now uses the existing supplied controller-image lookup and `input_icon_paint`
+for B/A/Y/X tokens1/2/3/4, preserving the native24x22 cells and active7F versus
+disabled5F/3F tint/fade. Native positions/captions/help stay authoritative;
+unavailable artwork retains the native sprite. Guest registers, batches and
+cdecl return are restored. Keyboard-panel routing remains device-driven.
+The earlier2620/81980 per-sprite hook remains a fallback if panel allocation or
+validation fails. No binding, device-detection or input behavior is duplicated.
+Linux/Mac compile the same code. `tests/input/mapmaker_prompts.c`, registered
+in the existing text-read-scope CI route, checks descriptor/token mapping,
+row packing, disabled primary mouse actions, mouse/keyboard sections,3D
+navigation suppression, imported mouse art, logical-width placement, dialog avoidance,
+device/scene/hidden-group guards, allocation fallback and state restoration.
+`mapmaker_controller_prompts.c` also checks the imported-image route for all
+four active/dimmed buttons, token mapping, missing art fallback, corner
+anchoring across640/853/913/1280 logical widths, compact bypass and state
+restoration. Shared import/glyph fixtures cover the actual image painter.
+Host and live acceptance are recorded in STATUS.

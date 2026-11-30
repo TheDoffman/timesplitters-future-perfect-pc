@@ -100,7 +100,7 @@ int main(void)
     input_controller_lookup['2']=4;input_controller_lookup['G']=6;
     input_icon_lookup['E']=4;input_icon_lookup[0x25]=6;input_icon_lookup[0x27]=8;
     input_icon_lookup[0]=0;input_icon_lookup[32]=10;
-    run("[E]");CHECK(!glyphs && lines==1 && seen_colour==0x5b5b5b55);
+    run("[E]");CHECK(!glyphs && lines==32 && seen_colour==0x5b5b5b55);
     int normal_width=max_x-min_x;
     icon_output.width=1920;icon_output.height=1080;run("[E]");CHECK(max_x-min_x>=normal_width);
     icon_output.width=2520;run("[E]");CHECK(max_x-min_x>=normal_width);
@@ -108,19 +108,19 @@ int main(void)
     glyph_height=8.f;run("[E]");int small_width=max_x-min_x;
     input_icon_cell_height=22.f;input_icon_cell_width=48.f;run("[E]");CHECK(max_x-min_x>small_width && max_x-min_x<=48);
     input_icon_cell_height=input_icon_cell_width=0;glyph_height=20.f;
-    run("[Space]");CHECK(!glyphs && lines==1 && max_x-min_x>normal_width && max_x-min_x<=60);
+    run("[Space]");CHECK(!glyphs && lines==32 && max_x-min_x>normal_width && max_x-min_x<=60);
     menu_mouse_profile_icons=1;run("[E]");CHECK(max_x-min_x<normal_width);menu_mouse_profile_icons=0;
-    held_keys['E']=1;run("[E]");CHECK(!glyphs && lines==1 && seen_colour==0x0f121655);held_keys['E']=0;
+    held_keys['E']=1;run("[E]");CHECK(!glyphs && lines==32 && seen_colour==0x0f121655);held_keys['E']=0;
     run("[Mouse 1]");CHECK(glyphs==6 && lines>1);
-    run("[Mouse]");CHECK(!glyphs && lines==1);
+    run("[Mouse]");CHECK(!glyphs && lines==32);
     run("[Unbound]");CHECK(glyphs==7 && lines>1);
     keyboard=0;run("[E]");CHECK(glyphs==3 && !lines);
-    run("\v2 Select \vG Aim");CHECK(lines==2 && glyphs==9 && seen_colour==0x5b5b5b55);
-    run("\v8 \v2");CHECK(lines==1 && glyphs==1);
+    run("\v2 Select \vG Aim");CHECK(lines==64 && glyphs==9 && seen_colour==0x5b5b5b55);
+    run("\v8 \v2");CHECK(lines==32 && glyphs==1);
     run("\vZ");CHECK(!lines && glyphs==1);
     /* A clipped earlier token must not make atlas B resolve to digit2/A. */
     run("\vB");CHECK(!lines && glyphs==1);
-    keyboard=1;run("[E] \v2");CHECK(lines==2 && !glyphs);
+    keyboard=1;run("[E] \v2");CHECK(lines==64 && !glyphs);
     g_esp=512;WORD_AT(g_esp+4)=1024;keycap_alternate_glyph();CHECK(g_esp==516);
     puts("PASS: imported idle/pressed art, original mouse fallback, menu fade and controller fallback");
     return 0;

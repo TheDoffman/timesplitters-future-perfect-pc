@@ -36,4 +36,4 @@ def identity(version, *, publishing=False):
         channel = 'legacy'
     return dict(schema=1, channel=channel,
                 name='Stable' if channel == 'stable' else 'Beta' if channel == 'beta' else 'Legacy Preview' if channel == 'legacy' else channel.replace('-', ' ').title()+' Preview',
-                minimum_launcher=MINIMUM_LAUNCHER)
+                minimum_launcher='1.8.2-mapmaker.1' if channel == 'mapmaker' else MINIMUM_LAUNCHER)

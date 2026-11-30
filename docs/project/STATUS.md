@@ -1,3 +1,604 @@
+## MapMaker consent silver divider (2026-11-29)
+
+The confirmation uses the existing native silver separator between map details
+and Decline, with decorative ID249 so it cannot capture saved focus. Text sizes
+and default Decline selection remain as previously verified. Windows two
+consent/guest fixtures and the Linux native-consent fixture pass. Official
+Windows build/native checks and source/content/executable seal pass:
+`d4083eef249823ba1a9a257b511cd17358dbdfde5679d2bd3299f2e026b96051`.
+Live 640x480 check passes: silver line above Decline, one Down moves directly to
+Accept, and Accept starts the validated expanded-map download. Capture:
+`private/captures/mapmaker-consent-divider.jpg`; evidence:
+`logs/map-consent-divider-acceptance.json`. Shared source; Mac/Linux game visuals
+remain pending. Local and uncommitted.
+
+## MapMaker consent text sizing (2026-11-29)
+
+The two Accept/Decline action labels now render at 75 percent of their native
+size, using the existing native size-escape parser. Only those rows disable
+uppercase conversion so it cannot corrupt the format commands. The header,
+map details and native selection/hit areas keep their existing sizes.
+Targeted Windows checks: 11 passed, 2 platform skips. Linux Clang codec/title/
+guest/modal fixtures pass. Official Windows build/native checks and final
+source/content/executable seal pass:
+`702382ecb276006a19fd12408494bb30e356c07fed64da88353440f6978c7ca1`.
+Live 640x480 two-instance check passes: labels fit, align with their native
+selection rows, Decline remains the default, and Down/Accept downloads the
+expanded test map and enters play with a clean map report. Capture:
+`private/captures/mapmaker-consent-font.jpg`. Evidence:
+`logs/map-consent-font-acceptance.json`. Shared source; native Mac/Linux game
+visuals remain pending. Local and uncommitted.
+
+## Guest approval for MapMaker maps (2026-11-29)
+
+The prior automatic MapMaker receipt path below is superseded. Standard and
+expanded maps now require an explicit guest decision before any map body is
+sent, allocated or installed. A native Accept/Decline modal shows the name and
+size; Decline and leave is the default and Back also declines. Permission is
+scoped to the exact offer and session; a changed map needs a fresh decision.
+Joining does not create a map save. Native355030 is also guarded by additive
+patch2660, so the old native map message cannot bypass approval. The existing
+mods consent flow is in the separate TS-Mods checkout and was not modified.
+[Contract](../agent-context/mapmaker-multiplayer.md).
+
+Final official build/native checks and source/content/executable seal pass:
+`3cb66e697f636c956c6f13ede378e2236381e8fb51ca24382ac06aec3766f485`.
+Windows focused regressions: 214 passed, 2 platform skips in 163.14s; final native
+modal ownership/fallback/container follow-up: 39 passed. Repository/context
+checks: 116 passed. Linux Clang codec/title/guest/modal fixtures and production
+LAN/lossy Online transport pass. Real Windows two-instance acceptance on the
+final seal: standard `qa1128` offer (2352 bytes), Decline default, no install while
+pending, Decline returned to browser, no guest map save. Expanded `qa512`
+offer (524256 bytes), explicit Accept, full validated install, guarded native
+prefix release, guest world entry and clean four-room map report. Both runs
+started with two lobby players/six bots. No map save was created on the guest;
+canonical qa1128 hash remains unchanged. This full-size payload uses skipped
+padding around the existing playable map, not maximum gameplay complexity.
+The optional broad historical patch tracking/upgrade sweep was stopped after
+20 minutes without a final result; no pass is claimed for that sweep. The
+current complete patch stack did apply, regenerate and build successfully.
+Capture: `private/captures/mapmaker-consent.jpg`. Evidence:
+`logs/map-consent-final-decline-acceptance.json` and
+`logs/map-consent-final-accept-acceptance.json`. The older automatic-transfer
+acceptance below is historical. Community/private WAN, native Mac game visuals,
+Linux GPU gameplay and Online late-join consent remain unverified. No commit,
+push or release. MAC-142.
+
+## Expanded MapMaker multiplayer (2026-11-29)
+
+Uncommitted shared implementation on `feature/mapmaker-upstream` adds expanded
+map delivery to the native Community/Private/LAN host and guest flows. Select
+host Options > MapMaker Level > Local Disk (C:), then the saved map and rules.
+Custom Online metadata uses the map title. The bounded transport validates the
+complete document before releasing native map readiness; joining never writes
+map saves. [Contract and routes](../agent-context/mapmaker-multiplayer.md).
+
+Final official Windows build/native checks and source/content/executable seal pass:
+`ca76bff7867f288a238d7ba7da9e163602f28feab0c1c83b15d28cc74e11e930`.
+The live game build recorded below differs only by corrected explanatory source comments;
+no behavioral code changed after the live acceptance runs.
+
+Final focused Windows regressions: **211 passed, 2 platform skips** in 127.75s;
+repository/context/backlog/CI-scope checks: **116 passed** in 4.89s. Production
+two-process transport passes on Windows and Linux for LAN and a lossy owned
+Online bridge, two revisions of 524,256 bytes, with a one-byte native receive
+buffer and no host address-cache entry. Codec fixtures cover every size tier,
+loss, reorder, duplicates, missing final completion, stale/key/bounds/CRC and
+progress-timeout rejection. Linux Clang codec/title/guest fixtures pass.
+
+Real Windows two-instance acceptance on build
+`e09ebf0adbe9c2a44745be2a0f5c774bcecd4db0b18662395adf8d8505e6d392`:
+both players joined the lobby before starting; the guest began with no saved
+maps. Host offered 524,256 bytes, guest validated/installed all bytes, host released
+the native prefix, and both entered `qa512`. Guest report: 4 rooms, 6 items,
+36 navigation pads, one connected area, no problems. Bot combat, guest damage,
+death and repeated respawn were observed. Guest created zero map saves; original
+qa1128 SHA256 remains
+`6b5d41c25527f99de7fb3110a3df34354356a4ef3725984fbd455a3731264c6b`.
+This is the playable four-room test map with a skipped padding chunk to exercise
+the maximum transport payload, not a maximum-complexity gameplay map.
+Evidence: `logs/mapmaker-network-expanded-acceptance.json` and focused test logs.
+
+Standard-size regression also passes in two Windows games: `qa1128`, used 0x92C,
+two lobby players/six bots, both world entries and a clean guest report. No
+expanded transfer was offered; the original native transfer handled the map.
+Guest movement and active bot combat were visible; no guest map save was created.
+Evidence: `logs/mapmaker-network-stock-acceptance.json`.
+
+The live test found and fixed two integration gaps: native ready peers set
+multiple status bits (test the connected bit), and native host roster admission
+does not require an XNet address-conversion cache entry. Both have regression
+coverage. A separate LAN late-join attempt transferred and built the map but
+stayed on a black screen; late-join gameplay is not accepted. The existing
+late-join adapter is scoped to Online Arcade, so this LAN run does not activate
+that adapter. Community WAN, physical private/LAN peers, native Mac game build/visuals and Linux GPU gameplay
+remain unverified. No public test lobby, server administration, deployment,
+commit or push was performed. See MAC-142.
+
+## Centered MapMaker controller Help (2026-11-29)
+
+Additive patch 2650 wraps native 30B150 through shared
+`pc_display_mapmaker_help`. For the full controller diagram's 30B329 call,
+the original Help bounds are centered on the middle 24x22 face-button cell.
+The native painter consumes these bounds for both the sprite and 711F0 hit
+testing, preserving quad dimensions and Help callbacks. Caller arguments are
+restored after drawing; keyboard, compact mode and unrelated callers stay native.
+Windows 60 targeted checks pass, including four canvas widths, position/size,
+argument/stack restoration and keyboard/compact/caller bypasses.
+Official build/native checks and source/content/executable seal pass:
+`f9ebc9a9dd32637b11988a6dbc89fcbdf33ba738a1bcce8a3e5ffd900d596e94`.
+Windows forced-controller visuals pass at 640x480 and 1920x1009, plus restore.
+At 640x480, clicking the centered Help icon enters contextual Help (Exit Help
+label), and Back returns. Capture: `private/captures/mapmaker-centered-help.jpg`.
+The wide mouse replay did not reach the icon and opened the item picker; wide
+activation is not accepted by this run. Physical-pad input remains unverified.
+Normal exit 0; saved qa1128 unchanged. Shared source;
+native Mac/Linux visual acceptance pending. Uncommitted.
+
+## Consistent edges on keyboard/controller artwork (2026-11-29)
+
+The shared icon painter now uses the smoothed white edge for all supplied
+keyboard, mouse and controller artwork, including idle/pressed images. Existing
+geometry, remapped labels, tint and fade stay intact. Cache capacity follows the
+compiled image table instead of the prior four-image mouse cache. Allocations
+shrink to packed size, and dilation weights are computed once per image.
+Empty artwork falls back without allocation. Windows 60 targeted checks pass,
+including a six-image cache/alpha/color fixture, plus its empty-art follow-up.
+Official final build/native checks and source/content/executable seal pass:
+`667e42ca55360b16d35bc9115d0bc2dba318043eeaf4127a9dbe078aacdfe6e0`.
+Windows live main-menu E/F and MapMaker E/T/G artwork look consistent at 640x480;
+normal exit 0. Capture: `private/captures/shared-keyboard-edges.jpg`.
+Forced-controller live main menu and MapMaker 640x480/1920x1009 pass;
+A/B/X/Y and LT/RT retain their tint, disabled fade and spacing. Capture:
+`private/captures/shared-controller-edges.jpg`. Both sessions exit normally 0;
+qa1128 save unchanged. Physical-pad input was not exercised by these visual runs.
+Shared source;
+native Mac/Linux visual acceptance remains pending. Uncommitted.
+
+## Smooth MapMaker mouse edge (2026-11-29)
+
+Replaced the rough expanded-rectangle outline with a cached RGBA composite.
+A circular alpha dilation adds a 0.3-unit, 40%-white edge beneath the source
+artwork once; the existing GPU image path filters the whole image together.
+This removes overlapping-opacity seams and preserves the original opaque
+colors. Four bounded cache slots avoid rebuilding the three mouse images each
+frame. Image bounds, row spacing and absence of badges remain unchanged.
+Windows 59 targeted checks plus one new composite/cache fixture pass; official
+build/native checks pass. Seal:
+`e09a67a81a1414b5fde82532059759e4045e8b4f3226140f76d1a2d57f4ca52d`.
+Windows live 640x480 root/menu and 1920x1009 root checks show the thinner,
+filtered edge and separate rows. Capture: `private/captures/mapmaker-mouse-smooth-edge.jpg`.
+Normal exit 0; qa1128 unchanged. Native Mac/Linux visuals unverified.
+Uncommitted on feature/mapmaker-upstream.
+
+## MapMaker mouse silhouette edge (2026-11-29)
+
+Added a subtle translucent white edge around the mouse artwork, using a
+0.4-unit alpha-silhouette underlay beneath the supplied image. The shared icon
+painter defaults to no outline; MapMaker scopes and restores the option.
+The 14-unit image bound and 20-unit row pitch remain; no badge/background added.
+Windows 59 targeted checks and official build/native checks pass. Seal:
+`06c2e7d621bd9ff6f02ee991b6c69c27701085a0169ab03d96eb10ac247ac183`.
+Windows live 640x480 and 1920x1009 root/menu checks show thin white silhouettes,
+visible dark bodies and separate rows with no per-icon backgrounds. Capture:
+`private/captures/mapmaker-mouse-white-edge.jpg`. Normal exit 0; qa1128 unchanged.
+Native Mac/Linux visuals remain unverified.
+Uncommitted on feature/mapmaker-upstream.
+
+## Bounded MapMaker mouse artwork (2026-11-29)
+
+Removed the individual light-purple mouse backgrounds. The prior placement
+cells did not bound the shared renderer's PNG-margin compensation; MapMaker
+now scopes both icon cell limits to 14 units, then restores them. Artwork stays
+within 20-unit rows even when face metrics enlarge the image. No shared renderer
+policy or input binding changed. Windows 59 targeted tests pass, including the
+scope/restoration fixture, and official build/native checks pass. Seal:
+`b140b29d0fd7e8a397cac2aff50bb36d726bafa807cb61a289baec9d798676b9`.
+Windows live 640x480 and 1920x1009 checks show separated mouse images and no
+per-icon backgrounds. Capture: `private/captures/mapmaker-mouse-icon-spacing.jpg`.
+Normal exit 0; saved arena unchanged. Native Mac/Linux visuals remain unverified.
+Uncommitted on feature/mapmaker-upstream.
+
+## Compact MapMaker controls panel (2026-11-29)
+
+Follow-up to the mouse guidance: reduced the whole panel from 248 to 224 logical
+units, body/title text from 18-20 to 14 units, and the Keyboard heading to 12.
+Mouse images use 18x16 cells with separate badges and 20-unit row spacing;
+a padded divider keeps the sections apart. Contextual actions and bindings
+are unchanged. Windows 59 targeted checks and official build/native checks pass.
+Source/content/executable seal: ac9bc1479edc28d3e624feecc57751e096950a3342ecff64121056e428e53721.
+Windows live checks passed at 640x480 and 1920x1009: separated mouse rows,
+smaller text and icons, padded keyboard section and menu avoidance. Normal exit
+0 and unchanged qa1128 save. Capture: `private/captures/mapmaker-compact-controls.jpg`.
+Shared implementation; native Mac/Linux visuals remain unverified.
+Uncommitted on feature/mapmaker-upstream.
+
+## Prominent MapMaker mouse controls (2026-11-29)
+
+Shared `pc_mapmaker_prompts.inc` replaces the small pan/zoom footer with a
+mouse-first248-unit panel. MOUSE CONTROLS shows the supplied left/right/wheel
+images beside separate instructions: left-click uses the currently available
+native A caption;2D editing adds right-drag Pan map and Wheel Zoom. Menus show
+right-click Back;3D view suppresses2D mouse navigation. A divider and Keyboard
+heading separate existing remapped keyboard action rows. Available
+actions, dialog avoidance, font/scale/register/stack restoration remain shared.
+Explicit text remains when imported artwork is unavailable. No input binding or
+controller-view behavior changed.
+
+Windows59 targeted prompt/import/menu/UI-layout checks and Linux16 prompt/icon
+CPU fixtures pass, including missing-primary, menu,3D suppression and art routes.
+Official Windows build/native checks and source/content/executable seal pass:
+`326ab17a92d07e5c0f3ca7890addf83afe33dc4059c5a2b9adaa27f75da95471`.
+The first live check exposed a clipped long keyboard heading at640 pixels;
+final UI uses Keyboard, contrasting mouse-image badges and a448-unit bottom
+edge above the version text. Final Windows live checks passed at 640x480 and
+1920x1009: root/contextual Pickup, menu avoidance, item-picker guidance,
+right-click Back, right-drag panning (80x40 pixels) and 2D-tip suppression
+in 3D view. Normal exit 0; saved arena SHA256 unchanged. Actual capture:
+`private/captures/mapmaker-mouse-controls.jpg`. Wheel events were replayed,
+but intermediate zoom was not visually measured in this final run. Native
+Mac/Linux visuals and physical-controller acceptance remain pending.
+The prior4375-case arena acceptance is recorded against its prior7195f562 build.
+Source remains uncommitted on feature/mapmaker-upstream.
+
+## Full MapMaker build/save/play test (2026-11-28)
+
+Tested the unchanged final uncommitted integration on Windows/NVIDIA with
+keyboard/mouse, build identity7195f5623495ba8c9fd4a550fd4d26efb16924908fdcccc8d2142935145a3de9.
+Built qa1128 through the editor in an isolated Test Lab run: four connected
+Large Open rooms, four Start All points, two Pistol9mm pickups, two pistol
+ammo pickups and two Health Hi pickups. No personal saves/settings were used.
+
+- Saved via the game, passed offline CRC/map checks, reloaded, closed normally,
+  restarted the executable and loaded the same map again.
+- Both Deathmatch and Story previews compiled and ran. Runtime reports found
+  36 pads,48 cover pads,88 links and4 pad groups in ONE connected area, with
+  no reported problems. Free level-arena memory was15970KB (Deathmatch) and
+  14621KB (Story), of46000KB.
+- Deathmatch bots navigated/fought; player death/respawn and pistol firing
+  worked (magazine8 to6 observed). In quiet Story preview, walking across
+  the arena collected the placed pistol; firing and reload changed reserve
+  52 to49 with an8-round magazine. Both previews returned to the editor.
+- Entered/left3D editor view. Populated640x480 ->1920x1009 ->640x480 Auto
+  resize retained all four starts/six pickups, square grid and UI anchors.
+  Both live sessions exited normally0. Post-play file report still passes;
+  HMAC-SHA1 signature verifies, SHA256:
+  `6b5d41c25527f99de7fb3110a3df34354356a4ef3725984fbd455a3731264c6b`.
+- Actual screenshots: `private/captures/mapmaker-qa1128-editor.jpg` and
+  `private/captures/mapmaker-qa1128-deathmatch.jpg`. Map remains under
+  `private/test-saves/mapmaker-full-build-20261128/saves/UserData/45410066/65D5E8C36345`.
+- All4375 collected MapMaker/prompt/menu/UI-layout regression cases PASS,
+  no failures or skips. Recorded ordered prefixes1236+444 plus independent
+  worker results674+674+674+673 cover the collection exactly, with no duplicate
+  remaining node IDs; all four workers exit0. Low C-drive space prompted moving
+  scratch work to D and splitting the remaining work, with completed passes
+  retained. No source change or test failure prompted the split.
+
+Limits: this is a small playable arena, not a maximum-capacity live map.
+Health restoration amount, objective/logic completion, physical-controller
+input and native Mac/Linux game visuals were not measured by this run.
+Acceptance JSON/logs: `logs/mapmaker-full-build-acceptance.json`,
+`mapmaker-full-build-test-plan.json`, `mapmaker-full-worker-{0..3}.log`,
+`mapmaker-full-build-saved-report.log` and `mapmaker-full-build-postplay-report.log`.
+No implementation changes, commit, push, merge or release were made.
+
+## MapMaker controller diagram corner anchor (2026-11-28)
+
+Uncommitted shared30B480 wrapper scopes the full controller diamond to the
+bottom-right logical canvas corner. Its authored92-X caption boundary is
+anchored12 units from the right edge; the71-Y top, two native row steps and
+caption allowance fit above462. Native labels, supplied icons, central question
+mark and its30B150/711F0 hover/help handling share the scoped origin. Deferred
+batches, guest registers and7BA180/7BA184 origins restore afterward. Compact
+mode, keyboard panel and other scenes keep their paths.
+
+Windows23 prompt/import and Linux16 shared prompt/icon CPU fixtures pass.
+Official Windows build/native checks and compatibility seal pass:
+`7195f5623495ba8c9fd4a550fd4d26efb16924908fdcccc8d2142935145a3de9`.
+Windows live forced-controller-display root/picker/all-four-editing actions,
+right-side menu,640x480/maximized1920x1009/restore pass. Clicking the relocated
+question mark entered Help mode and displayed B Exit Help; Escape opened the
+menu and Edit returned normally. Final screenshot:
+`private/captures/mapmaker-controller-bottom-right.jpg`. Isolated run closed
+normally0 without a map save. No physical-controller test is claimed; native Mac visuals remain pending under MAC-141.
+
+## Supplied MapMaker controller buttons (2026-11-28)
+
+Uncommitted shared `pc_mapmaker_prompts.inc` routes the existing2620/81980
+sprite hook through the same supplied controller-image lookup and painter
+as the rest of the game. B/A/Y/X tokens1/2/3/4 retain their native24x22 cells,
+active/dimmed tint and controller diagram/help positions. Missing artwork
+keeps native fallback. Keyboard panel/device ownership are unchanged.
+
+Windows23 prompt/import fixtures pass, including a new controller-art route
+fixture for four-button mapping, dimmed art, missing-art fallback and guest
+register/stack restoration. Official Windows native build/checks and final
+compatibility seal pass:
+`b968f832110e0fca1ce3ae3b4b5bceeb83da9e49733a72ca4580a29f1252ed9f`.
+Linux16 shared text/prompt/icon fixtures pass with Clang after correcting a
+signedness warning in the new fixture. Windows live forced-controller-display
+probe: root/picker dimmed states, all-four editing actions,640x480/maximized
+1920x1009/restore pass. Actual screenshot:
+`private/captures/mapmaker-supplied-controller-buttons.jpg`. Isolated test
+closed normally0, without saving a map. No physical-controller test is claimed. Native Mac visual acceptance remains pending under MAC-141.
+
+## MapMaker preview frame proportions (2026-11-28)
+
+User review rejected the percentage-shrink preview. The root HUD divides its
+frame height by the expanded width at3115B8/311623 while X stays proportional
+to640, flattening the outline. Shared2640 now also wraps30CCD0. The guarded
+root-border hook restores22 X units at3:4 plus two Y margin units, keeping
+bottom/width and leaving corrected stack edges for32DBA0.
+
+The native initializer3077F2..3078B9 uses22 X units of content inside the
+border's24 X units. Final preview policy restores this authored inset for BOTH
+render/clip rectangles, with normalized world-canvas X and scoped Hor+ undo.
+The earlier70% model shrink and outer-border-as-viewport fit are removed.
+Temporary diagnostic live measurements: native frame47,295,201,410; content
+center124,352 and size140x105. Native lens1.440737/1.920982; wide913 lens
+1.009516/1.920982. The temporary logger was removed from final source.
+
+Windows47 selected canvas/widescreen/UI-layout/menu checks pass. Official
+Windows build/native checks and source/content/executable seal pass:
+`fba20e21588614615523a4741f23409fbc4a42336ecdff7baa12910ea97f5780`.
+Linux final11 CPU fixtures pass. Windows final live Large Open selection at
+640x480, maximized1920x1009 and restore pass: frame shape, tile proportions
+and authored inset remain aligned; model/arrows clear the outline. Actual
+final capture: `private/captures/mapmaker-preview-native-proportions.jpg`;
+reference: `private/captures/mapmaker-preview-native-reference.jpg`. Isolated
+run closed normally0, with no map saved.
+Shared source remains uncommitted; Mac visuals pending under MAC-141.
+
+## MapMaker preview outline clearance (2026-11-28)
+
+User review found the centered model still too large for its rounded frame.
+Shared `mapmaker_canvas_preview_rect` now uses70% of the fitted render size,
+leaving15% per side. Frame clipping, center, lens correction and restoration
+are unchanged. Canvas fixture checks the reduced render size and proportions.
+Windows31 canvas/widescreen/UI-layout checks and Linux11 CPU fixtures pass.
+Official Windows build/native tests and compatibility seal pass:
+`ba4a78379927d483bb0bfe6315bce3f25a27bb86443e230ab8b649c70d6488fb`.
+Windows live Large Open at640x480, maximized1920x1009, and restore passes.
+The reduced tile clears the purple frame. Native arrow decorations retain
+their separate clip-frame placement. Actual screenshot:
+`private/captures/mapmaker-tile-preview-inset.jpg`. Isolated run exited0
+without saving a map. Shared source remains uncommitted;
+native Mac visuals pending under MAC-141.
+
+## MapMaker tile preview centering (2026-11-28)
+
+Uncommitted shared2640 wrapper aligns the small tile-model preview with its
+fresh purple-frame bounds. The frame and world viewport use different canvas
+widths. The image now fits inside the frame in proportional units, and a
+scoped guest projection setter undoes the inherited widescreen lens. Deferred
+flush precedes full viewport/lens restoration; animation targets are retained.
+
+- Windows:31 canvas/widescreen/UI-layout checks and16 full-menu checks pass.
+  Earlier shared prompt/repository37 checks pass. Final official build/native
+  checks and source/content/executable compatibility seal pass:
+  `d2ecd80b8443c7a2d2b78c7c7f9de4ac18d301c1d33255a47b549f5acf995487`.
+- Independent Linux snapshot:11 canvas/widescreen CPU fixtures pass with Clang.
+  Native Mac visuals remain pending.
+- Windows live Large Open selection:640x480, maximized1920x1009, and restore
+  pass. The preview remains centered and keeps its tile proportions. Header,
+  toolbar and shortcut panel remain anchored. Fit-only prototypes exposed
+  clipping and inherited-lens squeezing; both were corrected before acceptance.
+  Isolated Test Lab closed normally, no map saved. Actual screenshot:
+  `private/captures/mapmaker-tile-preview-centered.jpg`.
+- No commit/push/merge; existing staged integration work preserved.
+
+## Dedicated MapMaker keyboard shortcut view (2026-11-28)
+
+Uncommitted `feature/mapmaker-upstream` shared implementation:
+`pc_mapmaker_prompts.inc` and additive2630 wrap the complete30B480 hint painter.
+Keyboard/mouse uses its own panel with one key/action row per available native
+footer action, plus mouse pan/zoom guidance in the root editor. The panel uses
+the responsive canvas edge and moves left around overlapping right-side menus.
+Controller mode retains the complete original button diamond/help view. The
+ordinary Controls menu remains available; the old per-sprite hook is a fallback.
+
+- Windows/MSVC14.44:92 selected prompt/keycap/menu/input/canvas checks pass,
+  with2 Mac-only skips. After the live-discovered caption repair below, all24
+  affected prompt/full-menu checks pass again (2 Mac skips). Independent
+  Ubuntu24.04/Clang:15 prompt/keycap/text fixtures pass with fatal warnings.
+  Repository/context/backlog checks pass. Linux fixtures do not prove game visuals.
+- The first live panel build crashed entering scene102: menu footer caption+4
+  is already a guest string pointer, but the panel passed it through3D7B0 as a
+  language-table ID. It now reads the bounded string directly. The fixture
+  rejects any language-ID lookup for these captions; its earlier identity stub
+  masked this contract. The disappearing window was initially misclassified as
+  manual closure; the crash record established the actual cause before repair.
+- Final official Windows Build and native renderer/input/settings checks pass.
+  Source/content/executable seal matches
+  `f59034d82689e074e940eb0f621fa47f1fb70f659aef1201f992c8b92ad2d3a8`;
+  matching crash symbols retained. The earlier935c800 build is not accepted.
+- Live RTX4070 SUPER/Vulkan: successful MapMaker entry, root E/Select Tile
+  panel, picker E/Select and F/Back rows, large-tile picking and Place/Rotate/
+  Delete rows. Auto640x480 -> maximized1920x1009 client (logical913x480) ->
+  restore works with the picker/menu open. The panel stays right beside the
+  left picker and moves left beside the right MapMaker menu. No controller
+  diamond appears in keyboard mode. Both test sessions were closed normally.
+- A second isolated session with the existing controller-render probe shows
+  the original A/B/X/Y diamond and trigger hints, with no keyboard panel.
+  This is a render probe, not physical-controller hardware acceptance. Native
+  Mac/Linux game visuals and physical device switching remain pending (MAC-141).
+  Personal saves/settings and the canonical fixture were preserved.
+
+## MapMaker keyboard/controller action hints (2026-11-28)
+
+Uncommitted shared change on `feature/mapmaker-upstream`. MapMaker's separate
+face-button sprite path now follows the existing last-input prompt policy.
+Keyboard/mouse use shows current binding keycaps for available actions and hides
+inactive face buttons. Controller use retains the original controller display.
+Captions, native action availability, help hover/callbacks and bindings stay
+owned by the game. There is no new setting or device-detection implementation.
+
+- Windows MSVC14.44:83 targeted input/keycap/menu/canvas checks and9 complete
+  menu compile/behavior checks pass;2 Mac-only checks skip. The new fixture
+  checks B/A/Y/X mapping, inactive suppression, device changes, remapped names,
+  caller/scene guards, allocation fallback and font/register/stack restoration.
+- Independent Ubuntu24.04/Clang:15 text/keycap/prompt fixtures pass with fatal
+  warnings retained. These are CPU fixtures, not Linux game visuals.
+- Official Windows Build passes after regenerating the new81980 wrapper;
+  native renderer/input/settings checks and matching crash symbols pass.
+  Source/content/executable compatibility seal:
+  `09fef75289ea90a09082d22766b5700fc9e1a716ab30a5e57621f840a8a3ed75`.
+  The missing pinned XbSymbolDatabase CLI20eced5 was built locally for analysis.
+- Live Windows RTX4070 SUPER/Vulkan, isolated Test Lab640x480: the editor shows
+  a keyboard E keycap with Select Tile, and inactive Y/X/B controller buttons
+  disappear. Floor T/G hints and the help indicator remain visible. The game
+  exited normally via manual window closure before picker/resize and controller
+  render-probe checks could complete. Those new visual checks are unverified;
+  no automatic reopen was attempted after manual intervention.
+- Physical controller switching and native Mac/Linux game visuals remain
+  unverified. MAC-141 tracks shared implementation versus native acceptance.
+  Repository/context checks:22 pass. Personal saves/settings were preserved.
+
+## MapMaker header and toolbar resize repair (2026-11-28)
+
+Uncommitted shared fix in `feature/mapmaker-upstream`: animated HUD records
+retained the pixel positions and widths calculated by00334EB0. The canvas now
+rebases their X endpoints, current interpolated X and widths when resizing,
+including restoration to4:3 and reinitialization. Animation clocks, visibility,
+opacity and editor state are preserved; menu rebuilds are unnecessary.
+
+- Windows:78 affected canvas/widescreen/pointer/menu/keyboard checks pass.
+  New coverage checks all ten widget records, both animation directions,
+  repeated/intermediate widths, fresh initialization, preview restoration and
+  other-scene isolation. Independent Ubuntu24.04/Clang:27 native canvas/menu
+  checks pass (CPU fixtures, not Linux game visual acceptance).
+- Supported Windows build and native renderer/input/settings checks pass.
+  Source/content/executable seal matches
+  `dd409faf887ba4161a733726977974f721db641dcb8984c7503f81381909ca8c`.
+- Live RTX4070 SUPER/Vulkan: Auto640x480 to maximized1920x1009 client
+  (logical913x480) and back; root Tile header/toolbar, open MapMaker menu and
+  open tile picker remain aligned. Menu Edit clicking, large-tile picking and
+  placement, toolbar Item mode switching and3D-view return checked. Isolated
+  session closed normally; personal saves/settings untouched.
+- Native Mac visuals remain pending because of the previously recorded full
+  disk; no platform-specific implementation was added. Other outstanding
+  hardware/large-map acceptance below is unchanged. See MAC-141.
+
+## Comprehensive MapMaker acceptance (2026-11-28)
+
+Tested the uncommitted `feature/mapmaker-upstream` integration below on Windows
+x64 (MSVC14.44, Python3.12.14), NVIDIA GeForce RTX4070 SUPER driver32.0.16.1742,
+common Vulkan1.4. The supported Build and native/GPU replay/input/settings tests
+pass, with matching crash symbols. Recomputed source/runtime/content identity
+and executable seal match `31ddd3bf144a0ffc6d7d6b1987a64c577943b7a70f3f89adf9b76ed70729bf64`.
+
+- Broad MapMaker/input/storage/graphics and guest storage/input suite:
+  4,872 passed, 11 skipped in1,140.60s. Its two fixture failures were corrected:
+  the factory-default test now expects preserved Up/Page Up and Down/Page Down;
+  the crane fixture extracts the production GL canvas helper as well as its
+  scissor function. All55 affected controller/crane checks pass afterward.
+- Changed pointer/menu/report fixtures:105 passed. Native GCC mutation checks
+  now retain references to intentionally bypassed variables/helpers, so fatal
+  unused warnings cannot masquerade as runtime fault detection. Menu fixtures
+  declare the required libc interfaces and align floating-point contraction.
+  Fixed an unreachable sub-boss counter (F8 erased the bit checked against B4);
+  FC preserves that bit, with a positive B5 assertion. Nested comment warnings
+  in the shared include chain were also corrected.
+- Independent Ubuntu24.04/WSL x64 source snapshot:50 pointer checks pass with
+  GCC13.3;49 canvas/menu/UI/controller/legacy-GL-scissor checks pass with Clang18.
+  These99 CPU/source-fixture checks are native Linux execution, not a Linux
+  game build, GPU context or visual acceptance. GCC's full menu-chain build
+  additionally diagnoses existing snprintf truncation warnings; the documented
+  native Linux compiler is Clang. No production warning suppression was added.
+- Supported Windows launcher `-Test` passes (80s), including a400-tile64KB
+  export/import fixture, unchanged-byte round trips, collision renaming and
+  re-signing, damaged/over-cap rejection and interrupted-import preservation.
+- Isolated Windows Test Lab: placed and saved a room, verified the resulting
+  anicemap.mkr with the offline checker and loaded it back successfully. Loaded
+  the supplied Training Map, entered Story gameplay, ended its preview, returned
+  to editing, entered/left3D view and returned to the ordinary main menu. Drag
+  panning works; migrated Z/X zoom changes square cells from40 to80 pixels and
+  back. Populated-grid Auto resize4:3→desktop→4:3 retains square cells and
+  expanded workspace. The main session exits normally; bounded runners recycle
+  only their own disposable disks. Personal saves/settings and fixture preserved.
+
+**Remaining acceptance:** The cached header/toolbar resize defect is repaired
+and retested in the entry above. Physical XInput slots0..3 all report1167
+(disconnected), so
+physical controller switching and multiplayer editing remain untested. Maximum
+capacity/imported community maps were not played live; large-map transfer and
+capacity checks above use synthetic fixtures. Native Linux game visuals and
+Mac common/legacy-GL gameplay remain pending. The Mac is reachable, but creating
+even a tiny `/tmp` fixture failed with `No space left on device`; its existing
+dirty checkout was preserved. Legacy GL CPU fixtures do not establish Mac GPU
+acceptance. No merge commit, push or release was made.
+
+Ignored evidence: logs/mapmaker-comprehensive-pytest.log,
+mapmaker-final-fix-tests.log, mapmaker-final-regressions.log,
+mapmaker-launcher-tests.log, mapmaker-final-build-verification.log and the
+isolated mapmaker-canvas-final6/mapmaker-navigation Test Lab logs.
+
+## Responsive MapMaker canvas (2026-11-28)
+
+Implemented locally on `feature/mapmaker-upstream`, extending the uncommitted
+contributor integration below. The shared 2D editor uses a height-scaled logical
+canvas matching existing display settings. Grid, menus, pointer bounds and hit
+tests agree across the full output; initial/live horizontal expansion retains
+vertical zoom, square tiles and the map centre. 4:3, portrait, map play and 3D
+preview retain their prior canvas. No new setting or map-format change.
+
+The supported Windows build passes its native, GPU replay, build-identity and
+input/settings checks, with matching crash symbols. Guest regeneration emitted
+15,838/15,863 selected functions with zero translation failures (217.48-second
+lift). The complete runtime patch stack verifies; a clean-checkout install and
+repeated-install regression passes. Projection/scissor tests cover pre-clipping
+normalization, STRETCH draws, original half-pixel offsets, and world/offscreen
+isolation. Menu-transform tests cover the original RET/argument ABI and partial
+views; pointer fixtures cover resize and stationary-controller ownership.
+Targeted canvas/layout/input regression: 97 passed. Camera/cutscene/decal/FOV
+regression: 34 passed, 2 platform skips. Historical upgrade/branch migration
+reruns: 11 passed; clean install and repeat install: 1 passed. Context checks pass.
+Native Windows/Vulkan checks reached Advanced editing, selected a tile and
+checked the snapped placement cursor at 3440x1440. Tile previews and toolbar
+icons retain their 4:3 proportions. Auto mode was exercised from 640x480 to
+3440x1369 and back while the tile picker remained open; full grid coverage,
+original menu proportions and restored clipping were observed. Test saves and
+settings were isolated. Native Mac/Linux execution remains pending.
+See [contracts](../agent-context/mapmaker-canvas.md) and
+[Mac follow-up](MAC_PORT_BACKLOG.md#mac-141--responsive-mapmaker-display).
+
+## MapMaker contributor integration (2026-11-28)
+
+Local integration branch `feature/mapmaker-upstream`, based on upstream
+`6d74f60153de09f5d6905b1bf766e3bf727fe43f`, incorporates
+Just-Intent/timesplitters3-limitless `mapmaker-for-upstream` at
+`2365082f7f2d3a5e1d702c3a45773f7fa6a2c087`. The contributor's historical
+feature confirmations below remain attributed evidence, separate from these
+local checks. Existing default keyboard bindings and opt-in launcher switches
+are preserved; the integrated player guide credits the contributor.
+
+Host: Windows x64, Python 3.12.14, MSVC x64 / Visual Studio 2022,
+pinned runtime `d90c92988a9f99d0580d2ca3f7efd6ec3a7b7845`.
+The original US XBE SHA-256 was verified before generation. The full runtime
+patch stack applied successfully (171 files updated). All 1,743 guest-code
+patches verify against that XBE: 1,618 operand overrides across 836 affected
+functions. The actual `pc_display_menu.c` and `guest_image.c` translation units
+compile with MSVC `/O2`; these are production source checks, not a linked game.
+The Windows launcher builds and its isolated `-Test` suite passes, including
+MapMaker settings, map transfer and imported music. Shared fixture checks:
+281 passed, 10 skipped, plus the compile-only reporting check passed separately
+with the correct Windows PowerShell module path. Further graphics/menu/audio/
+network/CI regressions: 310 passed, 2 skipped.
+
+Game-code regeneration completed in 337.66 seconds: 15,838/15,863 selected
+functions emitted, zero failed translations. Original/HLE/manual exclusions
+remain distinct from translation failures. The standard translator still reports
+unsupported instructions, so this does not prove complete guest correctness.
+Full integration suite: 4,499 passed, 2 skipped after four environment-related
+reruns (worktree parser path and temporary storage). The supported Windows
+Release build/native checks, GPU replay and multiplayer sealing passed. The
+isolated Vulkan run reached the Advanced editor on an RTX 4070 SUPER; broad
+large-map gameplay remains unverified. Computer Use was stopped by the user.
+Logs and isolated build outputs are under `D:/CodexBuilds/TSFP-mapmaker` on this
+host; private game data, personal saves/settings and the other working checkout
+were preserved. No release was published and no native Mac/Linux execution is
+claimed. See [Mac follow-up](MAC_PORT_BACKLOG.md#mapmaker-contributor-integration-2026-11-28).
+
 ## README launcher1.8.0 preview refresh
 
 The README now depicts the published launcher1.8.0 home screen, describes Play,
@@ -521,7 +1122,7 @@ Earlier Windows Vulkan live testing confirmed Uplink contours/position marker;
 D3D11, Vulkan and OpenGL recovery copy fixtures passed. The previous migration
 matrix covered all38 cases (37 full-run passes plus a stable rerun of one case
 invalidated by a concurrent patch edit). After removal, permanent-grade/menu
-fixtures pass (15 passed,2 platform skips); color/context/fresh-and-repeated
+fixtures pass (15 passed, 2 platform skips); color/context/fresh-and-repeated
 patch checks pass (23 passed). The final Windows build and post-checks pass,
 with matching crash symbols and verified generation. Live Windows Vulkan at
 1720x720 confirms no Picture entry, colors unaffected by an old zero-saturation
@@ -1953,7 +2554,7 @@ both validation histories and shortened the Systems summary to stay within
 the context-size limit. Windows x64 / MSVC14.42.34433, D3D11 and SDL3.4.16.
 The supported Release build exited0 with standard isolated checks, executable
 sealing and matching symbols. Developer Tools, FOV, V-Sync, controller-profile
-and quit-menu suites:126 passed,2 macOS compile contracts skipped. Patch/context
+and quit-menu suites:126 passed, 2 macOS compile contracts skipped. Patch/context
 and whitespace checks pass. No private saves/settings were changed. Native
 Mac/Linux visual and physical-device acceptance remains unverified.
 
@@ -1976,7 +2577,7 @@ The supported Windows Release build was repeated successfully (exit0) with
 the final shared widget source and standard isolated build checks. Native
 Mac/Linux slider visuals and physical-device interaction remain unverified.
 
-Validation:18 Developer Tools/FOV/V-Sync cases passed,2 macOS compile contracts
+Validation:18 Developer Tools/FOV/V-Sync cases passed, 2 macOS compile contracts
 skipped. A final baseline FOV pass also verifies new values remain unchanged
 during a resolution preview and apply only on Keep. Coverage includes actual
 sidebar controls/mailbox values, Revert, invalid range/grid/boolean requests,
@@ -2068,7 +2669,7 @@ and settings were preserved. Nothing committed or pushed; other-device sync is
 unverified. See the [platform handoff](MAC_PORT_BACKLOG.md).
 PR572 CI follow-up: strict Mac compilation found unused restored callbacks in the pause integration fixture. The fixture now executes confirmation open/build/invalid-select alongside the frontend/pause scoping checks; production callback behavior is unchanged.
 
-Main-menu desktop exit restoration (2026-11-18, PR572): restored Quit to Desktop only at the frontend builder, with player0 ownership and native Cancel-first confirmation. Pause Settings and pause desktop-exit removal remain intact. New callback padding verified against the supported US executable; shared fixtures and full production-menu tests pass:36 passed,28 skipped (platform/local game-data contracts). Rebuilt-game acceptance pending.
+Main-menu desktop exit restoration (2026-11-18, PR572): restored Quit to Desktop only at the frontend builder, with player0 ownership and native Cancel-first confirmation. Pause Settings and pause desktop-exit removal remain intact. New callback padding verified against the supported US executable; shared fixtures and full production-menu tests pass:36 passed, 28 skipped (platform/local game-data contracts). Rebuilt-game acceptance pending.
 
 ## V-Sync playable Windows test build (2026-11-18)
 
@@ -2162,7 +2763,7 @@ Capture exposed stale browser row drawing overwriting the next page's heading
 with latency text. Shared mp_match_draw now returns after leaving MP_BROWSER;
 the native fixture checks that Lobby Options survives that stale draw.
 Windows x64 Release rebuild via tsfp.ps1 passes the complete patch validation
-and built-in build checks; affected FOV/native-menu tests:5passed,2Mac-only
+and built-in build checks; affected FOV/native-menu tests:5passed, 2Mac-only
 skips. Repository-context/backlog checks:22passed; all8 guide links/images exist
 and changed task files pass whitespace checks. Actual rebuilt-game capture
 confirms the heading fix and all four screens.
@@ -2514,7 +3115,7 @@ check covered default axes, missing swapped Move/Look. Shared semantic routing
 now reads per-player axis selectors and routes keyboard movement/optional look
 through them, alongside button routing. Custom pad sources and saved bindings
 are unchanged. Mouse input bypasses native stick selectors. Windows build passes;
-53 sampler/FOV checks passed,2 platform skips. Actual Windows Story test with
+53 sampler/FOV checks passed, 2 platform skips. Actual Windows Story test with
 isolated Custom layout0 Move/Look swapped (4,3,2,1 selectors) passed: W/D/S/A
 one-second holds moved6.266/3.643/6.112/5.676 units with identical yaw/pitch in
 all cases. Initial holds during the scripted control lock were excluded; the
@@ -2552,7 +3153,7 @@ and private/test-saves/binding-confirm/report.json; tests recycled disposable di
 
 Controller diagram label repair (local, alongside fresh-profile movement):
 physical glyph scope around original2E97C0 callback; input preference preserved.
-FOV/controller-profile suite53 passed,2 skips, including semantic Custom H-key
+FOV/controller-profile suite53 passed, 2 skips, including semantic Custom H-key
 sampling through native Fire masks. Real keyboard save publishes edited sources
 under the input lock; reported KBM edit failure not independently reproduced.
 Windows Release build, nested prompt-scope checks and built-in tests passed.
@@ -2563,7 +3164,7 @@ initialized buttons while retaining empty backing axes. Original US2586C0/2588B0
 inspection confirms Default axis selectors2,1,4,3 plus their copies. New seeds
 now initialize axes; existing exact broken Modern seeds with8 zero axes repair
 in memory during profile init. Other layouts/actions/configured axes preserved.
-Menu/unlock regressions7 passed,2 platform skips. Windows Release build and
+Menu/unlock regressions7 passed, 2 platform skips. Windows Release build and
 built-in checks passed. Fresh-install Windows gameplay passed above; native Mac/Linux
 acceptance pending. Changes uncommitted on fix/fresh-profile-movement.
 
@@ -2688,13 +3289,13 @@ selectors in Controller and shared launcher. Untouched raw legacy values retain
 behavior. Edited axes invert the original decoder's measured10% threshold after
 radial processing; keyboard/buttons/triggers retain their routes. Windows original
 US18FF70 sweep passed signed/full-range/neutral checks and existing60..240Hz checks.
-Final input/menu suite:53 passed,2 platform-specific skips. Windows Release build,
+Final input/menu suite:53 passed, 2 platform-specific skips. Windows Release build,
 built-in checks (including failed-save/live-value preservation) and crash symbols
 passed. Full Windows launcher suite passed with48 shared UI groups, including
 per-player deadzones and persistence. Its long-path session fixture needs a shorter
 output than this deeply nested checkout; temporary tsfp-529-launcher passed.
 Repository patch/context suite:59 passed; final standalone context suite21 passed.
-Final divider-layout rebuild and built-in checks passed; menu suite4 passed,2 skips.
+Final divider-layout rebuild and built-in checks passed; menu suite4 passed, 2 skips.
 Windows EXE SHA256:07af2f1d28bc335f5b502081eb6094bff8bee97cdccf17759b44a72beaa20394.
 No physical Steam Deck/Mac/Linux controller validation or publication claimed.
 
@@ -2769,7 +3370,7 @@ Shared implementation applies across Windows/Mac/Linux; native Mac/Linux UI and
 physical-controller acceptance remain pending. Windows measured results below.
 
 Windows validation: supported Release build, built-in checks and matching crash
-symbols pass. Focused suites78 passed,2 Mac-only skips,31 subtests; full launcher
+symbols pass. Focused suites78 passed, 2 Mac-only skips,31 subtests; full launcher
 -Test completed successfully (including fresh/upgrade preservation, shared UI and
 49 settings checks). Earlier attempts encountered other chats' running-game guards;
 no external games were stopped. Final tests also verify edited semantic Custom
@@ -2799,7 +3400,7 @@ footer Apply213 commit staged choices; reverting disables the action again.
 Applied keyboard settings remain separate from pending preset choices, so mouse
 and binding autosaves do not publish a pending preset. Tab switches retain drafts.
 Windows Release/built-ins/crash symbols passed; focused menu/keyboard/pointer
-contracts10 passed,2 Mac skips. Actual1280x960 main and Story-pause captures show
+contracts10 passed, 2 Mac skips. Actual1280x960 main and Story-pause captures show
 both inline selectors, uniform text and fitting bounds. A/D cycling leaves config
 bytes unchanged; cross-tab retention, controller Accept, keyboard Apply (stays on
 the tab), keyboard Custom restoration and controller Cancel are verified against
@@ -2822,7 +3423,7 @@ Preset choices, descriptions and Apply now share the existing Controls body size
 in frontend and pause; a clean Apply is gray without changing font/row geometry.
 
 Supported Windows Release/built-in checks and matching crash symbols passed.
-Final affected input/menu suites:49 passed,2 Mac compile skips; repository/order
+Final affected input/menu suites:49 passed, 2 Mac compile skips; repository/order
 contracts:21 passed. Broader input/menu suite previously121 passed/2 skips;
 updated loader-order snapshot failure was repaired and its whole21-case suite
 rerun. Windows launcher:116 core regressions, shared UI (including new preset
@@ -3685,6 +4286,484 @@ not run. Repository-context refresh/check and whitespace checks passed.
 No runtime changes, game build or listening acceptance in this census step.
 See [scope, ordered acceptance and initial estimates](../development/audio-overhaul.md).
 
+
+## MapMaker and mouse features: user playtest results (reported 2026-11-23)
+
+Reported by the user from test releases on the second Windows 11 x64 PC
+(release number not stated; the newest local release was
+v0.4.0-mapmaker.82). The agent did not run the game. Confirmed working:
+
+- story creatures: Catacomb Ghost, SecuriDroid XP and Mutant (Story);
+- 20 bots in a MapMaker Arcade match;
+- stronger Story AI health (Brute to Colossus);
+- the hidden weapons (Time Grenade, TNT, Temporal Uplink);
+- the Map Settings Clouds checkbox (listed as unchecked further down);
+- imported music;
+- mouse-wheel scope zoom;
+- widescreen switch-camera and mounted-gun views;
+- launcher MapMaker map export and import (.tsmap).
+
+Still without a recorded in-game check: the mothership, the Disco tileset,
+logic Delay, launcher music import, the damaged-map and System Link fixes,
+System Link, splitscreen and native Mac.
+
+## MapMaker map report at level start and offline map checker (2026-11-08, not built or played)
+
+Branch `map-validator` from `mapmaker-recon` `4c5cb965`; Windows 11 x64, MSVC
+x64 fixtures only. New: `src/interface/pc_mapmaker_report.inc`, called by the
+existing level-setup validator hook (no new WRAP), logs one bounded map report
+(counts vs caps, near-limit line, at most 20 problems with grid positions);
+`tools/testing/map_report.py` checks `.tsmap`/`anicemap.mkr` files offline.
+Validation: `tests/mapmaker/test_mapmaker_report.py` (fixed + 35 mutations,
+cap and wiring checks), `test_map_report_tool.py` (incl. the item-category
+table against the private XBE), `test_mapmaker_validate.py`, menu-mouse whole
+chain. The offline checker ran on the ignored probe saves (`private/test-saves/
+mapmaker-probe`): unplaced Story AI and a lone teleporter were reported.
+Unverified: game build, the in-game report text and grid positions, cover-pad
+owner tracing in play, Mac. Details: `docs/mapmaker/mapmaker-report.md`.
+
+## Upstream sync to v0.5.3+ (`db029630`) (2026-11-07, built, not played)
+
+Branch `upstream-sync-2` from fork `main`/`mapmaker-recon` `8ba2dc43` merges
+TheDoffman `main` `db029630` (game v0.5.3 plus later fixes, launcher 1.5.2;
+385 commits: Linux x64, Developer Tools (F1), SMAA/MSAA/AO/supersampling,
+language packs, Story co-op network patches, kill feed, keycap prompts,
+local player devices, Machine Wars cockpit mouse). Windows 11 x64, MSVC
+14.44. Fork changes kept: guest-code tables, MapMaker patches/source,
+Saves-page map transfer and music import, MapMaker launcher settings, scope
+wheel, Up+Q/Down+V zoom defaults. Fork Mac backlog IDs renumbered
+MAC-126..133 -> MAC-131..138 (upstream took 126-130; later MAC-132..140, upstream took 131). `2160-custom-music-codec`
+was rebased to a stable mid-file CMake anchor and is applied last; the Linux
+build and launcher project now include the fork's guest-code table and
+MapTransfer/MusicLibrary sources.
+
+Checks: full stack applies to a fresh prepared runtime (168 files);
+`check-tables.py` verified; `repo-context.py check --base 8ba2dc43` current;
+launcher `build-launcher.ps1 -Test` passed; repository, compiler/input/media/
+launcher fixtures and MapMaker fixed cases passed except as noted.
+Resolved: the `*-mapmaker-meter-story-chain.patch` (generated with the wrapper
+patch) renames upstream's `sub_000DAC30`/`sub_0015F8C0` wrappers to
+`*_upstream`, and the MapMaker chain calls them. After merging recon `bb9f6a47`
+(build .52), a compile-only Windows build linked (`e9ea6768...`), launcher
+`-Test` passed, and the MapMaker, music, Disco, menu and repository suites
+passed (Smart App Control blocks rerun); the historical Mac-network upgrade
+fixture skips the story-chain patch with the story patches.
+Not run: gameplay, Mac/Linux builds, full MapMaker mutation sweeps.
+
+## MapMaker debug panel, Shift+F9 (2026-11-08, not built or played)
+
+Branch `debug-overlay` from `4c5cb965`; Windows 11 x64, MSVC x64 fixtures only.
+New: Debug option `show_mapmaker_panel` and Shift+F9 (Windows overlay frame,
+patch 2640; SDL adapter) show a panel of frame split, draws/texture binds per
+frame, characters/AI/engine objects, pads/cover/links/groups, rooms (visible,
+camera room, room queries/s), Level heap/nav block and player position; each
+toggle logs one `[PC-DEBUG] MapMaker panel:` line (at most once a second).
+Validation: `tests/diagnostics/test_debug_panel.py` (model + Windows store,
+10 mutations, wiring), `tests/mapmaker/test_mapmaker_panel.py` (fixed + 10
+mutations), `test_developer_tools.py` input cases, `test_menu_mouse.py`,
+`test_debug_settings_model.py`, `test_mapmaker_restable.py`; the 2640 patch
+applies (and reverses) on the current patched runtime files. Not run here:
+`test_fov_settings.py` and the original-routine developer cases (they need
+the runtime checkout inside this worktree). Unverified: game build on both
+hosts, the panel on screen, its numbers against a real map, Mac fixtures.
+
+## MapMaker Disco tileset variant and Abstract tile textures (2026-11-07, not built or played)
+
+Branch `disco-variant` from `c0b951a1`; Windows 11 x64, MSVC x64 fixtures only.
+New: Map Settings "Disco" row (Virtual + info flag bit 31), alias of five
+Virtual tile texture ids to `arcademem/l_56_arm.pak` textures in play and in
+the editor, Disco sky/music defaults; Abstract maps also mount
+`arcademem/l_102m.pak` (their tile textures were never mounted in play).
+Validation: `tests/mapmaker/test_mapmaker_disco.py` (fixed + 40 mutations,
+decoder proof of the free bit, XBE bytes, pak audit against local game data),
+`test_mapmaker_tilesets.py` (fixed + 41 mutations), and the sky, skymusic,
+custommusic, validate, editor, menu-mouse, limits and container suites
+(WinError 4551 flakes rerun). Unverified: game build and run on both hosts,
+the in-game Disco look, the editor stream reload, Abstract textures in play,
+Mac fixtures. Details: `docs/mapmaker/mapmaker-disco-variant.md`.
+
+## Imported music for MapMaker and Arcade (2026-11-03, not built or played)
+
+MP3 support and launcher import (2026-11-07, branch `music-mp3` from
+`8ce1001a`; Windows 11 x64, MSVC x64 fixtures; not built or played):
+`.mp3` tracks are decoded by `src/interface/pc_music_codec.c` through the
+already shipped FFmpeg 8.1 avcodec/avutil/swresample (no avformat); the
+launcher Saves page imports/lists/removes WAV/MP3. Fixture results:
+`tests/media/test_music_codec.py` fixed + stub + 9 mutations passed against the
+pinned FFmpeg package (MP3s generated by its ffmpeg.exe/libmp3lame);
+`tests/media/test_custom_music.py`, `tests/mapmaker/test_mapmaker_custommusic.py`
+and `test_mapmaker_skymusic.py` fixed cases passed, with mutation sweeps cut
+short by WinError 4551 / endpoint protection (rerun pending). Launcher
+`-Test` result: see the commit report. Unverified: game build/run, Mac build
+(MP3 is WAV-only there until an FFmpeg adapter, MAC-139), Mac launcher.
+
+Loudness after .50 "still quiet" (2026-11-07, branch `music-loud` from
+`8ba2dc43`; Windows 11 x64, MSVC fixtures; not built or played): at slider
+11/16 stock level music reached XAudio2 at -11.35 dB (m48/m50 `level -1135`)
+and the imported track at -3.25 dB on the same master; offline, 60 s of stock
+packets from `musicts.pak` measured -16.3 LUFS and the user's MP3 -9.9 LUFS
+(ffmpeg ebur128), so the import was already ~14.5 LU louder. Added the
+`gain_db=` trim in `pc-music.ini` (+ soft-clipped sample boost) and a level
+log line; default unchanged. `test_custom_music.py` fixed + 43 mutations and
+`test_mapmaker_custommusic.py` / `test_music_codec.py` passed (WinError 4551
+reruns). Unverified: the game build and what the player hears.
+
+Music slider past 16 (2026-11-07, branch `music-slider` from `24e64c03`;
+Windows 11 x64, MSVC fixtures; not built or played): the Audio Options Music
+bar (Settings and pause menu) has 24 steps; 0..16 stay stock, each step past
+16 adds 1.5 dB to imported music (`slider_extra=` in `pc-music.ini`, sum with
+`gain_db=` capped at +12 dB); the profile's word stays 0..16; stock music is
+unchanged past 16. Passed: `test_menu_mouse.py` fixed + 15 mutations (7 new),
+`test_custom_music.py` fixed + 51 mutations (8 new),
+`test_mapmaker_custommusic.py` incl. the new XBE check
+`test_stock_music_slider_code`, `test_mapmaker_restable.py`,
+`test_mapmaker_probe.py`, and the Windows `fov_settings.c` fixture built
+against the main checkout's runtime headers (this worktree has no
+`external/`). Unrun: the macOS `-fsyntax-only` menu compile, any game run.
+
+## MapMaker Story AI points past piece 255 restored on editor reload (2026-11-06, not built or played)
+
+v0.4.0-mapmaker.39/.40: on maps of more than 256 pieces, Story AIs placed on
+pieces 256+ vanished from the editor after test play or reopening and one drew
+at the pointer in every toolbar slot. Cause and fix in
+docs/mapmaker/mapmaker-editor.md ("Story AI points on pieces past 255"): the
+saved piece index is one byte; `pc_mapmaker_editor_sai_point` (new WRAP
+sub_00332330) re-decodes a failed point on the pieces with the same low byte.
+Save format unchanged. Validation: tests/mapmaker/test_mapmaker_editor.py
+(fixed + 49 mutations) on Windows x64 MSVC; game not built or run; Mac fixture
+not run.
+
+## MapMaker resource panel: collapsed, click/I toggle, aligned columns (2026-11-03, not built or played)
+
+Source: branch restable-compact from mapmaker-recon 04cc2691, Windows 11 x64, MSVC fixtures only.
+After playtest feedback (rows unaligned, tight and large), the table is one line by default
+(`+ Fullest: <row> used/max`), expanded by a click on it (A press over the game pointer, taken
+from the editor until release) or the I key when unbound; expanded rows are short titles plus
+right-aligned values measured with `sub_0003FCF0`, at 60% with an 11.5-unit (or glyph + 1.5)
+pitch over a `sub_0001EFB0` backdrop. `test_mapmaker_restable.py`: 66 passed (fixed, 64
+mutations detected, wiring). Also passed: test_menu_mouse, test_mapmaker_pointer, _probe, _limits,
+test_mounted_mouse, test_reload_keys, test_scope_wheel (WinError 4551 launches rerun). Not run:
+test_fov_settings (needs the external runtime's `recomp_pad.h`), game build, the panel in game at any aspect (glyphs `+`/`-`,
+measure with `\vs60`), Mac build of the `input_sdl.c` key. Playtest:
+docs/mapmaker/mapmaker-restable.md "Playtest checks".
+
+## MapMaker resource table (2026-11-03, not built or played)
+
+Source: branch resource-table from mapmaker-recon a5947b1d, Windows 11 x64, MSVC fixtures only.
+With `LIMITS` the editor meter (`sub_0030C210`, existing probe wrapper) draws 15 rows of
+used/max from the editor's own checks (`mapmaker_limits_view`, per-category counts, Story AI,
+logic); `test_mapmaker_restable.py` 41 passed (fixed, 39 mutations detected, wiring). Also
+passed: test_mapmaker_limits, _probe, _budget, test_menu_mouse. Not run here: test_fov_settings
+(needs the external runtime checkout), game build, editor display at any aspect, Mac. Playtest:
+docs/mapmaker/mapmaker-restable.md "Playtest checks".
+
+## MapMaker placed pickups 120 -> 768 (2026-11-02, not built or played)
+
+Source: branch objects-high from mapmaker-recon 04496239, Windows 11 x64, MSVC fixtures and the
+private-XBE decoder only. The m36 playtest lost placed health and armour: placed pickups share a
+120-record table (`[0x00732E60]`, full test 0x000C1DC7). `config/guest-code-patches/objects.json`
+`obj-pickups-*` raise table, clear and test to 768 in every scene (+140 KB Level heap, story
+included). Negative handles of slots 512+ ruled out by decode (no signed handle test). Barrels not
+exploding: not explained. check-tables "table verified" (1519 entries). Not run: game build, MapMaker
+play, story levels, Mac. Playtest: docs/agent-context/limitless-caps.md "Placed pickups".
+
+## MapMaker piece cap 255 -> 511 (2026-11-02, not built or played)
+
+Source: branch cap-511 from mapmaker-recon a9c05312, Windows 11 x64, MSVC fixtures and the
+private-XBE decoder only. `MAPMAKER_ROOMS_MAX` and `MAPMAKER_LIMIT_PIECES` are 511 (behind
+`TSFP_MAPMAKER_LIMITS=1`). New `config/guest-code-patches/level.json` grows the level fill pass
+`sub_00240C50` frame 0x1030 -> 0x1090: its per-piece stack array held 500 pieces (entry 500 was the
+return address; the validator allowed 505), now 512, and the validator's level bound is 512. Sky
+mask switch covers 512 rooms. The editor logs `[MAPMAKER] placement refused: <cap> n of m`. Light
+and medium tiles stop at 511 pieces; the heaviest-memory tiles stop on the memory estimate at 386
+(scale 8; 511 need `TSFP_MAPMAKER_ARENA_MB=6`). Defaults unchanged (no measurement). check-tables
+"table verified" (1516 entries); tests/mapmaker + test_menu_mouse + test_guest_code_patches: 3094
+passed, 1 skipped, 10 WinError 4551 failures that pass on rerun. Not run: game build, story levels,
+MapMaker play, Mac. Playtest: docs/mapmaker/mapmaker-rooms.md "What to test in play" (M1..M4, R1..R6).
+
+## Camera and mounted-gun view on widescreen (2026-11-02, not built or played)
+
+Source: branch camera-widescreen from mapmaker-recon 6513a37e, Windows 11 x64, MSVC fixtures and the
+private-XBE decoder only. v0.4.0-mapmaker.34 report: a switch-held camera's view stays 4:3. The .34
+log shows the mode-0x80 3D view already Hor+ (aspect 1.768). Cause (US code): HUD mode 10's draw
+`sub_0014BFF0` frames the view with bars, tint, scanlines and brackets that AUTO placement fitted
+into the centred 4:3 box, and the remote-view static `sub_000F8DC0` tiled only that box. New shared
+wrappers `pc_display_viewfinder` (sub_0014BFF0) and `pc_display_view_static` (sub_000F8DC0), plus
+routing in the existing sub_0001EFB0 / sub_0001F090 / sub_00041DC0 wrappers, fill a wide single
+view at 4:3 proportions and keep the guest random sequence; 4:3, split and partial views unchanged
+(docs/mapmaker/mapmaker-camera.md). `[PC-DISPLAY] Camera view:` logs the path. Tests:
+test_camera_widescreen.py (fixture + 9 mutations, wiring; decoder passed against the main checkout
+XBE), tests/graphics, mapmaker widescreen/camera, mounted and menu mouse: all passed after WinError
+4551 retries (52 skipped). Not run: game, live camera, story CCTV, Mac.
+
+## MapMaker switch cameras (2026-11-02, not built or played)
+
+Source: branch camera-control from mapmaker-recon 87e134d6, Windows 11 x64, MSVC fixtures and the
+private-XBE decoder only. v0.4.0-mapmaker.31 report: a switch-held camera keeps sweeping. Cause
+(US code): `sub_00246000` sweeps state 2 without checking the operator; the stock skip bit (data+8
+bit 0) is set on mount only for flag 0x20. New area `camera` wraps `sub_00246000` in scene 100 and
+holds that bit while the reciprocal operator links hold; `pc_mounted.h` now scales by |+5C| (the
+negated sweep speed dropped mouse aim). The 4:3 camera view and the ~10-floor cut from the bottom
+floor are not explained offline; `[PC-DISPLAY] View:` and `[mapmaker] camera:` lines log them
+(docs/mapmaker/mapmaker-camera.md). Tests: test_mapmaker_camera.py (fixture + 7 mutations, decoder),
+test_mounted_mouse.py, test_menu_mouse.py, cutscene-letterbox/decal/camera-feed (production camera
+hook), openview, widescreen, bigdraw, fov: 108 passed, 9 skipped (no XBE in worktree; the camera
+decoder test passed against the main checkout XBE). Not run: full tests/mapmaker, game, live camera, Mac.
+
+## MapMaker rooms machinery for 511 (stages 7-10, 2026-11-02, not built or played)
+
+Source: branch rooms-511 from mapmaker-recon ddb76a38, Windows 11 x64, MSVC fixtures and the
+private-XBE decoder only. Stage 7 moves the six views to a 0x3000 stride with the per-room shadow
+inside it; stage 9 repacks the rooms tables for 512 rooms / 0x20D ids; stage 8 renumbers the special
+room ids to 0x200..0x20C; stage 10 grows the model table to 0xB08. All run in every scene; the editor
+limit stays 255. check-tables "table verified" after each stage; rooms, buckets, camera, openview,
+roof, skymask, objects, probe, sky music and boss-area tests pass (last run 997 of 1005; the 8 mutation
+failures passed on rerun, transient). Not run: full tests/mapmaker, game
+build, story levels, MapMaker play, Mac. Playtest list: docs/mapmaker/mapmaker-rooms.md "What to test
+in play" (R1..R6).
+
+## MapMaker rooms 241 -> 255 (2026-11-01, not built or played)
+
+Source: branch room-cap-255 from mapmaker-recon f0483586, Windows 11 x64, MSVC fixtures and the
+private-XBE decoder only. Stage 2 relocates the per-id drawn flag 0x7B5180; stage 3 adds a light room
+side table (5 wrappers); stage 4 renumbers the special room ids to 0x100..0x10C in every scene and
+resizes the per-id, light, view-shadow and model tables; stage 5 raises `MAPMAKER_LIMIT_PIECES` to
+255 behind `TSFP_MAPMAKER_LIMITS=1`. check-tables "table verified" after each stage; rooms, limits,
+objects, probe, openview and the decoder tests pass. Full `tests/mapmaker` run: 2661 passed; the
+failures were WinError 4551 (application control) and two realbosses mutations
+(`skel-stale-pointer`, `late-past-cap`) that fail the same way without these changes. Not run: game
+build, story levels (stages 2-4 are not gated), MapMaker play at 255, Mac. Playtest list:
+docs/mapmaker/mapmaker-rooms.md "What to test in play".
+
+## MapMaker tile caps audit and link raise (2026-11-01, not built or played)
+
+Source: branch from mapmaker-recon 9cac7579, Windows 11 x64, MSVC fixtures only. With
+`TSFP_MAPMAKER_LIMITS=1` the editor link limit is 12,000 (was 8800): 241 pieces of the heaviest
+stock tile (46 links) need 11,086, so 8800 refused heavy tiles before the 241-piece limit. Link pool
+16,112 entries, below the int16 A* limit. Pieces = visibility rooms (241, byte room ids) are now
+the only cap on tiles; going past it needs word room ids (docs/mapmaker/mapmaker-rooms.md). Tests:
+`tests/mapmaker/test_mapmaker_limits.py` (fixture + 27 mutations, incl. 241 heaviest tiles allowed and
+4 link mutations), objects, pads, rooms, budget, probe, validate and the decoder checks passed in full,
+plus the unmutated build of every other MapMaker fixture; check-tables "table verified". Not run: game build,
+in-game placement of 191+ heavy tiles, Mac.
+
+## MapMaker v0.4.0-mapmaker.20: in-game checks (2026-11-01)
+
+Local preview v0.4.0-mapmaker.20 (exe SHA-256 prefix 3b302ef8, source e5cc7189) on the second Windows 11 PC,
+with screenshots. Confirmed: the giant skeleton's fire shows; the Crow walker now appears (created in pool
+slot 2, story AI class 0x100000); the giant robot spawns and runs at the player. Found: the giant skeleton,
+the Crow walker and the split Crowe are drawn stretched (Crowe also on its side); the robot and Crowe do not
+attack; the castle tank never appears (its guard-robot placeholder stays a bot). Log causes: the pak mount
+table was at 29 of 30 slots (the robot and Crowe paks were refused, so both ran as bots on human anims;
+stretching also appeared in mapmaker.16 at 29 slots, not at 28); the tank models 0x281/0x297/0x298 are not
+in the scene-100 resource table. Fix after .20: the mount table moves to 64 slots (paktable.json); the tank
+resource entries are being added on the tank branch.
+
+## MapMaker v0.4.0-mapmaker.17 and .18: in-game checks (2026-11-01)
+
+Local previews on the second Windows 11 PC. v0.4.0-mapmaker.18 (exe SHA-256 prefix 31911b8b, source 0325b04f):
+the right-click tile roof menu works (user-confirmed: "The tiles flags are working great!").
+v0.4.0-mapmaker.17 (exe prefix 63c55caf, source cdfa1ef8): the giant skeleton now stands at its spawn
+floor (log: floor height -9.49); its fire breath plays the animation but shows no fire and does not hurt
+(cause found for the missing fire: the mission 5 particle draw runs only in scenes 1/17; fixed after .18);
+the Crow walker does not appear: its pak and level state load, but no AI start was logged for it (cause
+not found yet; the next build logs real-boss character creation and AI starts).
+
+## MapMaker v0.4.0-mapmaker.16: in-game checks (2026-11-01)
+
+Local preview v0.4.0-mapmaker.16 (exe SHA-256 prefix b95069b4, source cc7ee51b) on the second Windows 11 PC.
+Confirmed by the user: duplicated Story AIs keep their boss settings; the custom weapon set shows 20 slots
+and a weapon from slot 7 can be placed; the hidden Abstract tileset loads. Found: the giant skeleton
+hovers one floor above its spawn and part of its body stretches across the map; the game froze (guest
+frames stopped, no crash report; window closed before the 60 s hang watchdog) right after the skeleton's
+feeble throw fired, in a play with both real bosses in custom-set slots 11 and 12. Cause found for the
+hover: the mission 5 fight sets the boss height to 0 every frame (0x0029D06B); fixed after .16 (spawn
+height restored, see mapmaker-realbosses.md). The freeze cause is not confirmed; the next build skips a
+throw whose aim is not a finite point and logs every throw.
+
+## MapMaker giant skeleton: in-game check (2026-10-31)
+
+Local preview v0.4.0-mapmaker.13 (exe SHA-256 prefix dc838fb3, source 1c7350ff) on the second Windows 11 PC:
+the giant skeleton boss works in MapMaker Story play (user-confirmed). An earlier mapmaker.12 log showed the
+skeleton falling back to bot behaviour (lv1_6.pak not mounted) with the skeleton in custom-set slot 0 and the
+trophy monster in slot 1; that set check is being re-verified.
+
+## MapMaker boss names in slots 11-20 and weapon set: in-game checks (2026-10-31)
+
+Local preview v0.4.0-mapmaker.12 (exe SHA-256 prefix 27a46650, source 991aac91) on the second Windows
+11 PC: Story AI character choice shows the real-boss names for custom-set slots 11-20 (user-confirmed).
+Not working: the custom weapon set screen still shows six slots and does not page (mapmaker.11 and .12).
+
+## MapMaker lighting list right-click: in-game check (2026-10-31)
+
+Local preview v0.4.0-mapmaker.9 (exe SHA-256 prefix dc2e0e9f) on the second Windows 11 PC: a right click
+closes the open editor lighting list, as for the other lists (user-confirmed). Found: Story AI character
+choice shows no name and a time-crystal icon for custom-set slots 11-20; the giant trophy monster shows
+its boss bar with Boss set to Off.
+
+## MapMaker open-air tiles and trophy monster meter: in-game checks (2026-10-31)
+
+Launcher-installed local preview v0.4.0-mapmaker.7 (exe SHA-256 prefix 5c3a356b, source f5ff50de) on the
+second Windows 11 PC. Confirmed by the user: Open roof and Open air tiles show the sky in play (Open air
+without walls); the overhead meter on the giant trophy monster is gone. Found: hover label still reads
+"1.Small Open"; after play and return to the editor, copying a marked tile turns all marked tiles plain;
+right-click outside the open lighting list does not close it (other main lists do).
+
+## MapMaker boss bars and alternate-fire key: in-game checks (2026-10-31)
+
+Launcher-installed local previews v0.4.0-mapmaker.3 to .6 on the second Windows 11 PC. Confirmed by
+the user: several boss bars show at once; the health levels above Tough Guy work; the 20-slot
+custom set is available in the editor; the giant trophy monster works (its overhead meter was then
+hidden and made a per-AI choice); boss bars drain (mapmaker.6); Q changes weapon mode again.
+
+## MapMaker widescreen editor and briefing clicks: in-game checks (2026-10-31)
+
+Launcher-installed local preview v0.4.0-mapmaker.1 (exe SHA-256 prefix 4b5baad7, source 92c02652),
+run by the user on the second Windows 11 PC in a widescreen window. Confirmed: the MapMaker editor
+grid, tiles and pointer stay aligned in widescreen; a left click confirms the story mission and
+arcade/challenge event briefings. Found: the MapMaker custom bot set offers no large characters
+(giant robot etc.), so Boss Story AI with big characters could not be tried yet.
+
+## MapMaker sixteen floors: fixtures only (2026-11-01)
+
+Branch `more-floors` (base ee5560b8), Windows 11 x64, MSVC fixtures: floors -2..13 and an
+80x80x17 editor grid with `TSFP_MAPMAKER_LIMITS=1`, the 3D view's floor up raised to 13,
+the floor menu at 16 bars (5 in stock mode). `tests/mapmaker/test_mapmaker_grid.py` (fixture,
+mutations, decoder checks, old-map load and high-floor round trip) and the roof fixture's
+floor-13 case pass; `check-tables.py` verified the guest-code tables. Not built or run in the
+game: menu layout, high-floor connections, the 3D view and play on floors 5..13 are unchecked.
+
+## MapMaker features: in-game checks (2026-10-31)
+
+Branch `mapmaker-recon`, compile-only builds run by the user on the second
+Windows 11 PC with `TSFP_MAPMAKER_LIMITS=1` (switches via the transfer
+folder's `Run-Test.ps1`).
+
+- Build c1a94e23 (source 35c28c9c): clicking a map in MapMaker > Load map
+  loads it; every unlocked character is offered in MapMaker Story;
+  overlapping tiles work with `TSFP_MAPMAKER_OVERLAP=1`; seven floors and the
+  80x80 grid work; Story AI Duplicate works; mouse aim on the Scotland the
+  Brave truck gun works. Stacked items still showed the red X (fixed in the
+  next build); the character screen could not confirm by click (fixed next);
+  linked copies made an extra "All X" entry (redesigned next). No crash
+  (the two crash dumps in that log folder came from an older build).
+- Build 64042eae (source df56a044): the character screen confirms with a
+  left click anywhere; stacked items drop onto an occupied tile with
+  `TSFP_MAPMAKER_STACK_ITEMS=1`; linked copies (leader plus numbered copies)
+  work; `TSFP_MAPMAKER_ROOM_MASK_CLEAR=2000000` removes tile roofs in play,
+  confirming room-mask bit 25 as the ceiling.
+
+Not yet checked in game: the Clouds checkbox, System Link with the bug
+fixes, `TSFP_MAPMAKER_ALIVE`, splitscreen, native Mac.
+
+## MapMaker capacity raise: combined play test (2026-10-30)
+
+Branch `mapmaker-recon`, compile-only build 97f4ad5a (source commit; exe
+SHA-256 prefix e6fa1115), run with `TSFP_MAPMAKER_LIMITS=1` on a second
+Windows 11 PC (Smart App Control blocks unsigned builds on the development
+PC). Tested by the user: MapMaker editor and play on 236-piece maps with 200
+items and 102+ Story AI, up to 64 characters in MapMaker story play, team
+deathmatch, and the first story mission including the exploding barrels
+that crashed build 06aed2de. No crashes; probe flag 64 showed 462 of 1000
+objects, 46 live turrets, 2184 cover pads, 236 of 241 rooms and a minimum of
+5.56 MB free, with no guard drops. Not tested: System Link, splitscreen,
+native Mac, other story levels. Limits and status:
+`research/capacity-raise-plan.md`.
+
+## MapMaker probe: menu/click capture and binary log (2026-10-22)
+
+Branch `mapmaker-recon`. In the first Windows play session, the game ran with
+the full isolated launch settings (`RECOMP_TRACE_BUDGET=0`, redirected output,
+isolated saves, `RECOMP_INPUT_CONFIG`). Movement, firing and the
+keyboard-driven MapMaker cursor worked. The MapMaker category-toolbar icons
+did not respond to clicks (MM-4).
+
+- Added probe flag `8` (read-only, default off): while scene 100 is active it
+  logs each menu laid out by `sub_00073750` (caller, descriptor, state,
+  rectangle, and each item's type, flags, callback, rectangle and raw bytes)
+  and each left click's game-UI pointer position and hit item. It uses the
+  already-wrapped menu hook, so no regeneration is needed. Menu-mouse
+  behaviour is unchanged.
+- MM-1: the probe log is now opened in binary mode. The fixture now checks for
+  `\r`.
+- Runner `--mapmaker-probe` accepts 1–15.
+
+Linux validation: `tests/mapmaker/test_mapmaker_probe.py` (fixed case and five
+mutations) and `tests/input/test_menu_mouse.py` pass. Full CI native list on Ubuntu
+24.04: 393 passed, 55 skipped, and the same 24 pre-existing renderer/timing
+failures and errors as the baseline. Pending on Windows: rebuild, the fixture
+recheck and a probe log from MapMaker.
+
+## Windows instrumented-build first launch (2026-10-22, reported)
+
+Lenovo Legion, Windows 11 Pro, MSVC v143, branch `mapmaker-recon` at `c6f4fb8`,
+compile-only build. Smart App Control allowed `futureperfect_recomp.exe` to run.
+
+- **Black screen (MM-2, under investigation):** launched directly with
+  `RECOMP_GAME_DIR` set. The PC Settings menu and version text render, but the
+  main menu never appears. The process is responsive, with no WER or
+  Application Error events. The console shows continuous `[TRACE]` output,
+  repeatedly from `sub_0002D480`, `sub_003C848C`, `sub_003DC0D0`, `sub_003DC0E0`
+  and `sub_003DC200`. A native stack showed `shadow_wndproc`, USER32 and the
+  Bitdefender hook DLL `bdhkm64.dll`.
+- **Direct launch versus the official path:** the direct launch did not use
+  `RECOMP_TRACE_BUDGET=0`, file-redirected output or the project save path
+  that the official path sets. No source change has been made.
+- **Probe fixture (MM-1):** `tests/mapmaker/test_mapmaker_probe.py` failed its
+  `repeats=11` and cap checks under MSVC. This is unrelated to MM-2.
+
+Gameplay, MapMaker and probe output remain unverified on Windows.
+
+## Compile-only Windows build mode (2026-10-22)
+
+Branch `mapmaker-recon`. On the Windows 11 Lenovo Legion, `tsfp.ps1 -Action Build`
+compiled successfully but stopped when it ran `tsfp_pc_network_test.exe`: Smart
+App Control (enforced `VerifiedAndReputableDesktop`, Code Integrity event 3077)
+blocks locally built unsigned programs. Security policy is unchanged.
+
+Added `tsfp.ps1 -Action Build -CompileOnly`. Game validation, texture audit,
+patching, regeneration, configure and the unchanged `cmake --build` target list
+still run and fail on error. Only executing built programs is skipped
+(`ghost_targets.py`/`d3d8_replay.exe`, twelve `tsfp_*_test.exe`, and the network
+seal). These are listed as `SKIPPED (not run)` and recorded in
+`build/windows/compile-only-build.json`. The default build is unchanged apart
+from removing that record after its tests pass. No CMake custom or post-build
+command runs generated programs. Regeneration, when needed, still runs the
+Setup-built `XbSymbolDatabaseCLI`.
+
+Validation (Ubuntu 24.04, Python 3.12.3): `tests/repository/test_compile_only_build.py`
+8 passed, with 2 Windows PowerShell cases skipped; three script mutations were
+each caught. The CI native list gave 392 passed, 55 skipped, 19 failed and
+5 errors; the 24 failures and errors are identical to the established baseline.
+Not yet done: the Windows PowerShell tests and a real compile-only build on the
+Legion. A compile-only executable is untested, and Smart App Control may also
+block it.
+
+## MapMaker capacity meter probe (E1 instrumentation, 2026-10-22)
+
+Branch `mapmaker-recon` (from main `141f440`). Added read-only, default-off
+logging of the MapMaker meter: a pass-through wrapper for the meter painter
+`sub_0030C210` (new `*-mapmaker-meter-probe.patch`) scopes the bars it draws
+through the already-wrapped `sub_000814B0`. Shared source
+`src/interface/pc_mapmaker_probe.inc`; runner option `--mapmaker-probe` in
+`tools/testing/testing_profile.py` and `tools/testing/test-native-mac.py`. No capacity limit,
+save, setting or guest state is changed. Usage: `docs/mapmaker/mapmaker-meter-probe.md`.
+
+Validation on Ubuntu 24.04 x86-64, GCC 13.3, Python 3.12.3, pinned runtime
+`d90c929`, no game data:
+
+- Full patch stack including the new patch applies (`tools/build/apply-patches.py`);
+  upstream `manual_scan` lists `sub_0030C210` as defined and wrapped.
+- `tests/mapmaker/test_mapmaker_probe.py`: fixed case and four mutations (guest write,
+  missing scope, on by default, uncapped log) behave as expected.
+- Same CI native list as the reconnaissance baseline: 384 passed, 53 skipped,
+  19 failed, 5 errors. The 24 failures/errors are identical to the baseline on
+  unmodified main (renderer/RHI/timing fixtures that CI builds only on Windows
+  and macOS); no new failures.
+
+Not yet done: Windows build with guest regeneration, MSVC compilation of the
+fixture, and any in-game MapMaker run. Mac compilation and runs are pending
+(MAC-132). Fixture results are not evidence of in-game meter behaviour.
 ## 2026-11-07 - Uplink throw impulse at native FPS (Windows user verified)
 
 Base a24c3b60, branch fix/uplink-throw-rate, uncommitted. The original
@@ -3870,7 +4949,7 @@ camera fixture uses a deterministic clock; Linux texture fixtures select the
 shared RHI declarations. Production game code/binaries are unchanged.
 Affected layout, actor-overlay, Developer Tools, networking and texture suites:
 Windows MSVC59 passed (one unrelated pytest cache warning); Ubuntu WSL Clang18
-57 passed,2 platform skips. Original movie/cinematic suites previously passed148
+57 passed, 2 platform skips. Original movie/cinematic suites previously passed148
 on both hosts. Context and whitespace checks pass; native Mac CI pending.
 
 ## 2026-11-06 - Developer Tools PR CI fixture correction
@@ -3967,7 +5046,7 @@ native-input note moved into the linked integration guide to keep the runtime
 guide bounded. Rewritten history remains local; no push performed.
 
 Windows x64/MSVC14.42.34433/SDK10.0.22621.0, D3D11/SDL3.4.16. Focused context,
-Tools, FOV and native lobby-return run:86 passed,2 skipped,2 context-size failures.
+Tools, FOV and native lobby-return run:86 passed, 2 skipped,2 context-size failures.
 After the documentation move, the complete context suite passes21 tests. Fresh
 runtime stack/repeated application and local-comment mutation tests:2 passed.
 Full Windows launcher -Test passes. Supported full game Build, linked checks
@@ -4037,7 +5116,7 @@ The standalone sidebar regression failed at a drawn tab center before the fix,
 then passed at1x/1.5x/2x, both docks, unequal axis ratios and UI scale independent
 of drawable density. Non-Windows lock/atomic fixture boundaries were missing;
 the single-threaded fixture now supplies them. Existing CI already selects it.
-Full Developer Tools suite:7 passed,2 failed in unchanged fixtures due to Clang
+Full Developer Tools suite:7 passed, 2 failed in unchanged fixtures due to Clang
 warnings (signed/unsigned comparisons in developer_tools_guest.c; unused g_ebx
 in developer_lobby_guest.c). Final sidebar fixture rerun passes; repository
 context suite21 passed, context/base and whitespace checks pass.
@@ -4079,7 +5158,7 @@ Windows x64/MSVC14.42.34433/SDK10.0.22621.0, D3D11/SDL3.4.16: supported full
 Build passes after normal shared patch validation and guest-code regeneration;
 linked checks and crash symbols pass (linked version0.5.1). Full launcher -Test
 passes, including restored opt-in UI and main's newer grouped channel/maintenance
-checks. Initial patch/regression suite:57 passed,2 skipped,16 migration failures.
+checks. Initial patch/regression suite:57 passed, 2 skipped,16 migration failures.
 Historical fixture inputs had included Tools without their Linux/display
 prerequisites, and additive end-of-file wrappers rejected unrelated appended
 comments during rollback. Old inputs now omit that dependent family; complete
@@ -4130,7 +5209,7 @@ font, alignment and spacing; Go remains the final large action. Host access and
 local opt-in behavior are unchanged. Shared existing builder hooks only.
 
 Windows x64/MSVC14.42.34433/SDK10.0.22621.0, D3D11/SDL3.4.16: supported Build,
-patch validation and linked checks pass. Native menu fixture:4 passed,2 Mac
+patch validation and linked checks pass. Native menu fixture:4 passed, 2 Mac
 cases skipped. Bounded isolated System Link host run63s visually confirms the
 compact placement and synthetic Off/On/Off operation, sidebar grant/revocation
 and Settings/Diagnostics access. Local opt-in was enabled in the disposable
@@ -4174,10 +5253,10 @@ Shared source reuses the existing native platform adapters.
 Windows x64, MSVC14.42.34433 / SDK10.0.22621.0, D3D11 / SDL3.4.16.
 Supported US Xbox executable hash validated before build and live tests.
 Supported Windows Build, complete patch validation, linked checks and symbols
-pass. Affected input/guest/unlock/network/FOV suite:18 passed,2 Mac cases skipped;
+pass. Affected input/guest/unlock/network/FOV suite:18 passed, 2 Mac cases skipped;
 additional network/launcher UI/native-HUD suite:18 passed. Final transport tests
 including actual host outbound frames:2 passed. Nested native Options fixture:
-4 passed,2 Mac cases skipped. Full Windows launcher -Test passes, including legacy
+4 passed, 2 Mac cases skipped. Full Windows launcher -Test passes, including legacy
 false-field preservation. An initial concurrent launcher run correctly refused
 update fixtures while the game was open; the sequential rerun passed.
 
@@ -4224,7 +5303,7 @@ preferences and disables those effect controls. No browser or new OS dependency.
 
 Windows x64, MSVC14.42.34433 / SDK10.0.22621.0, D3D11 / SDL3.4.16. Supported US XBE
 validated. Supported Build, linked tests, patch-stack validation and symbols pass.
-Affected input/FOV/native-HUD suite:26 passed,2 native-Mac compile cases skipped.
+Affected input/FOV/native-HUD suite:26 passed, 2 native-Mac compile cases skipped.
 Frame-clock/display-mode/graphics preference suite:13 passed. The final UI fixture
 also passes after disabled Apply/Revert styling; a separate real-font cache
 eviction stress case passes. Repository context and diff
@@ -4301,7 +5380,7 @@ original browser render; exact browser-pixel identity is not claimed.
 Windows x64, MSVC14.42.34433 / SDK10.0.22621.0, D3D11, SDL3.4.16. Supported
 US XBE validated. Supported Build, linked checks, symbols and content seal pass.
 Final executable SHA-256: `33183aacaa9d6fad1ec872551ba98dcc27cf9ce26367c58ccfdc339205c09c2c`.
-Affected suite:114 passed,2 skipped (CoreText on macOS; POSIX executable/XDG paths
+Affected suite:114 passed, 2 skipped (CoreText on macOS; POSIX executable/XDG paths
 on a POSIX host). After the final shortcut-chip width adjustment,11 focused
 input/font/canvas/GPU cases pass. Font tests exercise real regular/semibold glyphs,
 monospace advances, fractional metrics, browser-referenced tracking and UTF-8
@@ -4672,7 +5751,7 @@ fullscreen key only after Keep. Failure/timeout/Back restore the original host
 mode. The launcher already persisted that setting; its checkbox is now labelled
 Fullscreen with a borderless/windowed and next-launch tooltip.
 
-Focused Windows menu/display/SMAA/pointer checks:16passed,2native-Mac-only
+Focused Windows menu/display/SMAA/pointer checks:16passed, 2native-Mac-only
 compile checks skipped (logs/fullscreen-final-tests.log); expanded SDL query/set
 main-thread and failure fixture passes both cases (logs/fullscreen-sdl-tests.log).
 Actual SDL headers plus Linux GCC syntax checks pass for pc_display.c and the
@@ -4793,7 +5872,7 @@ verified. Original-US save/CRC fixture with distinct local and remote CRCs
 reproduces damaged-profile error7 under the previous destination-only scope.
 The fixed scope saves local progress repeatedly, restores the remote body and
 aggregate pointer, and still exposes genuine corrupted-read and write failures.
-Menu/FOV/Story suite:55 passed,2 native-Mac-only checks skipped. The new original
+Menu/FOV/Story suite:55 passed, 2 native-Mac-only checks skipped. The new original
 save fixture also passes after its final host-buffer alignment cleanup.
 Supported Windows build passes, including complete patch validation, built-in
 checks, isolated test-disk recycling, identity sealing and matching crash symbols.
@@ -4962,7 +6041,7 @@ no mip filter. This avoids the jagged small lettering seen in the initial
 nearest-mip prototype. Sizes above128 repeat source pixels and add no detail.
 Native text advances, bindings, tint/fades and input behavior are preserved.
 
-Windows focused input/import/display/menu tests:30passed,2native-Mac-only
+Windows focused input/import/display/menu tests:30passed, 2native-Mac-only
 checks skipped (logs/aspect-exact-tests-final.log). Coverage includes arbitrary
 size coverage, transparent padding/UVs, cache hits/exhaustion with queued draws,
 device changes, failed upload/state reads and full immediate/deferred state
@@ -5686,7 +6765,7 @@ faces on two lines. Shared drawing now uses compact1.2-height icons only in
 this picker (other prompts retain1.5). Select/Back remains at native Y; Delete
 moves down2 layout pixels. Normal/hover drawings, cached hit regions and scoped
 icon state remain consistent. Controller layout is unchanged.
-Windows focused fixtures21 passed,2 native Mac skips. Supported Release Build
+Windows focused fixtures21 passed, 2 native Mac skips. Supported Release Build
 and built-in checks pass; the final isolated profile capture shows complete
 rounded key faces, inter-row separation and bottom clearance. Main integration
 with471936e7 passed67 focused checks and2 subtests (2 native Mac skips), covering
@@ -5704,7 +6783,7 @@ the renderer uses shared interfaces.
 The shared Video/Controls footer now formats `[A] / [D] Adjust`, allowing each
 key to use the Fab artwork. Native footer measurement, centering, scaling,
 controller hints and adjustment input are retained. Windows focused fixtures16
-passed,2 native Mac skips; supported Release build and built-in checks pass.
+passed, 2 native Mac skips; supported Release build and built-in checks pass.
 Native Mac visual acceptance remains pending.
 
 ## Fab keyboard/mouse prompt artwork (2026-11-04, local)
@@ -5720,7 +6799,7 @@ The importer deduplicates identical idle/pressed images and aliases; this pack
 supplies no separate pressed artwork. Transparent margins are compensated when
 placing icons. Root NOTICE and asset attribution retain the creator/license.
 
-Windows focused suite36 passed,2 native Mac skips; package writers22 passed
+Windows focused suite36 passed, 2 native Mac skips; package writers22 passed
 with2 subtests (Mac packaging uses synthetic host fixtures). Supported Release Build and
 built-in tests pass. Isolated main/pause sections, binding lists and assignment/
 capture dialogs were rendered and reviewed. Mac build/visual acceptance remains
@@ -5987,7 +7066,7 @@ fast-forwarded through Git and rebuilt with the existing verified US game data.
 Protected-MMIO checks pass. ELF SHA256:
 `cd93a20e4b06c396e6f7f8213d27aa93d2a162f378cbdf65d55c9c717da1b2f1`.
 
-Windows selected menu/System Link/context/backlog checks:25 passed,2 native-Mac
+Windows selected menu/System Link/context/backlog checks:25 passed, 2 native-Mac
 skips; CI policy checks:94 passed. A30.19-second isolated RTX/Dozen Wayland run
 with validation completed at least2,100 guest frames/presents with zero failed
 or skipped presents and zero validation errors. The rendered Video Options
@@ -6310,7 +7389,7 @@ follows the pointer or keyboard/controller header focus. Body focus leaves the
 section labels unboxed. Measured captions, cell geometry, native silver dividers,
 input routing and saving behavior are retained in both main and pause contexts.
 
-Focused Windows UI/input checks:21 passed,2 native Mac skips. Isolated Release
+Focused Windows UI/input checks:21 passed, 2 native Mac skips. Isolated Release
 build and built-in checks pass. Main1920x1080 and pause1280x720 Controls/Video
 sections reviewed live, including header/body focus and rounded highlights.
 Native glyph RGB is half intensity; caption colours use0x7f as white to preserve
@@ -6332,7 +7411,7 @@ focus has a brighter blue tint; tab backdrops remain suppressed. Save/Apply,
 Accept/Cancel, binding capture and Back behavior are unchanged.
 
 Windows x64 Release Build and built-in checks pass; focused graphics UI/input
-fixtures:21 passed,2 native Mac skips. Main menu at1920x1080 reviewed live across
+fixtures:21 passed, 2 native Mac skips. Main menu at1920x1080 reviewed live across
 General, Controller, Keyboard, Mouse, bindings and all three Video tabs. Footer
 dividers align closely without a dedicated blank gap; tab positions stay fixed.
 Pause menus at1280x720 reviewed across the same pages, with labels and keyboard
@@ -6353,7 +7432,7 @@ glyph scale, fit their cells and restore font state. No binding/save behavior
 changes. Do not call native77320 after771D0: it remeasures pending builder rows;
 the finalized native Y field is written directly instead.
 
-Windows focused UI/input checks:21 passed,2 native Mac skips; Release Build and
+Windows focused UI/input checks:21 passed, 2 native Mac skips; Release Build and
 built-in checks pass. Isolated main and paused General/Controller/Keyboard/Mouse
 and binding pages reviewed. Root tab headers align in both contexts; diagram
 letters, column headings, names and help text fit. Paused Next/Previous pages,
@@ -6370,7 +7449,7 @@ reversion. Baseline survives tabs and Customize; the callback rejects a clean
 session. Keyboard pages remove on-screen Back while retaining native Back;
 binding pagination moves below the silver divider. Non-paginated lists omit the
 empty footer divider. Existing keyboard live/debounced persistence is unchanged.
-Windows focused UI/input checks:21 passed,2 native Mac skips. Tests include clean
+Windows focused UI/input checks:21 passed, 2 native Mac skips. Tests include clean
 Accept callback rejection, edit/revert, cross-tab state, fresh paused session,
 keyboard Back-row removal and Next placement. Release Build and built-in checks
 pass after game close. Isolated frontend captures verify General and Controller
@@ -6387,7 +7466,7 @@ captions. Keyboard menu rows and custom labels use uppercase display copies,
 matching the native Controls labels without changing stored bindings or saves.
 The tab painter retains fade, caption fitting and font restoration; edge/fill
 strips do not overlap. Existing settings/navigation behavior is unchanged.
-Windows focused UI/keyboard checks:16 passed,2 native Mac skips; supported Release
+Windows focused UI/keyboard checks:16 passed, 2 native Mac skips; supported Release
 Build and built-in checks pass. Isolated live frontend General, Controller,
 Keyboard, Mouse and Video captures reviewed for readability, fit and styling.
 US XBE hash validated; personal settings/saves untouched. Native Mac visual
@@ -6399,7 +7478,7 @@ Follow-up on feature/unified-controls: the owned Controls header now suppresses
 the native full-row focus backdrop, matching Video Options. Individual tab
 backgrounds and active selection remain. Controller no longer inserts two blank
 rows between Turn Speed and the Accept/Cancel footer. Existing settings and
-navigation handlers are unchanged. Windows focused UI checks:15 passed,2 native
+navigation handlers are unchanged. Windows focused UI checks:15 passed, 2 native
 Mac skips; supported Release Build and built-in checks pass. Isolated live
 Controller hover capture reviewed: no full-row backdrop and no footer gap.
 Native Mac visual
@@ -6415,7 +7494,7 @@ existing pages. Tabs share the Video skin, compact fonts and native dividers.
 Native profile drafts, Accept/Cancel/Back/Customize and keyboard live/debounced
 saves, binding capture/conflicts/reset remain on their existing handlers.
 
-Windows focused shared UI/input tests:21 passed,2 native-Mac skips. Coverage
+Windows focused shared UI/input tests:21 passed, 2 native-Mac skips. Coverage
 includes complete native reader/action records across filtered tabs, both native
 entry points, keyboard ID isolation/focus, live preview, debounce, failed-save
 rollback, queued targets/expiry/held clicks and owned font restoration. Supported
@@ -7713,7 +8792,7 @@ The user confirmed the fix in a subsequent gameplay test.
 
 Windows x64, MSVC14.42.34433, SDK10.0.22621.0, D3D11, SDL3.4.16, Original60.
 Supported US XBE SHA-256 verified;399.5GiB free before the build. Focused suite:
-46 passed,2 platform skips in25.77s. Original-engine reward fixture covers all
+46 passed, 2 platform skips in25.77s. Original-engine reward fixture covers all
 three guest slots and rejects disabling the mapping; gameplay, other ports,
 movies, multiple contexts and offline guards remain covered. Baseline four-peer
 run and observer exited0, all disposable run locks released; original profiles
@@ -9051,7 +10130,7 @@ children used build-local `_CL_=/MP2`. Build/symbol evidence:
 `logs/story-main-sync-build.log` and `build/windows/crash-symbols.zip`.
 Executable SHA-256: `76dfccf5566f9c29840e4bfe79672d891a493155d77d1c9cb271e736d9685596`.
 Compatibility: `183dfba5f5e277302df0c4e16e31246e4502448d7a7e091bc5200f4e1c65e5ef`.
-Merged regression suite:141 passed,2 native-host-only skips, including Story
+Merged regression suite:141 passed, 2 native-host-only skips, including Story
 contracts, complete patch migrations and the incoming renderer/timing fixtures
 (`logs/story-main-sync-tests.log`). Repository context and staged whitespace
 checks pass. No gameplay was launched for this merge; earlier Story gameplay evidence remains scoped to its recorded
@@ -9098,7 +10177,7 @@ cover first-mission outro, then rewards, host-only Continue and coordinated
 next-stage launch. Full completion and next-level runtime behavior remain for
 user playtesting; later mission gameplay has not been implemented or accepted.
 Shared bot replay also accepts targetless shots already allowed by the codec,
-with an ordinary Online guest regression. Final source suite:46 passed,2 skips.
+with an ordinary Online guest regression. Final source suite:46 passed, 2 skips.
 Fresh/repeated patch application and historical Mac migration pass. The latter excludes the
 new dependent Story wrappers from its old Mac-only starting stack.
 
@@ -9628,6 +10707,19 @@ other-device synchronization remain unverified; MAC-018 tracks acceptance.
 The local executable SHA-256 is
 `f3f8cefb6218b21a1ce7f76a54dc2c116c87d82d779ad75f30050e2255f4ae5d`.
 No release or main merge is performed.
+
+## Battle Mech mouse follow-up - 2026-11-01
+
+The user reported the Machine Wars mech view still does not turn with the
+mouse. Branch from `mapmaker-recon` `9cac7579` (includes #431). Offline
+US-XBE review found no failing link in the #431 route (see the mounted-mouse
+guide); the cause is unproven. The mech route now ignores an unusable camera
+FOV (scale only) and both adapters log the first outcome per change as
+`[PC-MOUSE] Battle Mech: ...`. Windows: focused mounted/terminal suite 20
+passed including original-XBE fixtures; the region fixture gained inert
+scope-wheel stubs (it no longer compiled after the scope-wheel change).
+`test_menu_mouse.py` fails to link `sub_00096330` on this base, unrelated.
+No game build, launch, live mission or Mac host check was run.
 
 ## Battle Mech mouse aiming (#425) - 2026-10-30
 
@@ -13682,7 +14774,7 @@ lethality/lifetime/recovery, not unsaturated damage equivalence, audio or FPS.
 `private/test-saves/regression-merged-rocket120/rocket-impact-results.json`
 and its provenance/report bind the result to this build and route.
 
-Capture-on attempts failed route/clock acceptance at3440x1440 and are excluded
+Capture-on attempts failed route/clock acceptance at 3440x1440 and are excluded
 (`logs/*capture-invalid.json`). The capture-free Original60 comparison lost
 foreground at its final walk while another checkout game was running; it too
 is excluded as a complete comparison (`logs/rocket60-focus-lost-invalid.json`).
@@ -14321,7 +15413,7 @@ Detailed evidence: `logs/vsh-constant-dirty-tests-final.log`,
 `logs/vsh-constant-dirty-stack-tests.log` and private
 `vsh-constant-render-benchmark/{gpu-parity,timing}/results.json`.
 The same new executable completes capture/trace/sampler-free Disco240 and
-Original60 runs at3440x1440/FOV73/fullscreen (actual client1920x1060), Enhanced
+Original60 runs at 3440x1440/FOV73/fullscreen (actual client1920x1060), Enhanced
 selected with Classic fallback. Each45s gameplay window has19 foreground
 checkpoints and ten configured bots; native bots have14–19 distinct sampled
 positions. Native:228.466FPS, minimum1s180/5s189.4, p995.821ms/worst6.974ms;
@@ -15610,7 +16702,7 @@ guest-code checks, not live level traversal or a measured display frame rate.
 ## 2026-10-25 — Enhanced ultrawide crowd acceptance (PR #359)
 
 The unchanged candidate executable50d7323a... completes three bounded ten-bot
-Disco runs at3440x1440, FOV73, enhanced mode with the local texture pack selected.
+Disco runs at 3440x1440, FOV73, enhanced mode with the local texture pack selected.
 Device creation confirms3440x1440 rendering; all combat checkpoints show Disco56,
 ten configured bots, unpaused play and a foreground borderless1920x1060 client.
 This supersampled window does not certify a physical3440x1440 display.
@@ -15872,7 +16964,7 @@ same ordinary-input Temple floor-shot route provides24 sampled captures each;
 slow dump cadence can repeat frames, and images are not synchronized to memory
 observations. No scanout, clean-FPS or frame-exact timing claim follows.
 
-An additional native240 run at3440x1440 confirms the same separated panels
+An additional native240 run at 3440x1440 confirms the same separated panels
 and slide transition in reviewed captures. All24 observations stay in active
 Temple;19 show the dead player and the final5 occur after automatic respawn.
 These are not24 identical death-phase samples. The runner reports successful
@@ -18112,7 +19204,7 @@ PR #325 Windows runtime CI at `36204e9` reported552passed,168skipped and18
 subtests, but failed two Online theme tests while creating Tk roots: Tcl could
 not load `init.tcl` or `tk.tcl`. The preceding root lifecycle passed. Repeating
 the unchanged three cases eight times in one local pytest process reproduced
-two later-root startup failures (22passed,2failed; `online-theme-repeated-before.log`).
+two later-root startup failures (22passed, 2failed; `online-theme-repeated-before.log`).
 The local error was `invalid command name "tcl_findLibrary"`; this establishes
 the repeated-interpreter failure class, not the precise underlying Tcl defect.
 
@@ -18309,10 +19401,10 @@ three-tick catch-up, exact input/analog bytes, pending-tick60handoff, same-buffe
 reset and a full buffer stopping partway through the controller loop. Removing
 the write gate, carry or reset each fails its designated assertion.
 
-Windows/MSVC native/demo suite: **99 passed,28 expected failures**,110.54s
+Windows/MSVC native/demo suite: **99 passed, 28 expected failures**,110.54s
 (`logs/demo-recording-native-suite.log`). After adding the level-clock rebase
 guard, zero-startup and partial-capacity cases, the final demo suite reports
-**21 passed,28 expected failures**,17.20s (`logs/demo-recording-final-tests.log`).
+**21 passed, 28 expected failures**,17.20s (`logs/demo-recording-final-tests.log`).
 The expected failures still represent native playback: it consumes one packet
 per update. The recorder repair makes native-to60 correct; playback at120/144
 still needs repair, including previously produced zero-tick recordings. No full
@@ -45474,7 +46566,7 @@ still local and is not included in this test-only repair or its acceptance.
 PR468 merge preparation: Windows Release and built-in checks passed after
 integrating main a1f039cb. Focused graphics/launcher/migration run:78 passed,
 4 skipped; eight historical-fixture failures corrected and all8 pass on rerun.
-Planning/context checks:127 passed,29 subtests. Both launcher hosts and package
+Planning/context checks:127 passed, 29 subtests. Both launcher hosts and package
 verification passed CI41501593160. Mac native suite:2659 passed,383 skipped;
 two stale fixtures failed (capture version9 vs10 and restart dependency in the
 mocked SDL sizing adapter). Corrected the version contract and isolated sizing
@@ -45901,7 +46993,7 @@ The supported US XBE hash and callback123FA padding were verified.
 Supported Windows Release Build, complete patch application, linked-version
 and built-in checks pass (`logs/native-online-flow-build-final-columns.log`).
 Version remains0.6.0 with its existing Story creation eligibility policy.
-Focused menu/Story/controller fixtures:79 passed,2 Mac-only skips.
+Focused menu/Story/controller fixtures:79 passed, 2 Mac-only skips.
 Repository-context fixtures:21 passed; context/index and whitespace checks pass.
 
 Bounded isolated native-game captures using local HTTP display metadata confirm
@@ -45939,7 +47031,7 @@ captions no longer share storage with footer labels.
 
 Windows x64 supported Release Build, complete patch stack,0.6.1 linked version
 and built-ins pass (logs/online-notes-build.log). Focused menu/Story/controller,
-client-package boundary and repository-context run:101 passed,2 platform skips
+client-package boundary and repository-context run:101 passed, 2 platform skips
 (logs/online-notes-tests.log). Final browser checks passed4 with2 skips; final supported Build/built-ins passed
 (logs/online-notes-build-final.log). Native isolated screenshots in private/network-validation/native-online-flow
 (notes-*): main label, chooser, Community browser, creation menu and empty LAN
@@ -46144,7 +47236,7 @@ Windows x64 supported Build, built-ins and crash-symbol generation pass using
 MSVC14.42 / Visual Studio17 2022, Python3.14.2 and the existing D3D8 renderer.
 Final compatibility identity: 09743671af6cbcf6deb925649ac3162096cdabb259c48782b5403622fe3d2d04.
 Evidence: logs/online-notes3-build-verified.log. Final regression selection89
-passed,2 Mac-only skips (logs/online-notes3-verified-tests.log): native menus and
+passed, 2 Mac-only skips (logs/online-notes3-verified-tests.log): native menus and
 mouse, IPC validation, private TLS/direct UDP, invalid-code rejection, v2/v3
 request routing, Arcade client, package/companion/identity and repository context.
 Existing pytest cache-path warning is nonfatal. A context-size failure from an
@@ -46193,7 +47285,7 @@ Final Windows x64 supported Build/built-ins/symbol generation passes, identity
 331a05de0c43132b2c299c47e5d1849cddee051f3dcbef2e517c0687bf262174,
 MSVC14.42 / Visual Studio17 2022 generator, Python3.14.2, existing D3D8 backend.
 See logs/online-notes4-build-verified.log. Focused native menu/input/network /
-package/identity checks57 passed,2 Mac-only skips, plus21 repository-context
+package/identity checks57 passed, 2 Mac-only skips, plus21 repository-context
 checks passed. The final handoff guard was followed by9 relevant menu/input
 passes and the same2 skips. Logs online-notes4-final-tests.log,
 online-notes4-context-tests.log and online-notes4-handoff-tests.log. The initial
@@ -46255,7 +47347,7 @@ Story chooser remains disabled by the existing release policy. The initial outer
 PowerShell output capture marked ordinary native-test stderr as an error despite
 all checks finishing; native-redirection confirmation is recorded separately in
 logs/online-notes5-build-verified.log (clean exit0, all build checks passed).
-Focused pytest:36 passed,2 native-Mac skips
+Focused pytest:36 passed, 2 native-Mac skips
 (production FOV/menu callback fixture, browser mouse and online-menu IPC); repository
 context tests:21 passed. Fixtures exercise both open/protected admission staying
 on the source page, selected public-ID/code requests, duplicate input and in-place
@@ -46293,7 +47385,7 @@ tracked source or redesigned.
 Windows x64/MSVC supported Build and built-in checks passed (exit0), with matching
 symbols: logs/online-native-lock-build.log. Version0.6.1, compatibility
 54ec9b575a31ddd6bcdaf624e6cf628ad6610c3bf0b01e07d0c653ddf5a3f5e1. Focused production
-menu fixture:4 passed,2 native-Mac compile checks skipped. A bounded native run
+menu fixture:4 passed, 2 native-Mac compile checks skipped. A bounded native run
 of this exact54ec9b57 binary confirms the original gold padlock and soft-red
 Invite Only caption in private/network-validation/native-online-flow/native-lock-invite-only.png.
 This is browser presentation with a display-only directory fixture, not a real
@@ -46393,7 +47485,7 @@ service41820/41821 are unchanged. Fresh native server invites use30820 after the
 old hosting process exits and the corrected build restarts it. The unused editor
 correctly describes and validates UDP1024..65535. The actual preparation/IPC
 production fixture tests default directory, default lobby and custom lobby ports:
-4 passed,2 native-Mac compile skips. Supported build status follows.
+4 passed, 2 native-Mac compile skips. Supported build status follows.
 
 Independent community investigation: user reports both this Windows PC and Mac
 reached the community service from this same outside network an hour earlier.
@@ -46440,7 +47532,7 @@ routing/context contracts61 passed. Windows relink still awaits game closure.
 Original-port final validation: the user closed the game (observed no remaining
 process); supported Windows Build completed exit0 with built-in checks and
 matching symbols, logs/original-private-ports-build.log. Windows x64/MSVC0.6.1,
-compatibilitye97371631bc78c69d34bf1719e87a18284b40afb026864c92aeb92c214532d66. Production menu/IPC tests4 passed,2 native-Mac skips;
+compatibilitye97371631bc78c69d34bf1719e87a18284b40afb026864c92aeb92c214532d66. Production menu/IPC tests4 passed, 2 native-Mac skips;
 private-directory, optional route and repository-context tests61 passed.
 No outside-network game join or physical Mac/Linux rebuild was performed.
 Community public reachability remains unresolved pending host-side listener /
@@ -46462,7 +47554,7 @@ changes or restart are required. Names appear after the host runs this updated
 build; participants must retain matching multiplayer identities.
 
 Windows focused roster/menu/private-directory/routes/checkpoint/FOV selection:
-102 passed,2 platform skips. This includes the native ABI reader, localized
+102 passed, 2 platform skips. This includes the native ABI reader, localized
 character name resolution, active-frame throttling and host fencing. Matching Windows/Mac canonical builds and built-in checks passed. The current
 real Windows-host/Mac-guest test populated names, localized character labels and
 portraits on the authenticated private dashboard before and after migration.
@@ -46852,7 +47944,7 @@ and advancing host/bystander clocks remained. These replace the earlier manual
 Back workaround as acceptance evidence. WAN and native Mac/Linux gameplay are
 not established by this same-PC Windows run.
 
-Windows Online/FOV regression selection:51 passed,2 platform skips, including
+Windows Online/FOV regression selection:51 passed, 2 platform skips, including
 the missing-backend-init failing control; Quit/Story/exit selection:55 passed.
 All17 required bundled/replay checks
 pass. Patch validation reports zero runtime updates; build identity/executable
@@ -47139,7 +48231,7 @@ Requested layout follow-up: latency moved off the thumbnail title onto the
 Invite Only baseline, after its measured width plus12units; latency uses normal
 text colour while Invite Only retains red. Compact N ms/-- ms labels omit the
 prefix. Native painter checks verify the baseline, colour and unknown caption:
-5 passed,2 Mac-only skips in17.88s; actual Release menu compilation passes.
+5 passed, 2 Mac-only skips in17.88s; actual Release menu compilation passes.
 Live visual review remains pending. The user asked to ignore the refresh-hang
 report; no companion compatibility change is included in this follow-up.
 
@@ -47175,7 +48267,7 @@ their no-game-rebuild limit for Windows only.
 Latency colour follow-up (2026-11-17): matched stock1CBDA0 row text exactly,
 RGB0x616161 and alpha trunc(menuOpacity*255)&255, retaining placement and the red
 Invite Only label. The earlier0x7f grey/127-alpha style did not match the stock
-lines. Native painter regressions cover full and half opacity:5 passed,2 Mac-only
+lines. Native painter regressions cover full and half opacity:5 passed, 2 Mac-only
 skips in17.35s. Supported Windows Release rebuild and all built-in checks passed;
 patch stack verified with0 runtime updates. Same source base16d86981 plus local
 feature/lobby-rtt edits; Windows11 x64/MSBuild17.12.6/SDK10.0.22621.0.
@@ -47191,7 +48283,7 @@ latency still selected font3. Changed latency to font0x12 and the same42490
 integer-position painter used by stock lines, preserving the information-line
 placement, compact label and RGB0x616161/menu opacity. The painter also supplies
 the stock text render state rather than drawing through41DC0 directly. Fixture
-asserts font, painter, position and full/half-opacity colour:5 passed,2 Mac-only
+asserts font, painter, position and full/half-opacity colour:5 passed, 2 Mac-only
 skips in17.33s. Windows Release build uses the same supported script/toolchain
 as above; final result recorded below. Native Mac/Linux and live visual review
 remain pending; personal files unchanged.
@@ -47366,7 +48458,7 @@ Implemented on feature/ingame-renderer-restart, not published. Shared frontend/p
 
 Validation: supported Windows Build passes all mandatory checks and matching crash symbols (logs/ingame-renderer-final-build.log). The new input settings test proves unknown launcher/mouse properties survive both renderer writes, invalid values and read-only failure. The first full build found a misplaced test-only block in its fresh-process verifier; relocating it after the parent's initialized path corrected the fixture, and the full supported build/checks then passed.
 
-Focused Windows menu/process/launcher checks:28 passed,2 native-only skips; broad launcher/display/texture regressions:312 passed,5 skips,41 subtests; SDK metadata checks:27 passed; context/backlog checks:22 passed. Actual process fixtures cover unchanged/Vulkan/OpenGL child environments, parent-environment preservation and complete parent shutdown before child startup. Linux focused checks:22 passed,8 Windows-only skips. Supported Linux game build/MMIO check and actual GTK settings self-test pass; both renderer writes retain an unknown nested launcher property. Linux launcher build/test passes55 shared UI groups. Mac launcher compile passes with two pre-existing Avalonia obsolete-event warnings; native Mac game/GPU restart acceptance remains pending.
+Focused Windows menu/process/launcher checks:28 passed, 2 native-only skips; broad launcher/display/texture regressions:312 passed,5 skips,41 subtests; SDK metadata checks:27 passed; context/backlog checks:22 passed. Actual process fixtures cover unchanged/Vulkan/OpenGL child environments, parent-environment preservation and complete parent shutdown before child startup. Linux focused checks:22 passed,8 Windows-only skips. Supported Linux game build/MMIO check and actual GTK settings self-test pass; both renderer writes retain an unknown nested launcher property. Linux launcher build/test passes55 shared UI groups. Mac launcher compile passes with two pre-existing Avalonia obsolete-event warnings; native Mac game/GPU restart acceptance remains pending.
 
 Manual in-game visual/restart acceptance was not completed: the computer-use JavaScript runtime failed to initialize even after retry/reset (kernel-assets path error). Menu callback behavior, actual OS process replacement and persistence are tested separately; do not describe them as a manually observed game renderer round trip. See docs/agent-context/opengl-recovery.md#in-game-renderer-restart and docs/players/windows-settings.md. Personal settings/saves and the main branch were not modified.
 
@@ -47426,3 +48518,135 @@ Ignored receipts: `logs/332-measurements.json`, `logs/332-cadence-tests.log`,
 `logs/online-bots-issue332-community9/community-route.json` and
 `logs/online-bots-issue332-community11/community-route.json`. The exploratory
 probe scripts are ignored and are not maintained acceptance tooling.
+
+
+## Optional map music bundles (2026-11-29)
+
+Local, uncommitted on feature/mapmaker-upstream; no publication or server edits.
+Shared TSFMAP2 adds optional WAV/MP3 audio up to64MiB, separate map/audio sizes,
+SHA-256 verification, bounded selective ACKs and explicit Decline / Map only /
+Map and music consent. Hosted songs use temporary streams (Windows exclusive
+files under the user temp directory, delete-on-close; POSIX anonymous files),
+not saved maps or the Music library. Map-only suppresses conflicting local map
+references. Unsupported audio falls back to stock; personal Arcade music keeps
+its existing preference. Sharing and the launcher export checkbox require an
+active custom-music map choice; stock choices ignore stale F7 metadata. Maps
+without offered audio retain the ordinary two-action consent menu.
+
+The shared launcher exports format2 .tsmap bundles and still reads format1.
+Map-only bundle import disables custom music; Map+music permanently installs the
+verified song under a full SHA-256 base32 name, rewrites CRC/HMAC and reuses
+identical audio. Existing songs, including case-insensitive filename collisions,
+are never overwritten. The UI binds approval to the selected package hash.
+If map saving fails after audio installation, the valid new song may remain;
+retry reuses it. Local512MiB imports remain unchanged; sharing has its own64MiB
+cap and the existing64-track library cap.
+
+Validation (overlapping regression groups; do not add these counts together):
+- Windows final conditional-display/codec/consent/launcher contracts:32 passed,
+  plus31 subtests. Stock, active and inactive custom references are covered.
+- Windows final custom-music/player mutation suites:107 passed, including
+  cache replay, Windows delete-on-close, map-only suppression and independent
+  personal Arcade playback. Full codec/audio bound and SHA padding vectors pass.
+- Production LAN/Online transport, FOV and music-player batch:73 passed,2 native
+  Mac-only skips. Choices cover ordinary/expanded maps, two revisions, delayed
+  approval, stale tokens, loss/reordering, no audio for map-only and full install.
+- Windows launcher full build/regressions pass (map bundles/corruption,
+  changed-file approval, deduplication, content-name/case collisions, and real
+  WPF music-option visibility). logs/map-music-conditional-launcher.log.
+  An earlier concurrent launcher test correctly refused while owned games were
+  running; the clean rerun above passed after closing them.
+- WSL Ubuntu24.04 Clang codec/title/guest/consent fixtures, production LAN/Online
+  map+music transfers and the music player/session cache pass. These are CPU,
+  UDP and simulated-output checks, not Linux GPU/audio-device acceptance.
+- Windows game build and native checks pass; final source/content/executable
+  seal:2c3476d595e1e45af691ec46d083349882ef9a25c2cbd9cc6fc82f69d96b109d.
+
+Live Windows evidence: an earlier0c8ac276 build transferred qa512 (524256-byte
+playable padded map plus48044-byte WAV) after explicit Map and music acceptance.
+Guest installed the full map, entered gameplay and submitted4096 received8000Hz
+mono frames to host output. Guest map-save/music-library counts stayed zero.
+logs/map-music-first-live-acceptance.json; private/captures/mapmaker-hosted-music-gameplay.jpg.
+The bb163aa3 follow-up verifies the shorter note/KB size fits640x480 and the Map
+only choice: world entry succeeds, no imported playback occurs despite a
+conflicting local qa-tone.wav, that song's hash remains unchanged, and no guest
+map save is written. logs/map-music-final-live-map-only.json and
+private/captures/mapmaker-music-consent-final.jpg. These confirm decoded/output
+submission and fallback, not independent physical listening. The canonical
+qa1128 source map SHA stays6b5d41c25527f99de7fb3110a3df34354356a4ef3725984fbd455a3731264c6b.
+
+Final2c3476d5 native stock-map check passes: qa1128 offers2352 map bytes, with
+no music row or music action despite audio files existing in the host library.
+Only Decline and leave / Accept and download appear. Default Decline returns to
+the match browser; no body install or guest map save occurs. Evidence:
+logs/map-music-stock-consent-final.json and
+private/captures/mapmaker-consent-no-custom-music.jpg. Owned test games stopped.
+Native Mac
+build/menu/audio/pickers, real public Community/Private WAN interoperability
+and Linux GPU gameplay remain unverified. MAC-138/139/142 retain Awaiting
+validation. Matching desktop game builds are required; no deployment performed.
+
+
+## MapMaker Preview track preparation (2026-11-29)
+
+User selected the existing Preview-track workflow. No new side-by-side install,
+save-copy policy, launcher version bump or channel implementation is included.
+Only the feature branch game VERSION moves to0.8.0-mapmaker.1, with player notes
+in docs/release/notes/v0.8.0-mapmaker.1.md. The named mapmaker track is opt-in;
+Stable checks exclude it and switching back follows the existing in-place
+confirmation/backup flow. Saves/settings stay shared: back up before testing.
+
+Public catalog read confirmed game0.7.2 and launcher1.8.1 are published and the
+candidate tag was unused (logs/mapmaker-preview-release-tags.json). No remote
+release, tag, commit, push or Stable assets were changed. Launcher source stays
+at its existing development1.8.0; local packaging does not publish or replace
+launcher-v1.8.0. New launcher map/music controls are included only in the local
+test bundle; public distribution still needs an appropriately versioned launcher
+build through its existing release workflow, preserving immutable public assets.
+
+Validation:206 release/local-package/launcher-release tests passed,23 subtests.
+The full Windows launcher build/tests pass in49.47s, including a shared real-UI
+MapMaker track test: Stable default, explicit named-track selection, remembered
+track, return to Stable despite the higher Preview version, and no Preview
+update notice on Stable. Fake publisher regressions verify prerelease marking
+and latest=false. Release notes validate. The official Windows game build and
+native checks pass, with source/content/executable seal
+bf4f993dbbf60f7c33a6e9cb5b019174ff5c7b9d1865a5dbdad81459789022ac.
+
+A local test-only Windows ZIP was built at
+build/local-release/v0.8.0-mapmaker.1/v0.8.0-mapmaker.1/TimeSplitters-Future-Perfect-PC-v0.8.0-mapmaker.1-windows-x64.zip
+(167125542bytes). The outer source also includes releases.json, verified checksums
+and the existing Use-local-release-source.cmd helper; it does not contact public
+releases while that test source is selected. SHA256SUMS and the packaged runtime
+hash were verified, and BUILD.json explicitly retains preview.validated=false.
+The local build is not relabeled as public release acceptance. Optional Enhanced
+textures are omitted; original game data and personal files are excluded.
+Evidence: logs/mapmaker-preview-package-verification.json and
+logs/mapmaker-preview-local-package.log.
+
+Local packaging initially failed on inherited PowerShell module search paths,
+then broken Git pointers in the shared pinned SDL/Vulkan dependency folders.
+The supported module path was supplied; Git metadata was reconstructed at each
+exact runtime gitlink pin, preserving the old pointer files and worktree source.
+SDL, Vulkan-Headers, volk and VulkanMemoryAllocator each pass git diff HEAD
+--quiet. No dependency source/version was changed and no release guard was
+removed. These ignored dependencies resolve into the existing CodexBuilds cache.
+
+Publication remains pending a clean committed/pushed feature revision, reviewed
+notes, correctly versioned launcher delivery, matching platform assets and the
+normal release checks. Native Mac/public WAN/Linux GPU acceptance gaps from the
+MapMaker work remain; see MAC-138/139/141/142. Selecting the Preview track does
+not itself publish a release or promote the feature into Stable.
+
+
+MapMaker publication continuation (2026-11-29): user authorized publishing.
+Scope is Windows-only game Preview0.8.0-mapmaker.1, channelmapmaker/latest=false.
+Bundle launcher1.8.2-mapmaker.1 rather than overwrite immutable1.8.0 or downgrade
+public1.8.1. Since existing exact-version/channel-picker installs preserve the
+independent launcher, first use requires the portable Preview ZIP and its bundled
+launcher; minimum_launcher in the MapMaker release metadata enforces this.
+Subsequent channel updates use the existing flow. No new profiles/install copies,
+Stable launcher publication or main merge is requested. Launcher-only repair of
+this bundled version needs retaining its game ZIP; no standalone launcher tag is
+advertised. Public notes disclose this plus native Mac/Linux/WAN gaps. Existing
+public Stable launcher meets the generic1.3.0 channel-selection requirement.

@@ -97,8 +97,11 @@ static void native_gpu_attribs(UINT stride) {
     glUniform1iv(glGetUniformLocation(g.prog,"input_counts"),16,counts);
     glUniform4fv(glGetUniformLocation(g.prog,"input_defaults"),16,&native_inputs[0][0]);
     glUniform4fv(glGetUniformLocation(g.prog,"vc"),192,&native_constants[0][0]);
-    glUniform4fv(glGetUniformLocation(g.prog,"screen_scale"),1,native_scale);
-    glUniform4fv(glGetUniformLocation(g.prog,"screen_offset"),1,native_offset);
+    float screen_scale[4],screen_offset[4];
+    memcpy(screen_scale,native_scale,sizeof screen_scale);memcpy(screen_offset,native_offset,sizeof screen_offset);
+    if(native_screen)pc_ui_canvas_screen(screen_scale,screen_offset,g.backbuf_w,native_canvas_w());
+    glUniform4fv(glGetUniformLocation(g.prog,"screen_scale"),1,screen_scale);
+    glUniform4fv(glGetUniformLocation(g.prog,"screen_offset"),1,screen_offset);
     glUniform1i(glGetUniformLocation(g.prog,"screen_enabled"),native_screen);
 }
 static void native_gpu_delete(int slot) {

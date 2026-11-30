@@ -66,6 +66,10 @@ void sub_0001EFB0(void)
     if (baseline) sub_0001EFB0_gen(); else filtered_rectangle();
 }
 
+/* This fixture covers cameras outside the editor canvas. The active editor
+   correction is exercised against production guest state by mapmaker_canvas.c. */
+float pc_mapmaker_canvas_camera_factor(float factor,float original_aspect)
+{ (void)original_aspect;return factor; }
 /* PRODUCTION_CAMERA */
 
 static void original_camera(void)

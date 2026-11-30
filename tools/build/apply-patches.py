@@ -376,6 +376,18 @@ def patch_records(paths):
         paths.remove(actor_names)
         paths.append(actor_names)
 
+    # Fork UI canvases extend the completed upstream screen-space/scissor stack.
+    canvas = next((p for p in paths if p.name.endswith('-mapmaker-ui-renderer.patch')), None)
+    if canvas:
+        paths.remove(canvas)
+        paths.append(canvas)
+
+    # Imported music's MP3 adapter appends to the title CMake file after the
+    # native online and Linux blocks (fork patch; keep it last).
+    music_codec = by_name.get('2160-custom-music-codec.patch')
+    if music_codec:
+        paths.remove(music_codec)
+        paths.append(music_codec)
     records = []
     for patch in paths:
         # Native boot wraps the SDK library block; networking adds a separate

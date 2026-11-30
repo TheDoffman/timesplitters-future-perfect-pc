@@ -81,3 +81,58 @@ def test_original_single_pixel_detail_is_preserved(tmp_path):
     data=output.read_text()
     assert '#define TSFP_INPUT_ICON_SIZE 128' in data
     assert '{127,127,1,1,15,25,35,45}' in data
+
+
+def test_smoothed_mouse_edge_composes_once_and_caches(tmp_path):
+    import os
+    import subprocess
+    from native_compiler import native_compiler
+    renderer=(ROOT/'src/interface/pc_input_icons.inc').read_text()
+    helper=renderer.split('static const PcInputIconSpan *input_icon_edged',1)[1].split('static void input_icon_image',1)[0]
+    source=tmp_path/'edge.c'
+    source.write_text(r"""
+#include <stdlib.h>
+#include <math.h>
+#include <assert.h>
+#define TSFP_INPUT_ICON_SIZE 32
+typedef struct {unsigned char x,y,w,h,r,g,b,a;} PcInputIconSpan;
+typedef struct {unsigned first,count;float scale;} PcInputIconImage;
+static const PcInputIconSpan input_icon_spans[]={
+{10,10,12,12,20,30,40,255},{10,10,12,12,21,30,40,255},
+{10,10,12,12,22,30,40,255},{10,10,12,12,23,30,40,255},
+{10,10,12,12,24,30,40,255},{10,10,12,12,25,30,40,255}};
+static const PcInputIconImage input_icons[12]={{0,1,1}};
+static const PcInputIconSpan *input_icon_edged
+"""+helper+r"""
+int main(void){
+    unsigned n=0;PcInputIconImage empty={0,0,1};
+    assert(!input_icon_edged(empty,&n));
+    PcInputIconImage image={0,1,1};
+    const PcInputIconSpan *out=input_icon_edged(image,&n);
+    assert(out && n);unsigned char rgba[32][32][4]={0};
+    for(unsigned i=0;i<n;i++)for(unsigned y=out[i].y;y<out[i].y+out[i].h;y++)
+        for(unsigned x=out[i].x;x<out[i].x+out[i].w;x++){
+            assert(!rgba[y][x][3]);
+            rgba[y][x][0]=out[i].r;rgba[y][x][1]=out[i].g;
+            rgba[y][x][2]=out[i].b;rgba[y][x][3]=out[i].a;
+        }
+    assert(rgba[15][15][0]==20 && rgba[15][15][1]==30 && rgba[15][15][2]==40 && rgba[15][15][3]==255);
+    assert(rgba[15][9][0]==255 && rgba[15][9][3]>0 && rgba[15][9][3]<=102);
+    assert(!rgba[0][0][3] && !rgba[8][8][3]);
+    unsigned again=0;assert(input_icon_edged(image,&again)==out && again==n);
+    for(unsigned i=1;i<6;i++){
+        PcInputIconImage other={i,1,1};unsigned amount=0;
+        const PcInputIconSpan *next=input_icon_edged(other,&amount);
+        assert(next && next!=out && amount);
+        assert(input_icon_edged(other,&again)==next && again==amount);
+    }
+    assert(input_icon_edged(image,&again)==out && again==n);
+    return 0;
+}
+""")
+    compiler,env=native_compiler(tmp_path)
+    exe=tmp_path/('edge.exe' if os.name=='nt' else 'edge')
+    args=([compiler,'/nologo','/std:c11',str(source),'/Fe:'+str(exe)] if os.name=='nt' else
+          [compiler,'-std=c11','-Wall','-Wextra','-Werror',str(source),'-o',str(exe),'-lm'])
+    subprocess.run(args,cwd=tmp_path,env=env,check=True,timeout=60)
+    subprocess.run([str(exe)],check=True,timeout=10)

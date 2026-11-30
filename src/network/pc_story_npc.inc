@@ -119,11 +119,14 @@ static int story_npc_valid(const StoryNpcSpawn *s)
         isfinite(s->armor) && s->armor>=0.f && s->armor<=1000.f &&
         isfinite(s->max_health) && s->max_health>=0.f && s->max_health<=1000.f;
 }
+#ifndef PC_GUEST_ACTOR_LIST /* relocated live list; see pc_network_bot_lifecycle.inc */
+#define PC_GUEST_ACTOR_LIST 0x00900100u
+#endif
 static int story_npc_listed(uint32_t actor)
 {
     unsigned count=WORD_AT(0x0074C37Cu);
     if(count>32u) return 0;
-    for(unsigned i=0;i<count;i++) if(WORD_AT(0x007A3580u+i*4u)==actor) return 1;
+    for(unsigned i=0;i<count;i++) if(WORD_AT(PC_GUEST_ACTOR_LIST+i*4u)==actor) return 1;
     return 0;
 }
 #endif
@@ -704,9 +707,12 @@ int pc_story_network_replica_bounds(uint32_t entity)
 void pc_story_network_replica_clip(void (*original)(void))
 {
 #ifdef _WIN32
+    /* Every drawn object passes here (sub_000A79B0). Outside a Story network
+     * session no entity is a replica, so skip the stack-frame memory query
+     * (a QueryWorkingSetEx system call per draw on big maps, after .77). */
     const uint32_t frame=g_esp;
-    const uint32_t entity=guest_writable(frame,8u)?WORD_AT(frame+4u):0u;
-    if(pc_story_network_replica(entity)) {
+    const uint32_t entity=story_npc_session() && guest_writable(frame,8u)?WORD_AT(frame+4u):0u;
+    if(entity && pc_story_network_replica(entity)) {
         WORD_AT(entity+0x2b4u)|=0x80000000u;
     }
 #endif
