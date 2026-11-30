@@ -187,7 +187,7 @@ public sealed partial class NativeWindow {
             if(LinuxHandheld.Profile.Enabled){dockHeight=132;choiceHeight=44;}
 #endif
             actionDock.Height=dockHeight+(updateChoice.PlayCurrent.IsVisible?choiceHeight:0);channelPanel.Margin=new Thickness(0,0,28,18+actionDock.Height+4);
-            UpdateVersionMenu();channel.IsEnabled=!owner.busy&&!running;version.Text=InstalledCaption+" ▾";
+            UpdateVersionMenu();channel.IsEnabled=!owner.busy&&!owner.checking&&!running;version.Text=InstalledCaption+" ▾";
             foreach(var pair in navigation)pair.Value.IsEnabled=!owner.busy&&(!running||pair.Key=="Diagnostics"||pair.Key=="Console");
             if(tutorial!=null)tutorial.UpdateSetup(installed,installed&&SetupDataValid(),Directory.Exists(Core.PathIn(owner.root,LauncherPlatform.Data(owner.root))),canUpdate,owner.Find<TextBlock>("StatusText").Text);
             if(replayTutorial!=null)replayTutorial.IsEnabled=!owner.busy&&!running;
@@ -210,7 +210,7 @@ public sealed partial class NativeWindow {
         void Channels(){UpdateVersionMenu();versionMenu.ShowMain();}
         void Tracks(){UpdateVersionMenu();versionMenu.ShowPreview();}
         void CloseChannel(){versionMenu.Close();}
-        void UpdateVersionMenu(){string tag="",installedChannel="stable";try{tag=Core.InstalledVersion(owner.root);installedChannel=GameChannels.Installed(owner.root);}catch(Exception){}versionMenu.Update(owner.appearanceCatalog,new Release {Tag=String.IsNullOrEmpty(tag)?(File.Exists(Core.PathIn(owner.root,LauncherPlatform.GamePath(owner.root)))?"Unversioned":"Not installed"):tag,Channel=installedChannel},owner.busy||owner.AppearanceGameRunning,owner.appearanceOffline);}
+        void UpdateVersionMenu(){string tag="",installedChannel="stable";try{tag=Core.InstalledVersion(owner.root);installedChannel=GameChannels.Installed(owner.root);}catch(Exception){}versionMenu.Update(owner.appearanceCatalog,new Release {Tag=String.IsNullOrEmpty(tag)?(File.Exists(Core.PathIn(owner.root,LauncherPlatform.GamePath(owner.root)))?"Unversioned":"Not installed"):tag,Channel=installedChannel},owner.busy||owner.checking||owner.AppearanceGameRunning,owner.appearanceOffline);}
         // Uses the real native visual tree and window scaling. No network,
         // installation or personal preferences are touched by this render route.
         internal async Task Validate(string output){

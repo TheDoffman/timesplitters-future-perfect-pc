@@ -62,6 +62,6 @@ namespace TimeSplitters.Launcher
             // ownership of validation, preservation, transfer and updater handoff.
             await DownloadGame(target,true);
         }
-        internal Task AppearanceCheck(){return Check();}
+        internal Task AppearanceCheck(bool automatic=false){return Check(automatic);}
     }
 }

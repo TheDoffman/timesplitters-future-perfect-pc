@@ -26,8 +26,10 @@ namespace TimeSplitters.Launcher
 #endif
         readonly string root;readonly bool render;readonly string[] args;
         readonly ReleaseClient client=new ReleaseClient();
-        CancellationTokenSource operation;Release latest;bool busy,gameRunning;int checkRevision;SettingsPage settings;SavesPage savesPage;
-        FileStream installationLock;DispatcherTimer issuesTimer;NativeNews newsPage;
+        CancellationTokenSource operation;Release latest;bool busy,gameRunning,checking;int checkRevision;SettingsPage settings;SavesPage savesPage;
+        readonly CancellationTokenSource lifetime=new CancellationTokenSource();
+        readonly ReleaseCheckSchedule releaseChecks=new ReleaseCheckSchedule();
+        FileStream installationLock;DispatcherTimer issuesTimer,releaseTimer;NativeNews newsPage;
         public NativeWindow():this(Program.Root??AppContext.BaseDirectory,Program.Arguments??Array.Empty<string>()) { }
         public NativeWindow(string root,string[] args)
         {
@@ -35,7 +37,7 @@ namespace TimeSplitters.Launcher
             AvaloniaXamlLoader.Load(this);NativeApplication.ApplyWindowIcon(this);Artwork();
             Find<ContentControl>("GameChannelPickerHost").Content=channelPicker.View;
             channelPicker.SetReleases(Array.Empty<Release>(),GameChannels.Read(root),GameChannels.ReadPreviewTrack(root));
-            Label("LauncherVersionLabel","LAUNCHER "+LauncherVersion.Value+"  /  "+LauncherPlatform.HostName);
+            Label("LauncherVersionLabel","LAUNCHER "+LauncherVersion.Value+"  /  "+LauncherPlatform.HostName+(LocalReleaseSource.Active?"  /  TEST-ONLY LOCAL RELEASE SOURCE":""));
             textureUpdatesState=new TextureUpdateCheck(root);textureUpdatesState.Changed+=()=>Ui.Post(TextureCheckChanged);
             Click("HomeNav",()=>Page("CommandCenter"));Click("SettingsNav",ShowSettings);Click("NewsNav",()=>Run(News));
             Click("RepairNav",()=>Maintenance());Click("SupportNav",()=>NativeHost.Open("https://github.com/"+ReleaseClient.Repository+"/issues"));
@@ -71,17 +73,20 @@ namespace TimeSplitters.Launcher
                 Directory.CreateDirectory(Core.PathIn(root,".launcher"));installationLock=new FileStream(Core.PathIn(root,LauncherPlatform.LockFile),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
                 Core.RecoverLauncher(root);Core.Recover(root);TexturePack.Recover(root);Core.CleanupGameAfterStartup(root);string recovered=null;try{recovered=GameSessions.Recover(root);}catch(Exception ex){LauncherLog.Write(root,"Session recovery deferred: "+ex.GetType().Name);}Refresh();if(recovered!=null)Maintenance(true);SelfUpdate.CleanupAfterStartup(root);
                 foreach(var name in new[]{".launcher/mac-self-helper",".launcher/mac-update-helper"})try{File.Delete(Core.PathIn(root,name));}catch(IOException){}
-                await textureUpdatesState.StartAfter(Check());string result=Core.PathIn(root,".launcher/last-result.txt");if(File.Exists(result)){Status(File.ReadAllText(result));File.Delete(result);}
+                await textureUpdatesState.StartAfter(Check());
+                if(closed)return;
+                string result=Core.PathIn(root,".launcher/last-result.txt");if(File.Exists(result)){Status(File.ReadAllText(result));File.Delete(result);}
+                releaseTimer=new DispatcherTimer{Interval=ReleaseCheckSchedule.WakeInterval};releaseTimer.Tick+=async(a,b)=>await Check(true);releaseTimer.Start();
                 issuesTimer=new DispatcherTimer{Interval=TimeSpan.FromMinutes(5)};issuesTimer.Tick+=(a,b)=>{if(Find<ContentControl>("NewsHost").IsVisible && WindowState!=WindowState.Minimized && !busy)Run(()=>newsPage.RefreshIssues());};issuesTimer.Start();
             }catch(Exception ex){if(render){Console.Error.WriteLine(ex);((Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).Shutdown(1);return;}Status(ex.Message);if(installationLock==null)IsEnabled=false;}};
-            Activated+=(s,e)=>{if(newsPage!=null&&Find<Control>("NewsHost").IsVisible&&!busy)Run(newsPage.RefreshIssuesIfDue);};
+            Activated+=(s,e)=>{Run(()=>Check(true));if(newsPage!=null&&Find<Control>("NewsHost").IsVisible&&!busy)Run(newsPage.RefreshIssuesIfDue);};
             Closing+=(s,e)=>{if(!NativeStartup.HandingOff && (busy || gameRunning)){e.Cancel=true;Status("Wait for the operation or game to finish before closing the launcher.");}};
-            Closed+=(s,e)=>{closed=true;textureUpdatesState.Dispose();consolePage?.Dispose();issuesTimer?.Stop();newsPage?.Dispose();operation?.Cancel();installationLock?.Dispose();client.Dispose();};
+            Closed+=(s,e)=>{closed=true;releaseChecks.Stop();releaseTimer?.Stop();lifetime.Cancel();textureUpdatesState.Dispose();consolePage?.Dispose();issuesTimer?.Stop();newsPage?.Dispose();operation?.Cancel();installationLock?.Dispose();client.Dispose();};
         }
         T Find<T>(string name) where T:Control { return this.FindControl<T>(name)??throw new InvalidOperationException("Missing launcher control: "+name); }
         void Click(string name,Action action){Find<Button>(name).Click+=(s,e)=>{try{action();}catch(Exception ex){Status(ex.Message);}};}
         void Label(string name,string value){Find<TextBlock>(name).Text=value;}
-        void Status(string message){Label("StatusText",message);if(!render)LauncherLog.Write(root,message);appearance?.Refresh();}
+        void Status(string message){Label("StatusText",LocalReleaseSource.Decorate(message));if(!render)LauncherLog.Write(root,message);appearance?.Refresh();}
         internal bool GameRunning { get { return gameRunning; } }
         internal bool AppearanceGameRunning {get{return gameRunning||Core.GameRunning(root);}}
         internal void AppearanceRefreshPlayAvailability(bool running){
@@ -103,6 +108,14 @@ namespace TimeSplitters.Launcher
             foreach(var pair in new[]{("HomeNav","CommandCenter"),("NewsNav","NewsHost"),("SettingsNav","SettingsHost"),("RepairNav","MaintenanceHost"),("SavesNav","SavesHost")}){var nav=Find<Button>(pair.Item1);nav.Background=Brush.Parse(name==pair.Item2?"#1D3A55":"Transparent");nav.Foreground=Brush.Parse(name==pair.Item2?"#65C7FF":"#DFE9F2");}
             foreach(var p in new[]{"CommandCenter","NewsHost","SettingsHost","MaintenanceHost","VersionsHost","SavesHost"})Find<Control>(p).IsVisible=p==name;appearance?.Page(name);}
         void OpenFolder(string name){var path=Core.PathIn(root,name);if(!Directory.Exists(path)){Status("This folder has not been created yet.");return;}NativeHost.Open(path);}
+        // macOS removal adapter for imported music: the user's Trash, under a free name.
+        static void MoveToTrash(string path)
+        {
+            string trash=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".Trash");Directory.CreateDirectory(trash);
+            string stem=Path.GetFileNameWithoutExtension(path),extension=Path.GetExtension(path),target=Path.Combine(trash,stem+extension);
+            for(int n=2;File.Exists(target)||Directory.Exists(target);n++)target=Path.Combine(trash,stem+" "+n+extension);
+            File.Move(path,target);
+        }
         void Artwork()
         {
             foreach(var pair in new[]{("HeroPhoto","launcher-banner.png"),("HeroBackdrop","launcher-backdrop.png"),("HeroTitle","launcher-logo.png"),("SidebarLogo","launcher-logo.png"),("SidebarSubtitle","launcher-logo.png")}){
@@ -125,7 +138,9 @@ namespace TimeSplitters.Launcher
             Label("GameDataHint",data?"Your local game files are kept between updates.":"Import your supported US Xbox ISO or extracted game folder.");
             Find<Control>("ImportActions").IsVisible=!data&&!render;Find<Button>("OpenDataButton").IsVisible=data||render;Find<Expander>("GameDataExpander").IsExpanded=!data&&!render;
             Find<Button>("ImportButton").IsEnabled=!busy;Find<Button>("FolderButton").IsEnabled=!busy;
-            channelPicker.SetEnabled(!busy&&!gameRunning);
+            channelPicker.SetEnabled(!busy&&!gameRunning&&!checking);
+            Find<Button>("CheckButton").IsEnabled=!busy&&!checking;
+            if(!render)Find<Button>("UpdateButton").IsEnabled=!busy&&!checking&&!gameRunning&&!LauncherPlatform.Checkout(root)&&GameChannels.CanInstall(latest,Core.InstalledVersion(root));
             Find<Button>("RollbackButton").IsEnabled=!busy&&!gameRunning&&!LauncherPlatform.Checkout(root)&&Core.CanRollback(root);
             Label("ChannelBadge", Preview?"\u25cf  PREVIEW CHANNEL":"\u25cf  STABLE CHANNEL");
             appearance?.Refresh();
@@ -133,12 +148,16 @@ namespace TimeSplitters.Launcher
         }
         async void Run(Func<Task> action){try{await action();}catch(OperationCanceledException){Status("Download paused. Choose Install release to resume.");}catch(Exception e){Status(e.Message);await MessageDialog("TimeSplitters",e.Message,false).ShowDialog(this);}}
         bool appearanceOffline;
-        async Task Check()
+        async Task Check() { await Check(false); }
+        async Task Check(bool automatic)
         {
-            if(busy)return;int revision=++checkRevision;string channel=SelectedGameChannel;latest=null;Find<Button>("UpdateButton").IsEnabled=false;Refresh();Label("ReleaseTitle","Checking for updates…");
-            GameUpdateNotice.Publish(root,null,channel);
-            using(var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(8))){try{
-                var catalog=await client.ReadGameCatalog(timeout.Token);if(revision!=checkRevision)return;appearanceOffline=false;SetChannels(catalog,channel);latest=GameChannels.Select(catalog,channel);
+            if(!releaseChecks.TryBegin(automatic,!render&&!closed&&!busy&&!checking&&(!automatic||!AppearanceGameRunning)))return;
+            checking=true;int revision=++checkRevision;string channel=SelectedGameChannel;
+            try {
+            if(!automatic){latest=null;Label("ReleaseTitle","Checking for updates…");GameUpdateNotice.Publish(root,null,channel);}
+            Refresh();
+            using(var timeout=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token)){timeout.CancelAfter(TimeSpan.FromSeconds(8));try{
+                var catalog=await client.ReadGameCatalog(timeout.Token);if(closed||lifetime.IsCancellationRequested||revision!=checkRevision)return;appearanceOffline=false;SetChannels(catalog,channel);latest=GameChannels.Select(catalog,channel);
                 GameUpdateNotice.Publish(root,latest,channel);
                 Label("ReleaseTitle",latest==null?"No "+LauncherPlatform.HostName+" release available":"Available: "+latest.Tag);
                 Label("ReleaseDescription",latest==null?"No compatible "+LauncherPlatform.HostName+" package is published on this channel. Your local build remains available.":ReleaseNews.Availability(Core.InstalledVersion(root),latest,false));
@@ -147,8 +166,8 @@ namespace TimeSplitters.Launcher
                 Find<Button>("UpdateButton").Content=latest!=null && latest.Channel!=GameChannels.Installed(root)?"Switch game channel":String.IsNullOrEmpty(Core.InstalledVersion(root))?"Install release":"Update release";
                 Label("UpdateStateLabel",latest==null?LauncherPlatform.HostName:"CHECKED");
                 Status(LauncherPlatform.Checkout(root)?"Development build · published updates install into a separate portable installation.":"Update check complete.");
-            }catch(Exception e){appearanceOffline=true;Find<Button>("UpdateButton").IsEnabled=false;Label("ReleaseTitle","Couldn't check updates");Label("ReleaseDescription","Your installed game remains available. "+e.Message);}}
-            Refresh();
+            }catch(Exception e){if(!closed&&!lifetime.IsCancellationRequested){if(automatic)LauncherLog.Write(root,"Automatic release check deferred: "+e.GetType().Name);else{appearanceOffline=true;latest=null;Label("ReleaseTitle","Couldn't check updates");Label("ReleaseDescription","Your installed game remains available. "+e.Message);}}}}
+            } finally {checking=false;releaseChecks.Complete();if(!closed)Refresh();}
         }
         async Task Play()
         {
@@ -222,7 +241,7 @@ namespace TimeSplitters.Launcher
 #if LINUX
                 if(deckControls!=null)return await deckControls.PickFolder("Choose your save folder");
 #endif
-                var picked=await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions {Title="Choose TimeSplitters save folder",AllowMultiple=false});return picked.FirstOrDefault()?.TryGetLocalPath();};savesPage.BusyChanged+=value=>{busy=value;Refresh();};Find<ContentControl>("SavesHost").Content=savesPage.View;}savesPage.Reload();Page("SavesHost");}
+                var picked=await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions {Title="Choose TimeSplitters save folder",AllowMultiple=false});return picked.FirstOrDefault()?.TryGetLocalPath();};savesPage.PickMapExportFile=async name=>{var picked=await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions {Title="Export MapMaker map",SuggestedFileName=name,DefaultExtension="tsmap",ShowOverwritePrompt=true,FileTypeChoices=new[]{new FilePickerFileType("TimeSplitters map"){Patterns=new[]{"*.tsmap"}}}});return picked?.TryGetLocalPath();};savesPage.PickMapImportFile=async()=>{var picked=await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions {Title="Import MapMaker map",AllowMultiple=false,FileTypeFilter=new[]{new FilePickerFileType("TimeSplitters map"){Patterns=new[]{"*.tsmap"}}}});return picked.FirstOrDefault()?.TryGetLocalPath();};savesPage.PickMusicFiles=async()=>{var picked=await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions {Title="Import music",AllowMultiple=true,FileTypeFilter=new[]{new FilePickerFileType("Music (WAV, MP3)"){Patterns=MusicLibrary.PickerPatterns.Split(';')}}});var paths=picked.Select(p=>p.TryGetLocalPath()).Where(p=>p!=null).ToArray();return paths.Length==0?null:paths;};savesPage.RecycleMusic=MoveToTrash;savesPage.BusyChanged+=value=>{busy=value;Refresh();};Find<ContentControl>("SavesHost").Content=savesPage.View;}savesPage.Reload();Page("SavesHost");}
         void ShowSettings(){if(gameRunning||busy){Status("Close the game and finish operations before changing settings.");return;}if(settings==null){settings=new SettingsPage(new ResourceDictionary(),root,render,textureUpdatesState);settings.TextureBusyChanged+=value=>{busy=value;Refresh();};settings.Saved+=()=>{Status("Settings saved.");Refresh();};settings.Cancelled+=()=>{Page("CommandCenter");Find<ContentControl>("SettingsHost").Content=null;settings=null;Status("Unsaved settings discarded.");};Find<ContentControl>("SettingsHost").Content=settings.View;}Page("SettingsHost");}
         async Task News()
         {

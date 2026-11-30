@@ -88,7 +88,7 @@ public sealed class LauncherAppearance {
     }
     void Notice(string message){ui.SetStatus(message);}
     void Build(){
-        window.Title="TimeSplitters — Launcher 1.7.2 · Local working build";window.Width=1184;window.Height=684;window.MinWidth=940;window.MinHeight=640;
+        window.Title="TimeSplitters — Launcher "+LauncherVersion.Value;window.Width=1184;window.Height=684;window.MinWidth=940;window.MinHeight=640;
         window.WindowStyle=WindowStyle.None;window.ResizeMode=ResizeMode.CanResize;
         WindowChrome.SetWindowChrome(window,new WindowChrome {CaptionHeight=34,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(1),UseAeroCaptionButtons=false});
         window.Background=Ink("#071321");window.Foreground=Ink("#E4EDF5");shell=new Grid {Background=window.Background,ClipToBounds=true};window.Content=shell;
