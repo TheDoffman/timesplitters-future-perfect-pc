@@ -2185,9 +2185,9 @@
     {
       "name": "2650-mapmaker-help-center.patch",
       "path": "patches/graphics/interface/2650-mapmaker-help-center.patch",
-      "sha256": "3a340984664578b8949c18265c9998010453fccf601aad1ad2443f880d32899c",
+      "sha256": "c8c5cc3085d13305f15d6b968fb58efa1bf1640ab84258bf283d42885df10856",
       "targets": [
-        "titles/futureperfect/src/recomp_manual.c\r"
+        "titles/futureperfect/src/recomp_manual.c"
       ]
     },
     {
