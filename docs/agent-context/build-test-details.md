@@ -1113,3 +1113,17 @@ ptrdiff_t and guest_call before use. Random-pad fixture generation sequences its
 two flag RNG draws explicitly in the recorded MSVC order; C bitwise-OR operands
 do not specify evaluation order. Both GCC and MSVC must retain the same nine
 reference hashes and guest-algorithm negative controls. No game RNG is changed.
+
+
+Native MapMaker Preview publication reuses the exact existing c9b9b6d tag and
+adds platform ZIP/SHA/BUILD sidecars, checking all nine GitHub asset digests and
+combined release metadata without replacing Windows assets or promoting Stable.
+Mac Mini access is the timesplitters-mac SSH alias from the Publish Release chat.
+Fresh runtime Vulkan dependencies live in external/ts3FPrecomp submodules, not
+the wrapper Git checkout. Initialize Vulkan-Headers, volk, VMA and SDL there;
+unrelated recursive emulator dependencies are unnecessary. Verify actual Mach-O
+minimums: the current Mini's Tcl/Tk/tommath require macOS27 despite Vulkan's26
+baseline. Keep source/builds outside disposable Library/Caches. Native test input
+must follow observed menu readiness; cold WSL game-data loading can outlast the
+fixed15-second navigation script. Build/package success and complete editor
+input acceptance remain separate; see STATUS's native package evidence.

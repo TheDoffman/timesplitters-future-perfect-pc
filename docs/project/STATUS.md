@@ -48692,7 +48692,7 @@ MAC-138/139/141/142 native Mac, Linux GPU/public WAN and physical controller
 acceptance gaps remain; Windows publication does not close them.
 
 
-## MapMaker native Linux candidate; Mac host pending (2026-11-30)
+## MapMaker native Linux candidate; initial Mac discovery (2026-11-30)
 
 User requested Mac/Linux builds of the published MapMaker Preview. Native Linux
 x64 game and launcher1.8.2-mapmaker.1 were built from exact release tag
@@ -48746,8 +48746,59 @@ instead of relying on bitwise-OR operand evaluation order. All nine reference
 hashes remain required; no production RNG/game code changed. Tests and logs are
 under /root/tsfp-mapmaker-platform-fixture-tests and the native checkout/logs.
 
-Mac: no configured SSH host in Windows/WSL and no connected Mac project/host was
-found. Requested a Mac SSH hostname/address from the user; awaiting access. No
-Mac executable was built or claimed validated. MAC-138/139/141/142 remain open
-for native Mac acceptance. Linux native desktop/Deck, physical input, full editor
-interaction and public WAN acceptance remain pending too.
+Initial Mac discovery did not find the host. The user then pointed to the
+Publish Release chat, which supplied SSH alias timesplitters-mac; the follow-up
+below supersedes that initial access limitation. Native desktop/Deck, physical
+input, full editor interaction and public WAN acceptance remain incomplete.
+
+## MapMaker native packages and Mac Mini acceptance (2026-11-30)
+
+Recovered timesplitters-mac from the Publish Release chat. Apple M4 ARM64,
+macOS27.0.1. Exact c9b9b6d312bb92eda9299a1996cf227a28c3b5bb source and
+own runtime/venv/SDK/dotnet rebuilt under Desktop/TS-Mapmaker-Preview/source.
+The original Library/Caches workspaces disappeared during the first build;
+the cause was not established. A read-verified backup of six completed build
+outputs had already been archived on D: before those exact outputs were removed
+to free space. That cleanup did not remove game/source/settings/saves or backups.
+The replacement Desktop build uses physical original game data, not cloud-only
+placeholders or the disappeared caches. Other Desktop project preserved.
+
+Mac launcher1.8.2-mapmaker.1 native tests and78 UI groups passed. Native platform,
+protected MMIO, paths, renderer, input, settings and debug checks passed. A70s
+MoltenVK run reached the mode chooser with3900 successful guest presents, no
+native fault, no shader compilation failures and zero Vulkan validation errors.
+Pointer follow-up selected a mode, opened the tile browser, selected Small Open
+and placed a tile on the editor grid. Test saves/settings were disposable.
+Full map complexity, physical controller and mixed-platform public WAN remain
+unverified. Escape-as-Back, wheel zoom and generated toolbar pulses remain
+native adapter gaps in input_sdl.c; no parity inferred from displayed hints.
+Native imported music remains WAV-only on both Mac and Linux.
+
+Mac portable ZIP175974720bytes SHA256
+ e8dc8c2db9380b9aa45fa806bc0814f5b777b813fedcc272a5c8e6781d09c763.
+1412files verified; exact-ZIP fresh/upgrade install, personal-file preservation,
+corruption rejection, relocated Python/Tk/TLS/certificates passed. Ad-hoc signed,
+not notarized. Actual minimum is macOS27.0: game plus installed Tcl/Tk/tommath
+libraries declare27.0, despite the Vulkan SDK's lower26 baseline. No macOS26
+compatibility claimed. Linux minimum remains glibc2.39. Both match Windows
+network identity bf4f993dbbf60f7c33a6e9cb5b019174ff5c7b9d1865a5dbdad81459789022ac.
+
+Native artifacts and validation retained under
+D:/CodexBuilds/TSFP-mapmaker/native-{linux,mac}/v0.8.0-mapmaker.1.
+Publication plan/logs under D:/CodexBuilds/TSFP-mapmaker-publish/logs. The two
+native platforms add ZIP/checksum/BUILD receipts to the existing prerelease;
+no Windows asset replacement, tag move, main merge or Stable promotion.
+
+Linux follow-up scripted runs did not reproduce full editor traversal reliably:
+several fixed-timing inputs reached profile naming instead. A150s interactive
+isolated probe loaded Test Lab and entered the MapMaker menu with1200 recorded
+successful presents and zero Vulkan validation errors. This is not Linux tile
+placement acceptance; retain the earlier mode-chooser evidence and the gap.
+
+Publication completed: all nine assets verified against GitHub SHA256 digests
+and sizes; combined tsfp-release metadata advertises windows-x64, macos-arm64
+and linux-x64. Release remains public prerelease v0.8.0-mapmaker.1, ID462908729,
+tag/source c9b9b6d312bb92eda9299a1996cf227a28c3b5bb; all three Windows hashes
+unchanged. Latest remains launcher-v1.8.1; Stable game/assets untouched. Public
+receipt: logs/mapmaker-native-published-verification.json in the D: publishing
+worktree. [Downloads](https://github.com/TheDoffman/timesplitters-future-perfect-pc/releases/tag/v0.8.0-mapmaker.1).

@@ -167,3 +167,10 @@ MM boss/hold/aim/anim/sand/rooms:limitless
 Mac-network subset: no `-meter-story-chain`.
 
 Responsive MapMaker canvas: [shared layout contracts](mapmaker-canvas.md).
+
+
+Native MapMaker c9b9b6d acceptance: Mac Mini passed mode selection, tile browsing
+and Small Open placement with the shared pointer path. Escape editor state,
+zoom and generated button pulses remain stubs in src/native/input_sdl.c; native
+MP3 is also pending. The released native builds remain experimental. See
+[host measurements](../project/STATUS.md#mapmaker-native-packages-and-mac-mini-acceptance-2026-11-30).

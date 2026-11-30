@@ -24,7 +24,7 @@ new Stable0.7.0. See [beta scope](online-beta.md), current
 
 ## MapMaker Preview publication (2026-11-29)
 
-Published [Windows Preview **v0.8.0-mapmaker.1**](https://github.com/TheDoffman/timesplitters-future-perfect-pc/releases/tag/v0.8.0-mapmaker.1)
+Published [MapMaker Preview **v0.8.0-mapmaker.1**](https://github.com/TheDoffman/timesplitters-future-perfect-pc/releases/tag/v0.8.0-mapmaker.1)
 from `feature/mapmaker-upstream` at `c9b9b6d312bb92eda9299a1996cf227a28c3b5bb`.
 This uses the existing **Preview > MapMaker** named track. Stable stays on its
 published release and does not automatically select MapMaker. The user's chosen
@@ -34,12 +34,17 @@ copied-save policy. Back up saves before testing and before returning to Stable.
 Use the version selector to switch back through the usual confirmation.
 
 Player notes: [v0.8.0-mapmaker.1](notes/v0.8.0-mapmaker.1.md). The version was
-checked against the public release catalog before publication. This release targets Windows x64 only; native platform/public WAN
-acceptance remains incomplete. MapMaker requires bundled Preview launcher1.8.2-mapmaker.1; first-time testers
+checked against the public release catalog before publication. Matching native Mac ARM64 and Linux x64 ZIP/SHA/BUILD assets were added on
+2026-11-30 from the same immutable source tag. Native packages remain experimental;
+complete editor/physical input/public WAN acceptance remains incomplete. MapMaker requires bundled Preview launcher1.8.2-mapmaker.1; first-time testers
 use the portable Preview ZIP, then the existing track updater. No Stable launcher
 assets were replaced. Clean source, the full regression suite, launcher tests,
 exact-ZIP fresh/upgrade installation, portable Online checks and package integrity
-all passed. The release contains the Windows ZIP, checksum and BUILD.json. Its tag
+passed for the original Windows publication. Native checks and remaining gaps are
+recorded separately. The release contains all nine Windows/Mac/Linux ZIP, checksum
+and BUILD assets.
+Mac requires macOS27+ (installed Tcl/Tk/tommath), Linux glibc2.39+.
+See [native acceptance](../project/STATUS.md#mapmaker-native-packages-and-mac-mini-acceptance-2026-11-30). Its tag
 is pinned to the tested commit; use a new Preview version for changed builds.
 
 Do not merge the feature into Stable merely to publish its Preview. Named

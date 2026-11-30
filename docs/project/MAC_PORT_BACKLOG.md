@@ -11607,6 +11607,13 @@ Renderer menu alignment (2026-11-23, current branch): the user superseded immedi
 
 ### MAC-134 — MapMaker editor mouse controls (on by default)
 
+- **Native Preview evidence (2026-11-30):** Exact-tag Mac ARM64 package and
+  bundled launcher built on the recovered Mac Mini; native checks,78 launcher
+  UI groups and exact-ZIP fresh/upgrade preservation passed. Pointer selected a
+  mode, opened Tiles and placed Small Open on the grid. Actual package minimum
+  macOS27; ad-hoc signing. Full editor/physical-pad/public WAN and MP3 acceptance
+  remain open. [Measured evidence](STATUS.md#mapmaker-native-packages-and-mac-mini-acceptance-2026-11-30).
+
 - **Status:** Awaiting validation
 - **PC behavior:** On the MapMaker editor screen (scene 102) the mouse drives
   the game's own pointer, left click is A, menus, scrollbars, wheel zoom/scroll,
@@ -11693,6 +11700,13 @@ Renderer menu alignment (2026-11-23, current branch): the user superseded immedi
 
 ### MAC-138 — MapMaker map export/import (.tsmap)
 
+- **Native Preview evidence (2026-11-30):** Exact-tag Mac ARM64 package and
+  bundled launcher built on the recovered Mac Mini; native checks,78 launcher
+  UI groups and exact-ZIP fresh/upgrade preservation passed. Pointer selected a
+  mode, opened Tiles and placed Small Open on the grid. Actual package minimum
+  macOS27; ad-hoc signing. Full editor/physical-pad/public WAN and MP3 acceptance
+  remain open. [Measured evidence](STATUS.md#mapmaker-native-packages-and-mac-mini-acceptance-2026-11-30).
+
 - **Optional music bundles (local, uncommitted 2026-11-29):** Shared launcher
   format2 adds explicit Map-only / permanent Map+music import, full SHA-256
   verification and content-derived collision-safe names. Shared runtime TSFMAP2
@@ -11728,6 +11742,13 @@ Renderer menu alignment (2026-11-23, current branch): the user superseded immedi
 - **Mac implementation and evidence:** Pending; no Apple Silicon host available.
 
 ### MAC-139 — Imported music (MapMaker and Arcade)
+
+- **Native Preview evidence (2026-11-30):** Exact-tag Mac ARM64 package and
+  bundled launcher built on the recovered Mac Mini; native checks,78 launcher
+  UI groups and exact-ZIP fresh/upgrade preservation passed. Pointer selected a
+  mode, opened Tiles and placed Small Open on the grid. Actual package minimum
+  macOS27; ad-hoc signing. Full editor/physical-pad/public WAN and MP3 acceptance
+  remain open. [Measured evidence](STATUS.md#mapmaker-native-packages-and-mac-mini-acceptance-2026-11-30).
 
 - **Optional music bundles (local, uncommitted 2026-11-29):** Shared launcher
   format2 adds explicit Map-only / permanent Map+music import, full SHA-256
@@ -11802,6 +11823,13 @@ Renderer menu alignment (2026-11-23, current branch): the user superseded immedi
 - **Mac implementation and evidence:** Pending; no Apple Silicon host available.
 
 ### MAC-141 — Responsive MapMaker display
+
+- **Native Preview evidence (2026-11-30):** Exact-tag Mac ARM64 package and
+  bundled launcher built on the recovered Mac Mini; native checks,78 launcher
+  UI groups and exact-ZIP fresh/upgrade preservation passed. Pointer selected a
+  mode, opened Tiles and placed Small Open on the grid. Actual package minimum
+  macOS27; ad-hoc signing. Full editor/physical-pad/public WAN and MP3 acceptance
+  remain open. [Measured evidence](STATUS.md#mapmaker-native-packages-and-mac-mini-acceptance-2026-11-30).
 
 - **Centered controller Help (2026-11-29, uncommitted):** Shared 2650/30B150
   wrapper aligns question-mark quad and native pointer hit bounds with the
@@ -11945,6 +11973,13 @@ Renderer menu alignment (2026-11-23, current branch): the user superseded immedi
   visual acceptance pending. Windows checks do not establish Mac/Linux visuals.
 
 ### MAC-142 — Expanded MapMaker multiplayer
+
+- **Native Preview evidence (2026-11-30):** Exact-tag Mac ARM64 package and
+  bundled launcher built on the recovered Mac Mini; native checks,78 launcher
+  UI groups and exact-ZIP fresh/upgrade preservation passed. Pointer selected a
+  mode, opened Tiles and placed Small Open on the grid. Actual package minimum
+  macOS27; ad-hoc signing. Full editor/physical-pad/public WAN and MP3 acceptance
+  remain open. [Measured evidence](STATUS.md#mapmaker-native-packages-and-mac-mini-acceptance-2026-11-30).
 
 - **Preview preparation (uncommitted2026-11-29):** VERSION0.8.0-mapmaker.1 uses
   the existing named Preview track and in-place switching on every launcher

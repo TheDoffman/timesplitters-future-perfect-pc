@@ -720,8 +720,8 @@ Game checks select exactly one channel; switching to Stable may install a lower
 version after confirmation. Same-channel checks do not downgrade. Exact-version
 installation saves its channel; normal installer/repair/rollback protections stay
 in Core. Visible notes omit channel JSON and describe named game channels
-separately from launcher updates. MapMaker0.8.0-mapmaker.1 uses this existing flow:
-saves/settings stay shared, with backups; no new profile or installation copy.
+separately from launcher updates. MapMaker keeps this shared-save flow; native package acceptance and host
+minimums are in [STATUS](../project/STATUS.md).
 
 Publisher and both game packagers record channel identity; publication requires
 a published stable launcher 1.3.0+ with Windows/Mac assets. VERSION 0.3.2 is the
