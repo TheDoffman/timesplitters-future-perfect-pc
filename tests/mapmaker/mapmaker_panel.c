@@ -1,6 +1,7 @@
 /* MapMaker debug panel: the game-thread reading (src/interface/pc_mapmaker_panel.inc).
  * Read-only, 250 ms gated, caps by scene/mode/pools, pointer guards. */
 #include <stdint.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

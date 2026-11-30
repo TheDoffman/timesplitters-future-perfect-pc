@@ -59,7 +59,7 @@ MUTATIONS = {
     'stale-label': ('    logic_label(e,(uint32_t)node);              /* the open screen shows the new text */\n', ''),
     'step-skip': ('static const uint16_t logic_steps[]={0,5,10,20,30,50,100,150,300,600};',
                   'static const uint16_t logic_steps[]={0,5,20,30,50,100,150,300,600};'),
-    'picker-zeroes': ('        WORD_AT(op+LOGIC_ED_DELAY+4u*k)=d;\n', ''),
+    'picker-zeroes': ('        WORD_AT(op+LOGIC_ED_DELAY+4u*k)=d;\n', '        (void)d;\n'),
     'picker-no-other-op': ('d=j<before?delay[j]:logic_ed_delay(e,id,NULL,(int)op_i);', 'd=j<before?delay[j]:0u;'),
 }
 

@@ -67,7 +67,7 @@ def build(tmp_path, mutation):
                 '/I' + str(tmp_path), str(FIXTURE), '/Fe:' + str(exe)]
     else:
         args = [compiler, '-std=c11', '-O2', '-Wall', '-Wextra', '-D_POSIX_C_SOURCE=200809L',
-                '-I' + str(tmp_path), str(FIXTURE), '-o', str(exe)]
+                '-I' + str(tmp_path), str(FIXTURE), '-o', str(exe), '-lm']
     result = subprocess.run(args, cwd=tmp_path, env=env, capture_output=True, text=True, timeout=120)
     assert result.returncode == 0, result.stdout + result.stderr
     return exe, result.stdout + result.stderr

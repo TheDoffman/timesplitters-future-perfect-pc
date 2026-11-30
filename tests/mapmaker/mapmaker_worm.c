@@ -101,6 +101,7 @@ static uint32_t inner(void (*fn)(void (*)(void)),void (*orig)(void),uint32_t sp0
     eax=g_eax;g_esp=sp;
     return eax;
 }
+static uint32_t guest_call(void (*f)(void),int n,...);
 #include "pc_mapmaker_budget.inc"
 #include "pc_mapmaker_limits.inc"
 #include "pc_mapmaker_worm.inc"

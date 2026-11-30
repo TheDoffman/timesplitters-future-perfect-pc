@@ -1101,3 +1101,15 @@ The produced Windows launcher bundle integration test derives Preview eligibilit
 from LauncherVersion.Value, matching its synthetic release flag and selector. A
 prerelease bundle must still verify metadata/hashes and install in isolation;
 Stable filtering remains strict.
+
+Linux MapMaker fixture acceptance: the Disco/skymusic compile harness needs
+libm and default POSIX declarations after including imported-music playback.
+Budget pools and logic delay mutations retain discarded local references so
+GCC fatal unused warnings cannot stand in for a behavioral test failure.
+Production source, warnings and mutation assertions remain unchanged.
+
+Room/room-bucket fixtures link libm for floorf. Panel and worm fixtures declare
+ptrdiff_t and guest_call before use. Random-pad fixture generation sequences its
+two flag RNG draws explicitly in the recorded MSVC order; C bitwise-OR operands
+do not specify evaluation order. Both GCC and MSVC must retain the same nine
+reference hashes and guest-algorithm negative controls. No game RNG is changed.

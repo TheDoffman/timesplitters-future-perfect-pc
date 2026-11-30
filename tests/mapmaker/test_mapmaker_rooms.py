@@ -82,7 +82,7 @@ def build(tmp_path, mutation):
                 '/I' + str(tmp_path), '/I' + str(ROOT / 'src'), str(source), '/Fe:' + str(exe)]
     else:
         args = [compiler, '-std=c11', '-O2', '-Wall', '-Wextra', '-D_POSIX_C_SOURCE=200809L',
-                '-I' + str(tmp_path), '-I' + str(ROOT / 'src'), str(source), '-o', str(exe)]
+                '-I' + str(tmp_path), '-I' + str(ROOT / 'src'), str(source), '-o', str(exe), '-lm']
     result = subprocess.run(args, cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60)
     if mutation in COMPILE_REFUSED:
         assert result.returncode != 0 and 'pc_mapmaker_rooms.inc' in result.stdout + result.stderr, mutation

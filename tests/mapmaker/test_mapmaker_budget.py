@@ -19,7 +19,7 @@ MUTATIONS = {
     'round-down': ('(((uint64_t)bytes+n-1)/n)', '(((uint64_t)bytes)/n)'),
     'limits-no-default': ('#define MAPMAKER_BUDGET_SCALE_LIMITS 8u', '#define MAPMAKER_BUDGET_SCALE_LIMITS 1u'),
     'limits-override-explicit': ("if((!v || !*v) && l", "if(l"),
-    'limits-without-pools': (" && !(p && p[0]=='0' && !p[1]))", ")"),
+    'limits-without-pools': (" && !(p && p[0]=='0' && !p[1]))", " && ((void)p,1))"),
 }
 
 

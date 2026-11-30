@@ -48690,3 +48690,64 @@ mapmaker-preview-published-verification.json. Earlier failed/interrupted runs ar
 retained separately and were not treated as successful release validation.
 MAC-138/139/141/142 native Mac, Linux GPU/public WAN and physical controller
 acceptance gaps remain; Windows publication does not close them.
+
+
+## MapMaker native Linux candidate; Mac host pending (2026-11-30)
+
+User requested Mac/Linux builds of the published MapMaker Preview. Native Linux
+x64 game and launcher1.8.2-mapmaker.1 were built from exact release tag
+c9b9b6d312bb92eda9299a1996cf227a28c3b5bb in an isolated Ubuntu24.04/WSL
+checkout /root/tsfp-mapmaker-preview-c9b9b6d. Own runtime and Python environment;
+existing private game case mirror and verified dependency caches reused. WSL's
+virtual disk is on D:, with adequate space; other Linux runtime trees preserved.
+Native protected-MMIO/CRTC/AC97 checks passed. Multiplayer identity matches the
+published Windows package: bf4f993dbbf60f7c33a6e9cb5b019174ff5c7b9d1865a5dbdad81459789022ac.
+
+Local candidate ZIP818336683bytes, SHA256
+4fe9ecede526c6799cc106bef05fad4e3e99219c950652170d871a0be413b089,
+plus SHA256/BUILD sidecars and validation logs copied to
+D:/CodexBuilds/TSFP-mapmaker/native-linux/v0.8.0-mapmaker.1. No Linux/Mac assets
+were published and the Windows tag/assets remain unchanged. Packager verified
+1571files, rejected corruption, and passed fresh/upgrade preservation. Exact
+Ubuntu corresponding sources were checked against refreshed authenticated
+private APT indexes; the cached index initially lacked installed libxi's newer
+source version. Generated Online PNG uses the unchanged shared icon builder and
+verified Windows ICO sibling. Failed stages/logs retained separately.
+
+Launcher native tests,80 shared UI groups and automatic install/repair checks
+passed. Read-only relocated package under nobody in minimal Ubuntu userspace
+passed settings, debug, input, windowed/fullscreen renderer, Python/Tk/TLS and
+80 launcher UI groups. Native Online self-test returned77(skip); this does not
+validate public Community/Private WAN behavior. Bounded actual WSL/NVIDIA Dozen
+runs reached MapMaker's mode chooser at1280x720, with4200 successful guest
+presents in80seconds and zero Vulkan validation errors. Captures show the
+keyboard/mouse hint panel. Editor navigation/placement, physical inputs and
+maximum map complexity are not established by that observation.
+
+Broad GCC fixture run:4288passed,173failed,9skipped. Missing libm, declarations,
+and GCC-sensitive negative mutations/input generation were corrected in a
+separate test checkout, preserving the exact release game source. Corrected
+groups passed87(GCC) plus429(native Clang) Linux cases; matching Windows groups
+passed87 plus429. All67 baseline MapMaker fixture cases pass with GCC. Native
+Clang codec/transport checks passed14(two-process LAN/lossy Online, including
+large maps and optional music). Broad-load transfer deadline failure did not
+repeat in isolation. GCC's fatal misleading-indentation diagnostics in the
+compact production network headers remain a separate lint discrepancy; no
+warning suppression or release-source rewrite was used. Nine MP3 decoder tests
+skip without the Windows decoder package. Native Linux's current build remains
+WAV-only for imported music, using the shared fallback; no MP3 parity claimed.
+
+Fixture repairs: Disco/skymusic and room helpers link libm; POSIX music harnesses
+expose default libc declarations. Panel includes stddef.h and worm forward
+declares guest_call. Budget/logic mutation replacements keep discarded locals
+referenced, retaining fatal warnings and behavioral negative controls. Random
+pad fixture inputs explicitly sequence two RNG calls in the recorded MSVC order
+instead of relying on bitwise-OR operand evaluation order. All nine reference
+hashes remain required; no production RNG/game code changed. Tests and logs are
+under /root/tsfp-mapmaker-platform-fixture-tests and the native checkout/logs.
+
+Mac: no configured SSH host in Windows/WSL and no connected Mac project/host was
+found. Requested a Mac SSH hostname/address from the user; awaiting access. No
+Mac executable was built or claimed validated. MAC-138/139/141/142 remain open
+for native Mac acceptance. Linux native desktop/Deck, physical input, full editor
+interaction and public WAN acceptance remain pending too.

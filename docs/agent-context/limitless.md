@@ -938,4 +938,4 @@ and runs a synthetic child exe (may be blocked by local antivirus).
 
 MapMaker: [canvas](mapmaker-canvas.md), [network](mapmaker-multiplayer.md).
 
-[Music](mapmaker-multiplayer.md); [MapMaker Preview](../release/releasing.md).
+[Platform tests](build-test-details.md#mapmaker-release-fixtures).

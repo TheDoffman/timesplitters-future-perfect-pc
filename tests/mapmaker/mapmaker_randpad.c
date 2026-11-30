@@ -29,6 +29,14 @@ static int failures;
 static uint32_t rng=1;
 static uint32_t next_rand(void) { rng^=rng<<13;rng^=rng>>17;rng^=rng<<5;return rng; }
 static float frand(float lo,float hi) { return lo+(hi-lo)*(float)(next_rand()%100000u)/100000.0f; }
+static uint32_t pad_flags(void)
+{
+    /* Preserve the recorded MSVC input sequence explicitly on every host.
+     * Bitwise-OR operands do not otherwise order the two RNG calls. */
+    uint32_t b=next_rand()%3u?0x10u:0u;
+    uint32_t a=next_rand()&0x10u;
+    return 1u|a|b;
+}
 static void set_f(uint32_t a,float f) { uint32_t w; memcpy(&w,&f,4); WORD_AT(a)=w; }
 static uint32_t bits(float f) { uint32_t w; memcpy(&w,&f,4); return w; }
 
@@ -46,7 +54,7 @@ static void build(uint32_t seed,uint32_t n)
     for(i=0;i<n;i++) {
         uint32_t p=PADS+i*0x20u;
         WORD_AT(p)=0x5000u+i*3u;                    /* the id the picker returns */
-        *(uint8_t *)((char *)memory+p+4u)=(uint8_t)((next_rand()%5u)?(1u|(next_rand()&0x10u)|(next_rand()%3u?0x10u:0u)):(next_rand()&0xFEu));
+        *(uint8_t *)((char *)memory+p+4u)=(uint8_t)((next_rand()%5u)?pad_flags():(next_rand()&0xFEu));
         set_f(p+0xCu,frand(-200.0f,200.0f));set_f(p+0x10u,frand(-10.0f,10.0f));set_f(p+0x14u,frand(-200.0f,200.0f));
         if(i==n/2 && n>6) WORD_AT(p+0x10u)=0x7FC00000u;   /* a NaN height: the ring tests accept it */
     }
