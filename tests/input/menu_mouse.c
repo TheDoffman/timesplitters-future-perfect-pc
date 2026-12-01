@@ -953,6 +953,11 @@ static void mapmaker_back_tests(void)
 
 int main(void)
 {
+    /* Rendering scopes are exercised by mapmaker_canvas.c; this fixture
+     * includes their shared adapter only to validate menu input behavior. */
+    (void)mapmaker_canvas_preview_frame;
+    (void)mapmaker_canvas_preview_rect;
+    (void)mapmaker_canvas_picker_rect;
     const uint32_t m=0x2000,item=0x3000,v=0x4000;
     float x,y;
     CHECK(mapmaker_canvas_placement(0)==0);
