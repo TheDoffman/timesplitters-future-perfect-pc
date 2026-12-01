@@ -93,7 +93,13 @@ int main(int argc,char **argv)
         }
         pc_network_map_tick();
         if(host) {
-            int ready=pc_network_map_ready(remote_ip,generation);CHECK(ready>=0);
+            int ready=pc_network_map_ready(remote_ip,generation);
+            if(ready<0) {
+                PcNetworkMapProgress progress=pc_network_map_progress();
+                fprintf(stderr,"transfer failed: generation %u, rounds %u, progress %u%%, failed %u\n",
+                        generation,rounds,progress.percent,progress.failed);
+            }
+            CHECK(ready>=0);
             if(ready) {
                 CHECK(pc_network_map_matches(remote_ip,generation,source,expected_bytes));
                 pc_network_map_release(remote_ip,generation);rounds++;
@@ -106,6 +112,11 @@ int main(int argc,char **argv)
             if(net_milliseconds()-completed>=1000u)break;
         }
         pause_ms(2);
+    }
+    if(!(host?rounds==2:installs==2)) {
+        PcNetworkMapProgress progress=pc_network_map_progress();
+        fprintf(stderr,"transfer deadline: %s, rounds %u, installs %u, approvals %u, progress %u%%, failed %u\n",
+                host?"host":"guest",rounds,installs,approvals,progress.percent,progress.failed);
     }
     CHECK(host?rounds==2:installs==2);
     if(!host)for(unsigned i=0;i<expected_bytes;i++)CHECK(received[i]==pattern(i,1));

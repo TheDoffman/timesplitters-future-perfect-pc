@@ -101,12 +101,14 @@ static const PcInputIconSpan input_icon_spans[]={
 {10,10,12,12,20,30,40,255},{10,10,12,12,21,30,40,255},
 {10,10,12,12,22,30,40,255},{10,10,12,12,23,30,40,255},
 {10,10,12,12,24,30,40,255},{10,10,12,12,25,30,40,255}};
+static const PcInputIconImage input_icons[12]={
+{0,1,1},{1,1,1},{2,1,1},{3,1,1},{4,1,1},{5,1,1}};
 static const PcInputIconSpan *input_icon_edged
 """+helper+r"""
 int main(void){
     unsigned n=0;PcInputIconImage empty={0,0,1};
     assert(!input_icon_edged(empty,&n));
-    PcInputIconImage image={0,1,1};
+    PcInputIconImage image=input_icons[0];
     const PcInputIconSpan *out=input_icon_edged(image,&n);
     assert(out && n);unsigned char rgba[32][32][4]={0};
     for(unsigned i=0;i<n;i++)for(unsigned y=out[i].y;y<out[i].y+out[i].h;y++)
@@ -120,7 +122,7 @@ int main(void){
     assert(!rgba[0][0][3] && !rgba[8][8][3]);
     unsigned again=0;assert(input_icon_edged(image,&again)==out && again==n);
     for(unsigned i=1;i<6;i++){
-        PcInputIconImage other={i,1,1};unsigned amount=0;
+        PcInputIconImage other=input_icons[i];unsigned amount=0;
         const PcInputIconSpan *next=input_icon_edged(other,&amount);
         assert(next && next!=out && amount);
         assert(input_icon_edged(other,&again)==next && again==amount);

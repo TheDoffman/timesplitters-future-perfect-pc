@@ -437,10 +437,24 @@ recorded right-to-left order; C does not specify argument evaluation order.
 The boss-name mutation replaces the complete conditional expression so it remains
 a valid C string argument. The scope-range mutation explicitly discards its
 now-unused locals while removing the guard; fatal warnings stay enabled. The
-icon edge fixture omits an unused image table. The container meter assertion reads
+icon edge fixture reads its image table in the cache exercise rather than using it only for sizeof. The container meter assertion reads
 float representation through memcpy rather than an incompatible integer lvalue.
 The bossroom invalid-table case uses a rejected guest base with host-readable
 candidate records, so guard removal causes a deterministic list mutation instead
 of relying on an out-of-bounds C read. Whole fixture families, including their
 positive and broken variants, must be rerun on the native hosts; compile failure
 is not evidence that a behavioral mutation was caught.
+
+
+### MapMaker numeric arrow clicks (2026-12-01)
+
+`pc_menu_choices.inc` records type6 numeric arrow targets only in scene102 and
+only from72690's verified left/right sprite callers. Targets follow the compact
+artwork, with the existing margin and live row/menu clipping. Clicks inject one
+native Previous/Next repeat edge instead of Confirm, retaining the game's value
+bounds, formatting and update callbacks. Cached targets validate row type,
+value pointer/value, descriptor, row geometry, output shape and age; non-MapMaker
+numeric rows remain excluded. `menu_mouse.c` exercises left/right dispatch,
+held-button suppression, stale values/pointers/scenes and disabled rows. This
+also explains why the original visual pass's numeric arrow clicks did not
+advance values: only type1 choice rows previously registered mouse targets.

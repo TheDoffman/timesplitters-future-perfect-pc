@@ -63,7 +63,7 @@ Online bridge, two maximum-sized revisions, one-byte title receive buffer and
 no host address-cache entry), and `test_mapmaker_network.py` (native handoff,
 ready-peer flags, session retirement, changed snapshot, full validator and
 atomic install). Windows/macOS runtime collection discovers these tests; the
-explicit Linux UDP CI step includes them. Platform execution and live service
+explicit Linux UDP CI step includes them. The two-process fixture retains per-peer logs and reports transfer progress on failure, so a deadline is distinguishable from a rejected offer or failed installation. Platform execution and live service
 acceptance are recorded in STATUS, separately from implementation.
 
 ## Optional music bundles (2026-11-29, local uncommitted)
