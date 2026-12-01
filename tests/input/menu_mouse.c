@@ -560,6 +560,7 @@ static void mapmaker_spinner_tests(void)
 {
     const unsigned item=0x3000,menu=0x2000;
     WORD_AT(item+0x88)=menu;g_esi=item;
+    memset(menu_choice_arrows,0,sizeof menu_choice_arrows);
     for(unsigned scenario=0;scenario<4;scenario++)for(unsigned direction=0;direction<2;direction++) {
         WORD_AT(0x79094c)=scenario==1?100:102;WORD_AT(item+0xb4)=scenario==2?1:6;
         g_esp=0x1800;WORD_AT(g_esp)=scenario==3?0x1234:direction?0x72728:0x72706;
@@ -570,42 +571,9 @@ static void mapmaker_spinner_tests(void)
         CHECK(spinner_rect[0]==(scenario?100.f:126.f));
         CHECK(spinner_rect[2]==(scenario?164.f:138.f));
         CHECK(spinner_rect[1]==100 && spinner_rect[3]==112);
-    }
-    /* Numeric arrows dispatch native Previous/Next, never text-edit Confirm.
-     * Reused rows, stale values and changes of scene must reject old targets. */
-    memset(memory,0,sizeof memory);memset(&menu_mouse,0,sizeof menu_mouse);
-    memset(menu_choice_arrows,0,sizeof menu_choice_arrows);
-    active=1;navigation=0;shape_w=640;shape_h=480;
-    WORD_AT(0x79094c)=102;WORD_AT(0x4e8cf0)=640;WORD_AT(0x4e8cf4)=480;
-    WORD_AT(menu+4)=0x52e100;WORD_AT(menu+0x1b0)=3;WORD_AT(menu+0x178)=item;
-    WORD_AT(item)=4;WORD_AT(item+0x88)=menu;WORD_AT(item+0x14)=7;
-    WORD_AT(item+0xb4)=6;WORD_AT(item+0x48)=0x4000;WORD_AT(0x4000)=1;
-    FLOAT_AT(menu+0xe4)=80;FLOAT_AT(menu+0xe8)=70;FLOAT_AT(menu+0xec)=570;FLOAT_AT(menu+0xf0)=400;
-    FLOAT_AT(item+0x78)=100;FLOAT_AT(item+0x7c)=100;
-    FLOAT_AT(item+0x80)=550;FLOAT_AT(item+0x84)=132;
-    for(unsigned direction=0;direction<2;direction++) {
-        g_esi=item;g_esp=0x1800;WORD_AT(g_esp)=direction?0x72728:0x72706;
-        FLOAT_AT(g_esp+4)=100+200.f*direction;FLOAT_AT(g_esp+8)=100;
-        FLOAT_AT(g_esp+12)=164+200.f*direction;FLOAT_AT(g_esp+16)=112;
-        pc_display_menu_choice_arrow(spinner_arrow_draw,direction?8:4);
-        cursor=(PcMenuPointer){132+200.f*direction,106,640,480,1,0,0,0};
-        run(menu);cursor.left=1;run(menu);
-        CHECK(WORD_AT(menu+0x198)==item);
-        CHECK(WORD_AT(menu+0xc4)==(direction?0x80000u:0x40000u));
-        run(menu);CHECK(!WORD_AT(menu+0xc4)); /* one edge while held */
-    }
-    {
-        uint32_t hit=0;
-        CHECK(menu_choice_hit(menu,332,106,640,480,&hit)==8 && hit==item);
-        WORD_AT(0x4000)=2;CHECK(!menu_choice_hit(menu,332,106,640,480,&hit));
-        WORD_AT(0x4000)=1;WORD_AT(item+0x48)=0x4004;
-        CHECK(!menu_choice_hit(menu,332,106,640,480,&hit));
-        WORD_AT(item+0x48)=0x4000;WORD_AT(0x79094c)=100;
-        CHECK(!menu_choice_hit(menu,332,106,640,480,&hit));
-        WORD_AT(0x79094c)=102;WORD_AT(item+0x28)=1;
-        CHECK(!menu_choice_hit(menu,332,106,640,480,&hit));
-        WORD_AT(item+0x28)=0;tick+=101;
-        CHECK(!menu_choice_hit(menu,332,106,640,480,&hit));
+        /* Numeric rows use native7FD20 and756A0/755D0, not the type1
+         * Previous/Next repeat mask. Painting must not register that route. */
+        for(unsigned i=0;i<512;i++)CHECK(!menu_choice_arrows[i].item);
     }
 }
 static void choice_tests(void)

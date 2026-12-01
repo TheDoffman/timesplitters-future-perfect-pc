@@ -2,7 +2,7 @@
  * after measuring the current value. Capture that final geometry: choices
  * can be left/centre/right aligned and have variable-width translated text. */
 typedef struct MenuChoiceArrow {
-    uint32_t menu,descriptor,item,id,choice,direction,type,value_address;
+    uint32_t menu,descriptor,item,id,choice,direction;
     float left,top,right,bottom,row[4];
     unsigned sw,sh;
     uint64_t time;
@@ -22,7 +22,7 @@ void pc_display_menu_choice_draw(void (*original)(void))
 void pc_display_menu_choice_arrow(void (*original)(void),unsigned direction)
 {
     uint32_t item=g_esi,menu=0,caller=WORD_AT(g_esp);
-    uint32_t frame=g_esp,arrow_rect[4],numeric=0;int compact=0;
+    uint32_t frame=g_esp,arrow_rect[4];int compact=0;
     /* Type6 numeric rows (7F3B0) use72690's sprite arrows. In MapMaker their
      * authored wide hit cells stretch the arrow artwork across the value.
      * Keep the native centres/interaction cells and bound only the artwork. */
@@ -30,7 +30,6 @@ void pc_display_menu_choice_arrow(void (*original)(void),unsigned direction)
        ((direction==4u && caller==0x00072706u) || (direction==8u && caller==0x00072728u)) &&
        guest_writable(item,0x10c) && WORD_AT(item+0xb4u)==6u &&
        guest_writable(WORD_AT(item+0x88u),0x23c)) {
-        numeric=item;
         float l=FLOAT_AT(frame+4u),t=FLOAT_AT(frame+8u);
         float r=FLOAT_AT(frame+12u),b=FLOAT_AT(frame+16u);
         if(isfinite(l) && isfinite(t) && isfinite(r) && isfinite(b) &&
@@ -47,12 +46,10 @@ void pc_display_menu_choice_arrow(void (*original)(void),unsigned direction)
        (direction==8 && (caller==0x0019F1D8u || caller==0x00360F74u)))
         item=menu_choice_drawing;
     else if(!((direction==4 && caller==0x0007BA56u) ||
-              (direction==8 && caller==0x0007BA30u))) item=numeric;
-    if(item && guest_writable(item,0x10c)) {
-        menu=WORD_AT(item+0x88);
-        uint32_t type=WORD_AT(item+0xb4),value_address=type==6?WORD_AT(item+0x48):0;
-        if(guest_writable(menu,0x23c) &&
-           (type==1 || (item==numeric && type==6 && guest_writable(value_address,4))) &&
+              (direction==8 && caller==0x0007BA30u))) item=0;
+    if(item) {
+        if(guest_writable(item,0x10c)) menu=WORD_AT(item+0x88);
+        if(guest_writable(menu,0x23c) && WORD_AT(item+0xb4)==1 &&
            !(WORD_AT(item+0x28)&5u) && !(WORD_AT(item+0xb8)&0x400000u)) {
             float l=FLOAT_AT(g_esp+4),t=FLOAT_AT(g_esp+8);
             float r=FLOAT_AT(g_esp+12),b=FLOAT_AT(g_esp+16);
@@ -66,8 +63,7 @@ void pc_display_menu_choice_arrow(void (*original)(void),unsigned direction)
                 }
                 slot->menu=menu;slot->descriptor=WORD_AT(menu+4);
                 slot->item=item;slot->id=WORD_AT(item+0x14);
-                slot->type=type;slot->value_address=value_address;
-                slot->choice=WORD_AT(type==6?value_address:item+0xc8);slot->direction=direction;
+                slot->choice=WORD_AT(item+0xc8);slot->direction=direction;
                 /* A small target margin still stays inside the live row/menu. */
                 float margin=(b-t)*.4f;
                 slot->left=l-margin;slot->top=t-margin;
@@ -92,10 +88,8 @@ static unsigned menu_choice_hit(uint32_t menu,float x,float y,unsigned sw,unsign
         if(a->menu!=menu || a->descriptor!=WORD_AT(menu+4) ||
            a->sw!=sw || a->sh!=sh || GetTickCount64()-a->time>100 ||
            !guest_writable(row,0x10c) || WORD_AT(row+0x88)!=menu ||
-           WORD_AT(row+0x14)!=a->id || WORD_AT(row+0xb4)!=a->type ||
-           (a->type!=1 && (a->type!=6 || WORD_AT(0x0079094Cu)!=102u ||
-             WORD_AT(row+0x48)!=a->value_address || !guest_writable(a->value_address,4))) ||
-           WORD_AT(a->type==6?a->value_address:row+0xc8)!=a->choice || (WORD_AT(row+0x28)&5u) ||
+           WORD_AT(row+0x14)!=a->id || WORD_AT(row+0xb4)!=1 ||
+           WORD_AT(row+0xc8)!=a->choice || (WORD_AT(row+0x28)&5u) ||
            (WORD_AT(row+0xb8)&0x400000u) ||
            memcmp(a->row,(void *)((uintptr_t)row+0x78+g_xbox_mem_offset),sizeof a->row)) continue;
         if(x>=a->left && x<a->right && y>=a->top && y<a->bottom &&

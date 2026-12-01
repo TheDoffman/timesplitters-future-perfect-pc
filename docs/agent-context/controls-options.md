@@ -446,15 +446,15 @@ positive and broken variants, must be rerun on the native hosts; compile failure
 is not evidence that a behavioral mutation was caught.
 
 
-### MapMaker numeric arrow clicks (2026-12-01)
+### Native MapMaker numeric interaction (2026-12-01)
 
-`pc_menu_choices.inc` records type6 numeric arrow targets only in scene102 and
-only from72690's verified left/right sprite callers. Targets follow the compact
-artwork, with the existing margin and live row/menu clipping. Clicks inject one
-native Previous/Next repeat edge instead of Confirm, retaining the game's value
-bounds, formatting and update callbacks. Cached targets validate row type,
-value pointer/value, descriptor, row geometry, output shape and age; non-MapMaker
-numeric rows remain excluded. `menu_mouse.c` exercises left/right dispatch,
-held-button suppression, stale values/pointers/scenes and disabled rows. This
-also explains why the original visual pass's numeric arrow clicks did not
-advance values: only type1 choice rows previously registered mouse targets.
+Type6 numeric rows remain outside the type1 choice-arrow mouse cache. The native
+7FD20 handler hit-tests its authored arrow rectangles and invokes756A0/755D0
+through the original Confirm path, retaining value bounds and formatting.
+Using a type1 Previous/Next repeat edge here would bypass that handler. The
+spinner fixture checks that compact painting does not register that route.
+Live checks must select Spawn & Attack (or another spawning AI type): Stationary
+AI intentionally disables Spawn Maximum and Spawn Delay (row flag1). An
+isolated test confirmed native values changing from1 to2 and from0 to1 with
+respawning enabled; disabled values stayed unchanged. No numeric input policy
+or disabled-state behavior is replaced by the artwork repair.
