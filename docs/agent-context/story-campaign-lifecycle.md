@@ -206,6 +206,40 @@ Camera tags, fades, inset views, active cue lifetime and rally positions use the
 shared numeric snapshot path. A fresh later mission must not wait for Time to
 Split's pistol handoff: `opening` is specific to mission one. Later missions
 lock input for the active authored camera and release it at its end.
+For a host camera begin triggered by a remote human without a local view,
+`story_cine_script` runs native D4B00 on the host's actual camera owner. The
+triggering human remains the rally anchor and enters native suspended state256;
+only the camera owner retains update/end callbacks. Explicit ends for that
+anchor route to the owner, while native C8640 completion finds the same real
+view and D4BE0 restores all humans. Reset clears the owner. This prevents
+Local Story CB110 from hiding the host's only view while no host camera can
+advance the scene, as observed at Scotland's guest-operated portcullis lever.
+Existing valid local views and non-Online Story paths retain native behavior.
+Scotland's later25C525/25C555 warp can also displace the host camera owner.
+The host frame restores a displaced active cue through the scoped native begin,
+retaining its update/end callbacks, cue serial and scene anchor. Intact cameras
+are not restarted. A remote rally anchor retains its exact own feet; applying
+the ordinary guest staging offset to itself creates position feedback as its
+owned pose returns to the host. Other humans still stage adjacent to the anchor.
+`test_story_original_camera_owner` executes supported US D4B00/CB110/C8640/
+D4BE0 for every triggering role in parties of2/3/4, including native completion,
+explicit end, callback ownership and restored control. Its reverted-owner
+mutation must reproduce the failed host view. It uses the existing menu CI route.
+The original-camera fixture includes a scripted displacement before completion;
+the campaign fixture feeds each remote anchor's staged pose back for60 updates
+and requires stable feet and rally serial.
+The live lever route is `story_pair_game.py --load-probe --lobby-controls
+--mission 1 --difficulty 1 --players 2 --portcullis-probe --skip-intro`.
+Both disposable controls copies enable Tools and bind N to no-clip through
+the bounded runner's `--bind-test-flight` option (the default is unbound).
+Host native checkpoint advance
+and God mode provide setup; guest native no-clip flight reaches the recorded
+lever platform and is disabled before the ordinary E interaction. The probe
+requires visible type17 cameras on both peers, native completion/control return,
+and host movement through the raised portcullis. Do not describe flight setup
+as a validated staircase walking route. The bounded runner samples the first
+1200 gameplay ticks at100ms and later gameplay at500ms to keep long probes
+within its2400-sample/600-second limits; command captures remain immediate.
 For later missions, the owned actor's valid inventory selection is saved at
 the active-camera boundary and reselected through the original API after the
 camera ends and state2 returns. This prevents a cinematic's older unarmed view

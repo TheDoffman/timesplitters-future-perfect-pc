@@ -23,7 +23,7 @@ _Static_assert(sizeof(StoryCinematicPose)+4u<=256u,"Cinematic pose sender limit"
 static StoryCinematic story_cine_state,story_cine_pending;
 static uint32_t story_cine_serial,story_cine_seen,story_cine_checksum_pending,story_cine_tick;
 static uint32_t story_cine_cue_serial,story_cine_cue_active,story_cine_cue_tag,story_cine_cue_flags,story_cine_cue_mode;
-static uint32_t story_cine_cue_applied,story_cine_anchor;
+static uint32_t story_cine_cue_applied,story_cine_anchor,story_cine_owner;
 static uint32_t story_cine_feed_applied,story_cine_control_held;
 static unsigned story_cine_parts;
 static uint32_t story_cine_rally_applied[4];
@@ -36,7 +36,7 @@ static void story_cine_reset(void)
     memset(&story_cine_state,0,sizeof story_cine_state);memset(&story_cine_pending,0,sizeof story_cine_pending);
     story_cine_serial=story_cine_seen=story_cine_parts=0;
     story_cine_cue_serial=story_cine_cue_active=story_cine_cue_tag=story_cine_cue_flags=story_cine_cue_mode=0;
-    story_cine_cue_applied=story_cine_anchor=0;story_cine_published=story_cine_replay=story_cine_was_active=0;
+    story_cine_cue_applied=story_cine_anchor=story_cine_owner=0;story_cine_published=story_cine_replay=story_cine_was_active=0;
     story_cine_feed_applied=story_cine_control_held=0;story_cine_guard_saw_scene=story_cine_sniper_complete=0;story_rejoin_view_pending=0;
     memset(story_cine_rally_applied,0,sizeof story_cine_rally_applied);
     story_cine_inventory_context=story_cine_inventory_actor=story_cine_inventory_weapon=0;
@@ -123,12 +123,33 @@ static int story_cine_script(void (*original)(void),uint32_t address)
     const int duplicate=address==0x000d4b00u && story_cine_cue_active &&
         story_cine_cue_tag==tag && story_cine_cue_flags==flags && story_cine_cue_mode==mode;
     const int sniper_end=address==0x000d4be0u && story_cine_cue_tag==0x5343414du;
+    const uint32_t frame=g_esp;
+    uint32_t owner=context;
+    if(address==0x000d4b00u && !guest_writable(WORD_AT(context+8u),0x350u))
+        owner=story_cine_local_context();
+    else if(address==0x000d4be0u && context==story_cine_anchor && story_cine_owner)
+        owner=story_cine_owner;
+    /* A remote human has no host view. Native Local Story hides the other
+       role's view when that human starts a camera; with no camera to tick,
+       its end callback never runs. Let the host's real view own playback,
+       while retaining the triggering role as the scene's rally anchor. */
+    WORD_AT(frame+4u)=owner;
     original();
+    WORD_AT(frame+4u)=context;
+    if(address==0x000d4b00u && owner!=context) {
+        GuestRegisters saved;save_registers(&saved);
+        if(WORD_AT(context+0x114u)!=16u && WORD_AT(context+0x114u)!=256u)
+            guest_call(sub_000D2CE0,2,context,256u);
+        /* The camera owner alone executes the native script callbacks. */
+        WORD_AT(context+0x157cu)=WORD_AT(context+0x1580u)=0u;
+        restore_registers(&saved);
+    }
     if(sniper_end) story_cine_sniper_complete=1;
     /* Local co-op may start the same scene for both authored roles. Capture
        the first triggering human, without restarting the peer camera twice. */
     if(duplicate) return 1;
-    if(address==0x000d4b00u) story_cine_anchor=context;
+    if(address==0x000d4b00u) {story_cine_anchor=context;story_cine_owner=owner;}
+    else story_cine_owner=0;
     if(!++story_cine_cue_serial) ++story_cine_cue_serial;
     story_cine_cue_active=address==0x000d4b00u;story_cine_cue_tag=tag;
     story_cine_cue_flags=flags;story_cine_cue_mode=mode;
@@ -188,7 +209,11 @@ static int story_cine_camera(uint32_t context,int begin,uint32_t tag,uint32_t fl
        one local view, so scope the original begin/end loops to that view. */
     WORD_AT(0x007b0c48u)=context;WORD_AT(0x00790950u)=1u;WORD_AT(0x007b0c7cu)=context;
     story_cine_replay=1;
-    if(begin) guest_call(sub_000D4B00,6,context,descriptor,0u,flags,mode,0u);
+    if(begin) {
+        const int host=WORD_AT(0x0076b140u)==1u;
+        guest_call(sub_000D4B00,6,context,descriptor,host?WORD_AT(context+0x157cu):0u,
+            flags,mode,host?WORD_AT(context+0x1580u):0u);
+    }
     else {
         WORD_AT(context+0x1580u)=0u; /* guest does not run the host's Story end callback */
         guest_call(sub_000D4BE0,1,context);
@@ -196,6 +221,16 @@ static int story_cine_camera(uint32_t context,int begin,uint32_t tag,uint32_t fl
     story_cine_replay=0;
     WORD_AT(0x007b0c48u)=contexts;WORD_AT(0x00790950u)=count;WORD_AT(0x007b0c7cu)=current;
     restore_registers(&saved);return 1;
+}
+static void story_cine_host_camera_recover(void)
+{
+    if(!story_cine_cue_active || !story_cine_owner || story_cine_owner!=story_cine_local_context()) return;
+    const uint32_t camera=WORD_AT(story_cine_owner+8u);
+    /* Authored co-op warps can return the new owner to first person too.
+       Restore playback, retaining host callbacks and the original cue/anchor. */
+    if(guest_writable(camera,0x270u) && WORD_AT(camera+0x218u)==0u &&
+       story_cine_camera_tag(WORD_AT(camera+0x26cu))!=story_cine_cue_tag)
+        story_cine_camera(story_cine_owner,1,story_cine_cue_tag,story_cine_cue_flags,story_cine_cue_mode);
 }
 /* Stage every guest at the host's scene boundary, including the second
    original Local Story role. Its local script timing is not network authority. */
@@ -220,8 +255,13 @@ static void story_cine_rally_prepare(StoryCinematic *s)
         if(WORD_AT(context)!=slot || WORD_AT(context+0x114u)==16u ||
            !guest_writable(body,0x2e8u) || WORD_AT(body+0x150u)!=context) continue;
         memcpy(s->rally[slot-1u],feet,12u);
-        s->rally[slot-1u][0]+=slot==1u?0.f:slot==2u?-1.25f:1.25f;
-        s->rally[slot-1u][2]+=1.25f;s->rally[slot-1u][3]=heading;
+        /* A guest can be the anchor. Offsetting that same owned human feeds
+           its new position back into the next host snapshot every frame. */
+        if(context!=anchor) {
+            s->rally[slot-1u][0]+=slot==1u?0.f:slot==2u?-1.25f:1.25f;
+            s->rally[slot-1u][2]+=1.25f;
+        }
+        s->rally[slot-1u][3]=heading;
         s->rally_mask|=1u<<slot;
     }
     /* Script camera begin precedes the authored human warp in the same game
@@ -301,6 +341,7 @@ static void story_cine_frame(void)
         }
         if(!context || !guest_writable(context,0x1584u) || WORD_AT(context+4u)!=0u || frame<2048u ||
            !guest_writable(frame-2048u,2048u) || !guest_writable(node,0x35u)) return;
+        story_cine_host_camera_recover();
         const uint32_t entity=WORD_AT(context+0x14u),bookmarks=WORD_AT(0x0075f5d0u);
         if(!entity || !guest_writable(entity,0x154u)) return;
         StoryCinematic s;memset(&s,0,sizeof s);

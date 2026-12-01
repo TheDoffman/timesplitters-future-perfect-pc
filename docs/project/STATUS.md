@@ -1,3 +1,44 @@
+## Online Story guest-operated portcullis camera (2026-11-30)
+
+Local/uncommitted on online-story-coop, basecbe9439c1. Supported US XBE
+SHA256 verified; Windows x64 MSVC14.42/WindowsSDK10.0.22621, SDL3.4.16,
+D3D11. Release build and required native build checks pass; executable SHA256
+3bc1646ecf5ec450d663931176b477feaf602c9ce1a9636fc50fbeb3dde623ad.
+The read-only human demonstration has521 samples per peer over132 seconds.
+At115.65 seconds, guest interaction starts BUSR/type17 on P2, but the host's
+remote P2 has no view. Native CB110 hides P1's world and no host camera advances
+to the native end. Both remain suspended/black; the global fade is absent.
+Reviewed live foreground desktop evidence confirms the guest black screen.
+
+The host now assigns playback and native script callbacks to its actual view,
+retaining the triggering guest as rally anchor. Native completion or explicit
+end restores all humans. Live investigation also exposed native25C525/25C555
+replacing that host camera after95 ticks, and the guest staging offset feeding
+back into its own anchor at1.25 units per snapshot. The host recovers a displaced
+active cue while preserving callbacks; a remote anchor keeps its exact feet.
+Original-US D4B00/CB110/C8640/D4BE0 regression coverage
+passes for every triggering role in parties of2/3/4, including callback-once,
+stack preservation, guest suppression and non-Story fallback. Reverting the
+owner reproduces the missing host view in the regression test. The affected
+Windows suite passes114 tests with2 Mac-host skips (77.24 seconds), including
+scripted camera displacement, stable remote anchors, the mutation and existing
+secondary-view checks. Final Normal-difficulty two-client acceptance passes
+through Story > Online > Online > Matches Available with the production private
+HTTPS/UDP loopback service. Isolated host Tools captures/reloads checkpoint0;
+native guest flight positions the player at17.73,-19.3015,-5.218 and is disabled
+before ordinary E interaction. Both owned views show visible BUSR/type17 cameras;
+reviewed rendered captures show the gate scene and Escape the trap completion.
+The host records cue3 begin and cue4 native end. Both peers return to state2/
+first-person views; the guest stays at17.713,-19.301,-5.297. Without flight or
+repositioning, the host walks from19.273,-26.036,1.247 through the raised gate
+to18.926,-26.969,-10.402. This validates guest lever interaction, camera lifetime
+and passage; the staircase walking route and full mission are not certified.
+Both runners exit0, no game processes remain, run locks are released and the
+disposable partition images are recycled. Earlier exploratory gate/K-SMG
+checks also pass on the preceding camera-owner build; those are not relabeled
+as a pickup test of the final build. Mac/Linux live Story transport remains unsupported;
+shared logic requires no new OS adapter. Personal settings/saves are preserved.
+
 ## Online Story Scotland pickup and gate scene (2026-11-30)
 
 Local/uncommitted on online-story-coop, base31b7ac902. Windows x64 supported

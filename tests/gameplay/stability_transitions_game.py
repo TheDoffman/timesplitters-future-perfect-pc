@@ -74,6 +74,7 @@ def main():
     parser.add_argument('--directory-fingerprint')
     parser.add_argument('--lobby-code')
     parser.add_argument('--pair-load-probe',action='store_true')
+    parser.add_argument('--bind-test-flight',action='store_true',help='Bind N to no-clip in this disposable profile; requires --enable-developer-tools')
     parser.add_argument('--story-presentation-probe',action='store_true')
     parser.add_argument('--native-fps',type=int,choices=(0,60,120,144,180,240),
         help='0 selects Original60; positive rates select the native fractional clock')
@@ -120,6 +121,8 @@ def main():
     parser.add_argument('--seconds',type=int,choices=range(1,601),default=600)
     parser.add_argument('--scenario',choices=['story-entry','story-host','story-host-controls','story-pair','story-local-load','rocket-impact','weapon-set','surface-feedback','surface-feedback-gpu','surface-native','surface-native-switch','surface-native-long','crowd-vietnam','crowd-venice','crowd-hotel','crowd-disco','crowd-temple'])
     args=parser.parse_args()
+    if args.bind_test_flight and not args.enable_developer_tools:
+        parser.error('--bind-test-flight requires --enable-developer-tools')
     if args.scenario=='rocket-impact' and not (args.watch_actors and args.watch_effects):
         parser.error('rocket-impact requires --watch-actors and --watch-effects for acceptance')
     if args.profile_delay_seconds and not args.profile_presents:
@@ -176,6 +179,7 @@ def main():
         controls_path=run/'controls.json'
         controls=json.loads(controls_path.read_text(encoding='utf-8'))
         controls['developer_tools_enabled']=True
+        if args.bind_test_flight:controls['controllers'][0]['bindings']['developer_noclip']='key:N'
         controls_path.write_text(json.dumps(controls,indent=2)+'\n',encoding='utf-8')
     env.update(RECOMP_GUEST_LOCK=str(int(args.guest_lock)),RECOMP_GUEST_CONCURRENCY=str(int(args.watch_guest_execution)),
                RECOMP_DISPATCH_LOCK=str(int(args.dispatch_lock)),RECOMP_GUEST_ONE_CPU=str(args.guest_one_cpu))
@@ -718,7 +722,7 @@ def main():
                         capture('opening-auto-'+str(target));presentation_frames.add(target)
                         (run/f'opening-auto-{target}.json').write_text(json.dumps(dict(
                             game_tick=tick,local_player=item.get('local_player'),actors=item.get('actors'))))
-            next_sample=elapsed+(.1 if args.pair_load_probe and early_story else
+            next_sample=elapsed+(.1 if args.pair_load_probe and early_story and item.get('game_tick',0)<1200 else
                 .5 if args.pair_load_probe else 1)
     def wait_observed(seconds):
         if not args.pair_load_probe:

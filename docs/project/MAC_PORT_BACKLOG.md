@@ -3492,6 +3492,18 @@ validation. This version bump alone is not publication evidence.
 
 ### MAC-013 — System Link and Online multiplayer
 
+- **Guest-operated Story cameras (2026-11-30, uncommitted):** Shared
+  `src/network/pc_story_cinematic.inc` assigns native camera playback to the
+  host's actual view when a remote human operates the portcullis lever. Its
+  original scene anchor and native end/control restoration remain intact.
+  Active host playback survives a scripted first-person warp, and remote
+  anchors no longer feed their own staging offset back into subsequent poses.
+  Existing shared guest calls need no OS adapter; Windows original-US lifecycle
+  coverage and the current-Online-flow guest lever/camera completion/gate passage
+  test pass. Isolated native flight is positioning setup only; ordinary guest
+  interaction and host passage are verified in [STATUS](STATUS.md). Native
+  Mac/Linux Story transport and live lever acceptance remain **Not started**.
+
 - **Scotland pickup/gate recovery (2026-11-30, uncommitted):** Shared Story
   drop replication restores native collection callbacks after a thrown gun
   lands; the cinematic relay recovers the owned guest camera when Scotland's

@@ -1961,6 +1961,19 @@ int main(void)
             end.opening=1;end.rally_serial=0;story_cine_rally_prepare(&end);CHECK(end.rally_serial==100);
             rally.rally_mask=1;CHECK(!story_cine_valid(&rally,0));rally.rally_mask=14;
             rally.rally[2][0]=NAN;CHECK(!story_cine_valid(&rally,0));
+            /* Replicated owned positions return to the host. A guest anchor
+               must not advance itself by the guest staging offset each tick. */
+            for(unsigned slot=1;slot<4;slot++) {
+                const uint32_t anchor=0x6000+slot*0x1584;
+                story_cine_anchor=anchor;memcpy((uint8_t *)memory+anchor+0xa8,feet,12);
+                memset(&story_cine_state,0,sizeof story_cine_state);
+                for(unsigned tick=0;tick<60;tick++) {
+                    StoryCinematic next={0};next.active=1;story_cine_rally_prepare(&next);
+                    CHECK(!memcmp(next.rally[slot-1],feet,12));
+                    memcpy((uint8_t *)memory+anchor+0xa8,next.rally[slot-1],12);
+                    story_cine_state=next;CHECK(next.rally_serial==1);
+                }
+            }
             story_cine_reset();WORD_AT(0x7de400)=2;WORD_AT(0x790950)=2;
         }
         /* Blood uses local texture resolution and the original decal API,

@@ -258,6 +258,46 @@ def test_story_original_barrel_authority(tmp_path):
     assert 'PASS:' in compile_and_run(tmp_path,source)
 
 
+def test_story_original_camera_owner(tmp_path):
+    import re
+    from test_recomp_float_joins import compile_and_run
+    from tools.recomp import config
+    from tools.recomp.translator import FunctionTranslator
+    xbe=ROOT/'private/game/default.xbe'
+    if not xbe.is_file():
+        pytest.skip('Supported local US executable required')
+    image=xbe.read_bytes()
+    assert hashlib.sha256(image).hexdigest()=='3cfd001a84fc3e08175d6c4b2e42ebf49577a089b5d0bd87ac724f61a41816bc'
+    previous=dict(vars(config))
+    try:
+        config.configure_from_xbe(str(xbe))
+        functions={start:dict(name=f'sub_{start:08X}',end=end) for start,end in (
+            (0xd4b00,0xd4bd1),(0xcb110,0xcb235),(0xd4be0,0xd4ce4),(0xc8640,0xc86e3))}
+        translator=FunctionTranslator(image,functions)
+        code='\n'.join(translator.translate_function(start,info) for start,info in functions.items())
+    finally:
+        vars(config).update(previous)
+    for name in ('000D4B00','000D4BE0'):
+        code=code.replace(f'void sub_{name}(void)\n{{',f'void sub_{name}_gen(void)\n{{')
+    source=(ROOT/'tests/network/story_camera_owner_original.c').read_text().replace('/* ORIGINAL_CAMERAS */',code)
+    defined=set(re.findall(r'void (sub_[0-9A-F]+(?:_gen)?)\(void\)',source))
+    missing=set(re.findall(r'\b(sub_[0-9A-F]+(?:_gen)?)\b',code))-defined
+    source=source.replace('/* UNREACHED */','\n'.join('void '+name+'(void){assert(!"unexpected '+name+'");}' for name in sorted(missing)))
+    production=(ROOT/'src/network/pc_story_cinematic.inc').read_text()
+    begin=production.index('static uint32_t story_cine_local_context(')
+    end=production.index('static int story_cine_receive(',begin)
+    source=source.replace('/* PRODUCTION_CAMERA_OWNER */',production[begin:end])
+    begin=production.index('static int story_cine_camera(')
+    end=production.index('/* Stage every guest',begin)
+    source=source.replace('/* PRODUCTION_CAMERA_RECOVERY */',production[begin:end])
+    assert 'PASS:' in compile_and_run(tmp_path,source)
+    # Recreate the observed missing host camera owner: the original Local
+    # Story visibility policy must make this regression fail.
+    broken=source.replace('owner=story_cine_local_context();','owner=context;')
+    with pytest.raises(AssertionError,match='1b0218'):
+        compile_and_run(tmp_path,broken)
+
+
 def test_story_original_drop_constructor(tmp_path):
     import re
     from test_recomp_float_joins import compile_and_run
