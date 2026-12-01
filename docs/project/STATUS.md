@@ -1,3 +1,35 @@
+## MapMaker release validation repairs (2026-12-01)
+
+Launcher1.8.3 is public from main0adb08f71798a5a34f9e9ecf9d9caac9c2dbcb22:
+official release run46689625114 passed all four targets. All22 published assets
+were independently downloaded and checked against manifests, receipts, hashes,
+architecture and aliases. Latest remains the stable launcher. PR637 is merged.
+
+Game candidate0e5fbab69 was not published. Its complete Windows suite passed
+8,893 tests with62 skips and127 subtests in1,845.92s after removing a broken
+task-only injected Git config from child PowerShell environments. A focused
+repeat passed107 tests/3 skips/59 subtests. Package creation then stopped on
+missing local launcher artwork, now restored from the checksum-pinned artwork.
+The native Linux supported build and protected-MMIO test also passed.
+
+Mac candidate build/self-tests,87 launcher UI groups,1412-file package
+installation/preservation, and a70s/3900-present/zero-Vulkan-error menu boot
+passed; an isolated editor route visibly fits Small Open in its preview frame.
+Broader native checking found5 failures among7,957 passes/203 skips: two crash
+fixture races/symbol issues, two unsupported native XMV cases, and ARM64 fused
+rounding in an exact bounce comparison. All75 patch cases passed with2 skips.
+
+The extra Mac GPU gate exposed a real pending-query bug. Diagnostic results
+show `VK_NOT_READY` after timeline completion and success about1ms later. The
+old production adapter fails the new Windows query regression; its repair
+passes, and the isolated Mac GPU exact-count and frame-replay contracts pass.
+Shared native compile policy now prevents floating contraction; the original
+bounce fixture passes exact assertions without relaxed tolerances. Crash
+fixtures retain objects for dSYM, fault at their own symbol and wait for report
+completion. The Mac XMV skip records the existing MAC-009 capability gap rather
+than claiming playback from available headers. Focused repair checks pass93 tests with8 platform skips on Windows and22 tests with4 explicit media/timer skips on Mac. The complete existing110-entry patch order remains unchanged, with3065 separately required last; full-stack application updates only the title CMake file. Fresh clean-source package and
+whole-suite checks are pending before publishing the replacement Preview.
+
 ## MapMaker0.8.0-mapmaker.2 release preparation (2026-12-01)
 
 User authorized publication of a new launcher and replacement MapMaker Preview for Windows/Mac/Linux. The integration retains the MapMaker game source and imports the verified launcher1.8.3 branch, including main's newer console, Home status and Update now controls. Launcher source is identical to the prepared1.8.3 branch; native/Windows launcher regressions must run again in this integration. Existing preview-only packaging tests are retained. Reviewed player notes accompany VERSION0.8.0-mapmaker.2. The expected final game release has nine Windows x64/Mac ARM64/Linux x64 ZIP/checksum/BUILD assets, channelmapmaker, prerelease=true,latest=false. Stable0.7.2 remains unchanged. Builds, package checks and publication are still pending.

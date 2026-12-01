@@ -1,5 +1,23 @@
 # Sun and visibility repair
 
+## Native query readiness (2026-12-01)
+
+`rhi_visibility_vulkan.inc` returns pending for `VK_NOT_READY`, including when
+the submission timeline is already complete. The pinned MoltenVK driver on the
+Mac mini exposes host query results about a millisecond later. Pending and actual
+errors preserve the caller's output; real API failures remain errors. No waiting
+flag, queue-idle wait, fabricated samples or visibility clamp is introduced.
+
+`visibility_vulkan.c` compiles the production adapter with replies for incomplete
+timeline, completed timeline/unavailable query, device failure, exact sums,
+reuse and overflow. Its completed/unavailable assertion fails with the old
+adapter. GPU `rhi_visibility.h` polls the asynchronous adapter for at most1,000
+one-millisecond intervals, returning immediately on real errors. Exact zero,
+visible, cutout, multi-draw, host-scope isolation and MSAA counts remain required.
+The isolated Mac repair passes those counts and the production frame replay;
+clean release-source rebuilds are recorded separately in STATUS.
+
+
 The optional Fidelity Comparison preset was removed at the user's request.
 There is no comparison menu, startup mode, settings override or pc-fidelity.ini
 reader. Existing sidecar files are ignored; saved display/audio/controls keep

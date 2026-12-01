@@ -91,7 +91,7 @@ def main():
         host_optimization=args.host_optimization,host_debug_flags=host_flags,assertions_enabled=True,
         source_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         working_tree_changes=subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True),
-        runtime_revision=revision,xbe_sha256=expected,game_directory=str(game),
+        runtime_revision=revision,xbe_sha256=expected,game_directory=str(game),guest_float_contract='off',
         host=platform.platform(),compiler=subprocess.check_output(['clang','--version'],text=True).splitlines()[0],
         sdk_version=linux_vulkan_sdk.pin()['version'],executable_sha256=sha256(exe),
         compatibility_identity=json.loads((build/'generated/network-identity.json').read_text())['compatibility'],

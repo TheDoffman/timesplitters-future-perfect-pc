@@ -8,13 +8,20 @@ import subprocess
 import sys
 import pytest
 ROOT=Path(__file__).resolve().parents[2]
-FATAL_STATUS=132 if sys.platform=='linux' else 134
+FATAL_STATUS=132  # The fixture faults at its own undefined instruction on both CPUs.
 pytestmark=pytest.mark.skipif(sys.platform not in ('darwin','linux'),reason='POSIX crash adapters')
 @pytest.fixture(scope='module')
 def client(tmp_path_factory):
     exe=tmp_path_factory.mktemp('native-crash')/'capture'
-    flags=['-D_GNU_SOURCE','-no-pie','-lcrypto','-ldl'] if sys.platform=='linux' else []
-    subprocess.run(['clang','-std=c11','-g','-O0','-Wall','-Wextra','-Werror','-DTSFP_CRASH_TEST','-I'+str(ROOT/'src'),'-I'+str(ROOT/'src/diagnostics'),str(ROOT/'tests/gameplay/native_crash.c'),str(ROOT/'src/native/crash_posix.c'),'-o',str(exe),*flags],check=True)
+    flags=['-no-pie','-lcrypto','-ldl'] if sys.platform=='linux' else []
+    # Keep the objects until dsymutil has consumed their debug information.
+    options=['-std=c11','-g','-O0','-Wall','-Wextra','-Werror','-DTSFP_CRASH_TEST','-I'+str(ROOT/'src'),'-I'+str(ROOT/'src/diagnostics')]
+    if sys.platform=='linux':options.append('-D_GNU_SOURCE')
+    objects=[]
+    for i,source in enumerate((ROOT/'tests/gameplay/native_crash.c',ROOT/'src/native/crash_posix.c')):
+        obj=exe.parent/f'capture-{i}.o';objects.append(str(obj))
+        subprocess.run(['clang',*options,'-c',str(source),'-o',str(obj)],check=True)
+    subprocess.run(['clang','-g',*objects,'-o',str(exe),*flags],check=True)
     if sys.platform=='darwin':subprocess.run(['dsymutil',str(exe)],check=True)
     return exe
 @pytest.mark.parametrize('mode,count',[('crash',1),('hang',1),('twice',2),('then-crash',2),('startup',0),('unarmed',0),('background',0),('modal',0),('responsive',0)])

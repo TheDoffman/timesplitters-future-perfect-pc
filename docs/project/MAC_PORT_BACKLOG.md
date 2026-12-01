@@ -1,3 +1,23 @@
+## MapMaker pre-publication native validation (2026-12-01)
+
+Shared query-readiness and native float-contract repairs are implemented; clean
+release rebuilds remain pending. Vulkan now preserves pending results after
+timeline completion instead of treating `VK_NOT_READY` as failure. The actual
+Mac GPU contract and frame replay pass in the isolated repair. Patch3065 keeps
+native floating operations separate; the original bounce fixture passes its
+unchanged exact state/sound checks with that policy. Windows D3D11 behavior is
+unchanged. The POSIX crash fixture now captures its own fault site, retains dSYM
+inputs and waits for report completion; this is a fixture repair, not a new crash
+adapter. Source and measured validation are in STATUS and the owning guides.
+
+MAC-009 remains a genuine native-media exception: Windows/Linux XMV decoding
+uses `src/video/xmv_decode.c` and its FFmpeg loader; Mac production skips movies
+without verified bundled headers and has no native dylib loader. Homebrew
+headers do not establish support. The local real-file fixture now reports that
+capability explicitly on Darwin. Remaining work: native loader/dependency
+packaging, original XMV video/PCM cadence, startup playback and listening checks.
+WAV custom-map music remains separate; native MP3 is also still unavailable.
+
 ## MapMaker0.8.0-mapmaker.2 release preparation (2026-12-01)
 
 **Implemented; release builds and package acceptance pending.** Shared game fixes are retained and the launcher source is synchronized to the prepared1.8.3 branch. Windows x64, native Mac ARM64 and Linux x64 game packages must use this exact source revision and pass their supported build/package checks. Native input/MP3, physical controller and full public-WAN acceptance limits remain explicit in `../release/notes/v0.8.0-mapmaker.2.md`; publication does not claim those adapters are complete. All nine assets must be verified before the new build becomes current on Preview > MapMaker.

@@ -383,11 +383,16 @@ def patch_records(paths):
         paths.append(canvas)
 
     # Imported music's MP3 adapter appends to the title CMake file after the
-    # native online and Linux blocks (fork patch; keep it last).
+    # native online and Linux blocks (fork patch; after renderer/host changes).
     music_codec = by_name.get('2160-custom-music-codec.patch')
     if music_codec:
         paths.remove(music_codec)
         paths.append(music_codec)
+    # The shared native compiler policy follows the complete title setup.
+    float_contract = by_name.get('3065-native-float-contraction.patch')
+    if float_contract:
+        paths.remove(float_contract)
+        paths.append(float_contract)
     records = []
     for patch in paths:
         # Native boot wraps the SDK library block; networking adds a separate
