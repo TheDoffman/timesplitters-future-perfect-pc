@@ -60,6 +60,12 @@ void sub_0006BB90(void) {assert(!"unexpected checkpoint lookup");}
 void sub_00067450(void) {assert(!"unexpected mission ending");}
 void pc_controls_apply_mouse(uint32_t player,uint32_t camera,ptrdiff_t offset)
 {(void)player;(void)camera;(void)offset;assert(!"unexpected developer mouse update");}
+/* MapMaker has its own executable fixtures. FOV/settings must never enter
+ * its mouse ownership or guest menu lookup paths. */
+void pc_controls_get_mouse(double *value,int *enabled,int *inverted)
+{(void)value;(void)enabled;(void)inverted;assert(!"unexpected MapMaker mouse lookup");}
+void sub_00077470(void) {assert(!"unexpected MapMaker leaf lookup");}
+void sub_000774B0(void) {assert(!"unexpected MapMaker hint lookup");}
 
 int tsfp_input_icon_begin(const void *spans,unsigned count,unsigned size,unsigned pixels) {(void)spans;(void)count;(void)size;(void)pixels;return 0;}
 void tsfp_input_icon_end(void) {}
