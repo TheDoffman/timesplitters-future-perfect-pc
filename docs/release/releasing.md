@@ -1,3 +1,7 @@
+## MapMaker Preview0.8.0-mapmaker.2 preparation (2026-12-01)
+
+The user requested a replacement current MapMaker Preview for Windows/Mac/Linux. Version0.8.0-mapmaker.2 uses the existing `mapmaker` channel and includes the reported UI repairs, aligned map-transfer send windows and the current launcher1.8.3. All nine matching platform assets must be uploaded and verified while the release is a draft before publication with prerelease=true and latest=false. It supersedes0.8.0-mapmaker.1 as the track's update candidate while published historical tags/assets remain immutable. Player notes: `notes/v0.8.0-mapmaker.2.md`. Source preparation is not publication or complete native editor acceptance.
+
 # Game releases: Stable and named previews
 
 The next Stable release is **0.7.2**, the maintenance scope selected by the user

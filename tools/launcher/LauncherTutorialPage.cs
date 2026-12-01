@@ -54,7 +54,7 @@ namespace TimeSplitters.Launcher
         readonly ProgressBar progress;
         readonly UniformGrid actions;
         bool offered;bool? shouldOffer;
-        bool setup,setupPending,installed,ready,dataPresent,canInstall;string setupStatus="";
+        bool setup,setupPending,installed,ready,dataPresent,canInstall;string setupStatus="",setupGameVersion="";
         public bool IsSetup {get{return setup;}}
         public event Action<string> SetupRequested;
         public readonly Border View;
@@ -76,14 +76,14 @@ namespace TimeSplitters.Launcher
             progress=new ProgressBar {Minimum=0,Maximum=StepCount,Height=3,Foreground=Ui.Brush("#65C7FF"),Background=Ui.Brush("#204566"),Margin=new Thickness(0,0,0,18)};footer.Children.Add(progress);
             Explore=Action("Show me around","TutorialExplore");Explore.Margin=new Thickness(3,0,3,10);footer.Children.Add(Explore);
             Explore.Click+=(s,e)=>{
-                if(!IsOpen||!setup||Index!=3||!ready)return;
+                if(!IsOpen||!setup||Index!=3||!ReadyToFinish())return;
                 setup=false;this.returning=true;setupPending=false;SavePreference(false);Index=1;Render();Next.Focus();
             };
             actions=new UniformGrid {Rows=1,Columns=2};footer.Children.Add(actions);
             Back=Action("Back","TutorialBack");Skip=Action("Not now","TutorialSkip");Next=Action("Show me around","TutorialNext");actions.Children.Add(Back);actions.Children.Add(Skip);actions.Children.Add(Next);PageTheme.Primary(Next);
             Back.Click+=(s,e)=>{if(setup&&Index==2)RequestSetup("folder");else if(setup&&Index==3){Dismiss();if(SetupRequested!=null)SetupRequested("settings");}else if(Index>0){Index--;Render();}};
-            Skip.Click+=(s,e)=>Dismiss();Next.Click+=(s,e)=>{
-                if(setup){if(Index==0){setupPending=true;SavePreference(false);Index=SetupIndex;Render();}else if(Index==3){Dismiss();if(SetupRequested!=null)SetupRequested("play");}else RequestSetup(Index==1?"install":dataPresent?"review":"iso");}
+            Skip.Click+=(s,e)=>{if(setup&&Index==3&&!ReadyToFinish())return;Dismiss();};Next.Click+=(s,e)=>{
+                if(setup){if(Index==0){setupPending=true;SavePreference(false);Index=SetupIndex;Render();}else if(Index==3){if(!ReadyToFinish())return;Dismiss();if(SetupRequested!=null)SetupRequested("play");}else RequestSetup(Index==1?"install":dataPresent?"review":"iso");}
                 else if(Index==StepCount)Dismiss();else{Index++;Render();}};
             var body=new StackPanel();eyebrow=PageTheme.Text("",10,"#65C7FF");eyebrow.Margin=new Thickness(0,0,0,12);body.Children.Add(eyebrow);
             heading=PageTheme.Text("",25);heading.Name="TutorialTitle";heading.Margin=new Thickness(0,0,0,16);body.Children.Add(heading);
@@ -105,11 +105,20 @@ namespace TimeSplitters.Launcher
             get {if(offered)return false;if(shouldOffer.HasValue)return shouldOffer.Value;try{var data=Read();shouldOffer=Number(data,"schema")<=1&&(Number(data,"revision")<Revision||(Number(data,"revision")==Revision&&setupPending));}catch(Exception){shouldOffer=true;}return shouldOffer.Value;}
         }
         int SetupIndex {get{return !installed?1:!ready?2:3;}}
-        public void UpdateSetup(bool gameInstalled,bool gameReady,bool existingData,bool installAvailable,string status)
+        bool ReadyToFinish()
+        {
+            if(installed&&ready&&LauncherPlatform.SetupRuntimeExists(root))return true;
+            if(!LauncherPlatform.SetupRuntimeExists(root))installed=ready=false;
+            Index=SetupIndex;Render();return false;
+        }
+        public void UpdateSetup(bool gameInstalled,bool gameReady,bool existingData,bool installAvailable,string status,string gameVersion="")
         {
             if(!setup)return;
-            bool changed=installed!=gameInstalled||ready!=gameReady||dataPresent!=existingData||canInstall!=installAvailable||setupStatus!=status;
-            installed=gameInstalled;ready=gameReady;dataPresent=existingData;canInstall=installAvailable;setupStatus=status??"";
+            gameInstalled=gameInstalled&&LauncherPlatform.SetupRuntimeExists(root);
+            gameReady=gameInstalled&&gameReady;
+            gameVersion=(gameVersion??"").Trim();
+            bool changed=setupGameVersion!=gameVersion||installed!=gameInstalled||ready!=gameReady||dataPresent!=existingData||canInstall!=installAvailable||setupStatus!=status;
+            installed=gameInstalled;ready=gameReady;dataPresent=existingData;canInstall=installAvailable;setupStatus=status??"";setupGameVersion=gameVersion;
             if(IsOpen&&Index>0)Index=SetupIndex;
             if(changed)Render();
         }
@@ -140,11 +149,11 @@ namespace TimeSplitters.Launcher
             if(Index==0){heading.Text="Let’s get you playing";description.Text="We’ll help you install the game, add your Xbox game data and get ready for your first mission. You’ll need a supported US Xbox ISO or an extracted copy of your game.";location.Text="Install the game → Add your data → Play";note.Text="Already started? We’ll pick up from what’s installed. You can leave setup and come back from Launcher tools → Launcher tour.";}
             else if(Index==1){heading.Text="First, install the game";description.Text="Download the version that runs on your computer. Stable is a good place to start. This download doesn’t include the original Xbox game data; we’ll add yours next.";location.Text="1. Install game   2. Add game data   3. Play";note.Text=canInstall?"Choose Install game below. You can pause the download on Home. After the launcher restarts, setup will pick up here.":"No download is ready yet. Choose Check again to look for a compatible release.\n\n"+setupStatus;}
             else if(Index==2){heading.Text=dataPresent?"Let’s check your game data":"Now add your game data";description.Text=dataPresent?"There are already files in your game-data folder, but the game isn’t ready to play yet. Review the files in Launcher tools before trying another import. Your existing files will be kept.":"Choose your supported US Xbox ISO and we’ll check and copy the files the game needs. If you’ve already extracted the disc, choose Use folder instead and select the folder containing default.xbe, pak and xmv.";location.Text="✓ Game installed   2. Add game data   3. Play";note.Text="Cancelling the file picker leaves you here. If importing fails, the message on Home explains what needs attention.\n\n"+setupStatus;}
-            else{heading.Text="You’re ready to play";description.Text="The game and your data are in place. Jump into your first mission, or open Game settings to adjust your controls, picture and sound before you start.";location.Text="✓ Game installed   ✓ Game data added";note.Text="Choose Show me around for a quick look at versions, tools, settings, backups and help. Or choose Play to jump straight in, or Finish to return to Home.";}
+            else{heading.Text="Your installed game is ready";description.Text="Your installed game"+(setupGameVersion.Length>0?" ("+setupGameVersion+")":"")+" and game data are ready. Play installed launches the version already on this computer. Updates require a separate download from Home when you’re online.";location.Text="✓ Game installed   ✓ Game data added"+(setupGameVersion.Length>0?"\nInstalled version: "+setupGameVersion:"");note.Text="Choose Show me around for a quick look at versions, tools, settings, backups and help. Or choose Play installed to launch this version, or Finish to return to Home.";}
             Ui.Show(Explore,Index==3);
             Ui.Show(Back,Index>0);Back.Content=Index==2?"Use folder":Index==3?"Settings":"Back";Back.IsEnabled=Index!=2||!dataPresent;
             actions.Columns=Index==0?2:3;Skip.Content=Index==0?"Not now":Index==3?"Finish":"Set up later";
-            Next.Content=Index==0?"Let’s set up":Index==1?(canInstall?"Install game":"Check again"):Index==2?(dataPresent?"Review data":"Choose ISO"):"Play";
+            Next.Content=Index==0?"Let’s set up":Index==1?(canInstall?"Install game":"Check again"):Index==2?(dataPresent?"Review data":"Choose ISO"):"Play installed";
             progress.Maximum=3;progress.Value=Index;Ui.Show(progress,Index>0);
             AutomationProperties.SetName(Back,Convert.ToString(Back.Content));AutomationProperties.SetName(Skip,Convert.ToString(Skip.Content));AutomationProperties.SetName(Next,Convert.ToString(Next.Content));AutomationProperties.SetName(View,heading.Text);
             if(Changed!=null)Changed();

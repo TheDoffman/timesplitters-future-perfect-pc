@@ -1,3 +1,7 @@
+## MapMaker0.8.0-mapmaker.2 release preparation (2026-12-01)
+
+**Implemented; release builds and package acceptance pending.** Shared game fixes are retained and the launcher source is synchronized to the prepared1.8.3 branch. Windows x64, native Mac ARM64 and Linux x64 game packages must use this exact source revision and pass their supported build/package checks. Native input/MP3, physical controller and full public-WAN acceptance limits remain explicit in `../release/notes/v0.8.0-mapmaker.2.md`; publication does not claim those adapters are complete. All nine assets must be verified before the new build becomes current on Preview > MapMaker.
+
 ## MapMaker contributor integration (2026-11-28)
 
 **Implemented in shared source; native Mac acceptance pending.** Local branch
@@ -14,6 +18,36 @@ WAV and existing settings must continue working. Build the native game and
 launcher, run the listed shared/SDL tests, and exercise original and expanded
 maps, save/load/export/import, custom music and the debug panel on a Mac before
 marking these entries verified. Linux gameplay acceptance is also pending.
+
+## Launcher1.8.3 release preparation (2026-12-01)
+
+**Implemented; release validation pending.** The shared launcher version and numeric assembly versions advance to1.8.3. No platform adapter changes are introduced by the version preparation. Windows x64, Mac ARM64, Linux x64/ARM64 must build/test/package from one revision through the existing four-platform workflow; all22 assets must verify before publication. Reviewed notes: `../release/notes/launcher-v1.8.3.md`. Prior setup validation remains recorded below.
+
+## Offline setup and installed-version completion (2026-12-01)
+
+**Implemented; native build and shared UI verified.** Draft PR637 uses the same tutorial on WPF and Avalonia. Both hosts pass the actual installed tag; completion names the installed game and explains separate update downloads. LauncherPlatform.SetupRuntimeExists uses existing host launch paths, and the shared card checks actual files before readiness and at Play/Finish/Explore. Windows full -Test passes70.94s. Shared tests cover the older-installed offline report, absent/removed runtime and unchanged setup persistence. No OS adapter work, data migration or settings change is required; native Mac local checks pass27 regression groups and87 UI groups, and Linux x64 passes27 plus89. Windows and Linux x64/ARM64 CI is green; hosted Mac CI is queued due to runner capacity. See STATUS and launcher-appearance.md.
+
+## Shared Home status row integration (2026-11-28)
+
+**Implemented; host checks follow the associated PR.** HomeStatusPage rehosts
+existing kind/status/texture/progress controls in measured shared rows, replacing
+absolute offsets that caused texture-status overlap. Both WPF/Avalonia hosts use
+the same geometry; existing update opt-out and SteamOS dock adaptation remain.
+Recovered console/focus work is integrated on c1a5d828a, including Linux ARM64.
+Original native UI evidence is below; current clean-host build/package checks
+are separate PR evidence. See STATUS.md and launcher-appearance.md.
+
+## Console severity colors and pointer focus (2026-11-26)
+
+**Implemented locally; native UI verified.** Shared ConsolePage classification
+and palette render through WPF RichTextBox/native SelectableTextBlock adapters;
+copyable original logs, filters, pause and bounded tails remain shared. Native
+empty states and generated tools find ConsoleOutput. WPF dropdown/disclosure
+focus is keyboard-only; native focus-visible cues remain. Mac67/Linux69 UI groups
+and60 page/size renders per host pass; Windows compilation, rich-run and focus
+checks pass, with full regressions blocked by an unrelated game. Base eec4cb2bf,
+uncommitted; no platform capability deferred. Physical input/display acceptance
+and Mac package lifecycle were not rerun. See STATUS and launcher-appearance.md.
 
 ## Linux launcher architecture and installer (2026-11-27)
 
@@ -8253,6 +8287,13 @@ none of the renderer entries above is a confirmed diagnosis of that symptom.
   signing and79 shared UI groups passed; Linux x64 build/tests and81 UI groups
   passed. Native injected-HTTP discovery/physical activation remains unrun.
   No new native OS capability required. [Contract](../agent-context/release-auto-checks.md).
+
+- **Launcher1.8.2 release integration (2026-11-30):** Automatic game/Preview
+  polling from PR633 and MapMaker map/music controls are ported to a focused
+  branch from current main, preserving its Home update, console and focus fixes.
+  Shared policy/native adapters included; game runtime changes remain on the
+  MapMaker branch. Windows release-candidate regressions pass. Four-platform
+  native CI/package acceptance pending; see STATUS. No new OS capability added.
 
 - **Status:** Awaiting validation
 - **PC behavior:** Launcher 1.3.0 chooses Stable or a named opt-in game preview,

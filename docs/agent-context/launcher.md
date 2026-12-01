@@ -1,4 +1,4 @@
-[Appearance, color, typography and checks](launcher-appearance.md): shared UI/native palette, focus, package preservation and experimental SteamOS labels.
+[Appearance and setup checks](launcher-appearance.md): shared palette, focus, package preservation, actual-runtime readiness and installed-version completion.
 
 [Release notes](../release/release-notes.md): `release_notes.py` requires versioned Before/Now prose for game/launcher publication; retries retain notes. Posts use the approved emoji-free layout.
 Tests: `test_launcher_release.py`, `test_publish_release.py`; no OS adapter changes.
@@ -6,10 +6,11 @@ Tests: `test_launcher_release.py`, `test_publish_release.py`; no OS adapter chan
 [Cold startup network ordering and tests](launcher-startup.md). Both launcher
 hosts use shared TextureUpdateCheck.StartAfter; request ordering changes only.
 
-Launcher1.8.0/game0.7.2 preparation (2026-11-27) follows published1.7.2/0.7.1.
-Versioned notes cover redesign, setup and Linux CPU selection. Use the official
-four-platform workflow; verify22 assets/aliases. Installation/update formats
-and optional textures are unchanged. [Procedure](../release/launcher-releases.md).
+Launcher1.8.3 adds installed-version setup copy and actual runtime rechecks.
+[Automatic game/Preview checks](release-auto-checks.md) and MapMaker controls remain.
+Notes: `../release/notes/launcher-v1.8.3.md`. Publish through the existing
+four-platform workflow after main integration and verify22 assets. Game releases
+and selected tracks stay independent.
 
 Renderer restart metadata and shared preference: [in-game flow](opengl-recovery.md#in-game-renderer-restart).
 

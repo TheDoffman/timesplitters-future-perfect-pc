@@ -1,3 +1,7 @@
+## MapMaker0.8.0-mapmaker.2 release preparation (2026-12-01)
+
+User authorized publication of a new launcher and replacement MapMaker Preview for Windows/Mac/Linux. The integration retains the MapMaker game source and imports the verified launcher1.8.3 branch, including main's newer console, Home status and Update now controls. Launcher source is identical to the prepared1.8.3 branch; native/Windows launcher regressions must run again in this integration. Existing preview-only packaging tests are retained. Reviewed player notes accompany VERSION0.8.0-mapmaker.2. The expected final game release has nine Windows x64/Mac ARM64/Linux x64 ZIP/checksum/BUILD assets, channelmapmaker, prerelease=true,latest=false. Stable0.7.2 remains unchanged. Builds, package checks and publication are still pending.
+
 ## Reported issues completion follow-up (2026-12-01)
 
 Final wheel fix abf765a3f now has actual-window acceptance:48 frames across four native wheel events retain the primary mouse/keyboard rows and panel geometry, with Select using disabled tint briefly. This supersedes the earlier capture limitation. The bounded D3D11 run used1280x720 rendering on the3440x1440 display and preserved profiles/signatures. Evidence: wheel-confirmed-frames.json and wheel-confirmed-contact.jpg.
@@ -624,6 +628,93 @@ Logs and isolated build outputs are under `D:/CodexBuilds/TSFP-mapmaker` on this
 host; private game data, personal saves/settings and the other working checkout
 were preserved. No release was published and no native Mac/Linux execution is
 claimed. See [Mac follow-up](MAC_PORT_BACKLOG.md#mapmaker-contributor-integration-2026-11-28).
+
+## Launcher1.8.3 publication preparation (2026-12-01)
+
+User requested a new launcher and replacement current MapMaker Preview for Windows/Mac/Linux. Launcher1.8.3 advances shared version/assembly metadata and includes the verified offline setup fixes. Player notes were written and checked against the launcher-v1.8.2 source range. The official22-asset four-platform workflow remains the publication route; preparation is not publication. Required checks will run on this exact versioned source. The Stable game remains0.7.2.
+
+## Offline setup completion and installed version (2026-12-01)
+
+Draft PR637 now includes production repairs. The user confirmed the report involved an older installed game: the generic ready card did not identify that version, making it appear that undownloaded0.8.0 was ready. Both hosts now pass the actual installed tag to the shared card. It names that tag, offers Play installed and explains separate update downloads. Offline play of an existing game remains available.
+
+Independent stale-state coverage also demonstrated that host-ready booleans could show completion when launch files were absent. The card now checks actual runtime files and rechecks Play, Finish and Explore. Missing/removed runtime returns to Install and preserves pending setup. The new regression failed before the change; all shared UI tests pass afterward, including0.7.0 installed/0.8.0 undownloaded, data-only import, three stale completion actions, explicit install/play separation and existing tour persistence.
+
+Windows full launcher build -Test passes70.94s, including116 updater checks and the complete shared UI/appearance/download/recovery/settings suites. The same sourcef08c7cada builds and tests on the Mac Mini:27 native regression groups and87 shared UI groups pass. Native Linux x64 also builds and passes27 native regression groups plus89 shared UI groups. Windows/Linux x64/Linux ARM64 launcher CI is green; hosted Mac CI remains queued amid GitHub ARM64 capacity constraints. The native Mac source archive SHA-256 is872cebbde6c9ff15da6898b40e6f48aab29b78a44713ae55c7ed14e3ba07430e, with an exact shallow Git metadata handoff preservingf08c7cada and clean source status. Linux uses a separate D: archive/metadata validation copy because a Windows linked worktree gitdir cannot be resolved by native Linux Git. Local LFS passthrough is confined to the validation copies; no private assets were transferred. The actual WPF ready card was rendered with Georgia and checked for complete text and button layout: launcher-ready-card.png. Evidence: launcher-final-windows/mac/linux.log. No installed launcher, personal maps, saves or settings were modified. The original regression-only CI evidence below is historical and does not establish this new implementation's native acceptance.
+
+## 2026-11-28 - Console/focus integration and Home status overlap
+
+Recovered the complete previously staged console/focus change from the missing
+Launcher Redesign worktree's retained Git index. The original index/branch and
+other active checkouts were preserved. Integrated onto current main c1a5d828a in
+feature/launcher-console-focus-status; newer Home Update now/Play current version,
+launcher1.8.1 and Linux ARM64 changes remain intact. Earlier November26 evidence
+below describes the original task snapshot, not today's integration build.
+
+The reported Home overlap came from an absolute texture-status bottom offset
+intersecting the game-status line. Shared HomeStatusPage now lays out game status,
+texture status and progress in measured rows on WPF/Avalonia. Real Home previews
+at1184/940 widths were inspected with the reported text. Shared regression checks
+assert non-overlap with long messages at300/536/780 logical widths. Updated the
+existing appearance test to find the new selectable ConsoleOutput adapter.
+Windows full -Test passes121.86s; initial PR628 CI passes Windows, Mac ARM64,
+Linux x64/ARM64, combined package and PR validation. A later README-only main
+merge retains identical launcher/test bytes and both status entries; the updated
+PR runs fresh validation. Python shared-theme/focus propagation passes4 cases. No game data or preferences
+were changed; publication/version updates are outside this source integration.
+
+## 2026-11-26 - Console severity colors and dropdown focus (local)
+
+Uncommitted feature/console-severity-colors, based on eec4cb2bf. Shared severity
+classification colors selectable console lines by importance on WPF/Avalonia;
+original logs and stream tags stay intact. Dropdowns and disclosure headers use
+keyboard-only focus cues, avoiding persistent mouse-focus boxes.
+
+Windows x64/.NET Framework4.8 app/test compilation passes. Standalone shared
+ConsolePresentation checks pass explicit levels on both pipes, zero/positive
+failure counters, distinct rich runs, original UTF8/newlines and read-only/clear.
+WPF screenshot of the real Console page was inspected. Appearance tests pass
+button/dropdown/disclosure focus guards, then stop at the existing download guard
+because an unrelated game process is running. Full Windows -Test remains blocked
+by that session; no unrelated processes were stopped. Local logs are
+build/integration-notes/console-{windows,focus,linux}.log.
+
+Linux/WSL Ubuntu24.04 x64/.NET8/Avalonia11.3.22 passes69 shared UI groups and
+package install/corruption/repair/helper-restart preservation checks. Native Mac
+ARM64/.NET8/Avalonia11.3.22 compiles/signs and passes67 shared UI groups. Both
+native hosts pass60 page/size renders at1x including the console, settings draft
+retention and animation cancellation. Mac package lifecycle was not rerun;
+physical Deck, Retina/multi-monitor and physical controller acceptance are not
+claimed. Existing isolated native fixtures were updated only after baseline
+checks of affected compiled files. No version bump, push, merge or release.
+## Borderless README downloads
+
+The platform download table is replaced with centered inline links, removing
+GitHub's cell borders around the Windows/Mac/Linux choices. Existing compact
+navy SVG buttons and all six platform/download/source destinations are retained.
+Platform requirements and Linux installer/manual ZIP/ARM64 game notes remain
+visible below the buttons. Structural/link checks, context and whitespace
+checks pass. Documentation-only layout; no runtime build required.
+
+## Compact README platform buttons
+
+README download buttons are196x40 navy SVGs with pale-blue platform icons and
+clear labels. Direct download destinations remain unchanged. A local browser
+render of all three at their actual size was visually inspected on white and
+GitHub-dark backgrounds; labels/icons/arrows fit without clipping. SVG XML,
+self-contained asset checks, link preservation, whitespace and context checks
+pass. Documentation artwork only; no launcher/game build required.
+
+## Launcher1.8.1 release preparation
+
+Launcher-only patch release for merged PR625: Home offers Update now for a newer
+compatible game on the installed/selected channel, with explicit Play current
+version and preserved busy/Playing/download guards. Game stays0.7.2. Versioned
+Before/Now notes reviewed; public1.8.0 remains immutable. Windows maintained
+build-launcher.ps1 -Test -RequireArtwork passes, including full updater/sharedUI,
+settings, sessions and maintenance checks. Python launcher-publication/Linux
+installer tests pass68 tests and23 subtests. Context and whitespace checks pass.
+Four-platform candidate CI/package checks and main integration are still required;
+source preparation is not publication. Physical Deck acceptance is not claimed.
 
 ## README launcher1.8.0 preview refresh
 
@@ -48913,3 +49004,36 @@ limitless/mapmaker-canvas and made the count follow that fixed table. All seven
 Node tests pass, including denial of arbitrary/private paths and existing byte/
 redirect caps. No CI gate or security bound disabled. Launcher release1.8.2 is
 being integrated separately against main to preserve newer launcher fixes.
+
+## Launcher1.8.2 publication preparation (2026-11-30)
+
+User requested publishing Windows/Mac/Linux automatic checks and updating the
+existing D: copy while preserving all maps, saves and settings. Version1.8.2
+was unused in the release catalog. release/launcher-1.8.2 starts from main
+bf03b3d82. A scoped three-way patch brings launcher/launcher-test changes from
+PR633's lineage; it does not merge the experimental game branch or move its
+published tag/assets. Main's Home update/current-Play behavior, console colors,
+focus fixes and status-row layout are preserved. Overlapping native UI guards
+and tests were combined. Launcher version is numeric1.8.2; reviewed notes cover
+auto checks, MapMaker map/music UI and additional launcher changes since1.8.1.
+
+Windows candidate build/test passed in62.56seconds, including the real HTTP
+automatic-discovery case and current main's UI contracts. Official four-platform
+CI must pass before main integration/publication; this is not a published build.
+Root D: game's current version/channel and every personal file will be measured
+at installation time, backed up and reverified after a launcher-only update.
+
+PR633 itself is still separate against feature/mapmaker-upstream. Its Scope
+failure came from an obsolete five-topic context-reader allowlist rejecting
+that branch's supported seven-topic manifest. The targeted fix explicitly
+admits limitless/mapmaker-canvas without loosening path/size/redirect guards;
+all seven Node tests pass. That branch is being revalidated rather than bypassed.
+
+Release-branch CI found an unrelated assertion carried from the experimental
+native game helper: test_native_mac_launcher.py expected TSFP_MUSIC_DIR from a
+Python game environment adapter that this launcher-only port deliberately does
+not change. Restored that file to current main, retaining its original tests;
+launcher music routing remains covered by the shared C# launcher tests. No game
+helper or CI gate was changed. The source-only release now excludes all such
+portable-game packaging/helper test additions. Native/Windows release packages
+are rebuilt and revalidated from the resulting commit.
