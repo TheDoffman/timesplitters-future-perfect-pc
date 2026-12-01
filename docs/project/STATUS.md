@@ -1,8 +1,10 @@
-## Offline data-only setup regression (2026-12-01)
+## Offline setup completion and installed version (2026-12-01)
 
-`fix/launcher-offline-setup` from main10dfdc63 adds a shared UI regression for a data import while offline without a runtime, retry, network recovery, and download requests that have not installed a game. Current production logic passes; no production fix or reproduction of the tester's report is claimed. An older runtime in the installation could affect the report and has not been confirmed.
+Draft PR637 now includes production repairs. The user confirmed the report involved an older installed game: the generic ready card did not identify that version, making it appear that undownloaded0.8.0 was ready. Both hosts now pass the actual installed tag to the shared card. It names that tag, offers Play installed and explains separate update downloads. Offline play of an existing game remains available.
 
-Windows launcher build `-Test` passes in77.54s, including116 updater checks, the shared UI suite with the new offline case,29 download/recovery,13 game-version,15 startup,30 news,57 settings and20 maintenance checks. Disposable output D:/CodexValidation/launcher-offline-setup/windows; no installed launcher, personal data or game files were used or modified. CI run46586812228 at cdb31f571 passes Windows x64, Apple Silicon Mac and Linux x64/ARM64 launcher builds and their shared UI suites, complete package validation and PR validation. These checks confirm the existing setup behavior; the tester report remains unconfirmed.
+Independent stale-state coverage also demonstrated that host-ready booleans could show completion when launch files were absent. The card now checks actual runtime files and rechecks Play, Finish and Explore. Missing/removed runtime returns to Install and preserves pending setup. The new regression failed before the change; all shared UI tests pass afterward, including0.7.0 installed/0.8.0 undownloaded, data-only import, three stale completion actions, explicit install/play separation and existing tour persistence.
+
+Windows full launcher build -Test passes70.94s, including116 updater checks and the complete shared UI/appearance/download/recovery/settings suites. Native Mac/Linux x64/ARM64 CI remains pending for this follow-up. No installed launcher, personal maps, saves or settings were modified. The original regression-only CI evidence below is historical and does not establish this new implementation's native acceptance.
 
 ## 2026-11-28 - Console/focus integration and Home status overlap
 

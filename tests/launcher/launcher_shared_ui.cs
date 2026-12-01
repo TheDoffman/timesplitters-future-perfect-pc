@@ -19,6 +19,11 @@ using Element = System.Windows.FrameworkElement;
 public static class LauncherSharedUiChecks
 {
     static int passed;
+    static void SetupRuntime(string folder)
+    {
+        Core.Write(Core.PathIn(folder,LauncherPlatform.GamePath(folder)),"inert setup-presence fixture");
+        Core.Write(Core.PathIn(folder,LauncherPlatform.LaunchScript),"inert setup-launch fixture");
+    }
     static void Need(bool value,string message){if(!value)throw new Exception(message);}
     static void Test(string name,Action action){action();passed++;Console.WriteLine("PASS shared UI: "+name);}
     static void Click(Button button){button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));}
@@ -188,6 +193,29 @@ public static class LauncherSharedUiChecks
                 Need(File.ReadAllText(personal)=="keep my settings","Tutorial changed personal settings");
                 string preview=Path.Combine(root,"tutorial-render");Directory.CreateDirectory(preview);var render=new LauncherTutorialPage(preview,false,false);render.Open();render.Dismiss();Need(!File.Exists(Core.PathIn(preview,".launcher/tutorial.json")),"Render-only tutorial wrote a preference");
             });
+            Test("offline setup names the installed version rather than an undownloaded update",()=>{
+                string folder=Path.Combine(root,"offline-installed-version");SetupRuntime(folder);
+                var page=new LauncherTutorialPage(folder,false,false);var requests=new List<string>();page.SetupRequested+=requests.Add;
+                page.UpdateSetup(true,true,true,false,"Update v0.8.0 has not downloaded","v0.7.0");page.Open();Click(page.Next);
+                string copy=String.Join("\n",All(page.View).OfType<TextBlock>().Select(t=>t.Text));
+                Need(page.Index==3&&copy.Contains("v0.7.0")&&!copy.Contains("v0.8.0"),"Setup advertised the undownloaded version");
+                Need(copy.Contains("separate download")&&Convert.ToString(page.Next.Content)=="Play installed","Offline setup confused Play with an update");
+                Click(page.Next);Need(requests.SequenceEqual(new[]{"play"})&&!page.IsOpen,"Playing the installed version attempted installation");
+            });
+            Test("setup rejects absent runtime and rechecks Play, Finish and Explore",()=>{
+                foreach(string action in new[]{"play","finish","explore"}) {
+                    string folder=Path.Combine(root,"stale-ready-"+action);var page=new LauncherTutorialPage(folder,false);
+                    var requests=new List<string>();page.SetupRequested+=requests.Add;
+                    page.UpdateSetup(true,true,true,false,"Offline with stale host readiness");page.Open();Click(page.Next);
+                    Need(page.Index==1&&requests.Count==0,"Missing runtime displayed the ready completion card");
+                    SetupRuntime(folder);page.UpdateSetup(true,true,true,false,"Ready");
+                    Need(page.Index==3,"Present runtime did not complete setup");
+                    File.Delete(Core.PathIn(folder,LauncherPlatform.GamePath(folder)));
+                    Click(action=="play"?page.Next:action=="finish"?page.Skip:page.Explore);
+                    Need(page.IsSetup&&page.IsOpen&&page.Index==1&&requests.Count==0,"Stale "+action+" completed setup without runtime");
+                    Need(Object.Equals(Json.Object(File.ReadAllText(Core.PathIn(folder,".launcher/tutorial.json")))["setupPending"],true),"Failed completion marked setup finished");
+                }
+            });
             Test("offline data import cannot complete setup before the runtime is installed",()=>{
                 var page=new LauncherTutorialPage(Path.Combine(root,"offline-data-only"),false,false);
                 var requests=new List<string>();page.SetupRequested+=requests.Add;
@@ -202,14 +230,14 @@ public static class LauncherSharedUiChecks
                 Click(page.Next);Need(page.Index==1&&requests.Count==2,"Requesting download implied installation success");
                 page.UpdateSetup(false,true,true,false,"Imported data, runtime still absent");
                 Need(page.Index==1,"Data readiness alone implied an installed runtime");
-                page.UpdateSetup(true,true,true,false,"Runtime installed and data validated");
+                SetupRuntime(Path.Combine(root,"offline-data-only"));page.UpdateSetup(true,true,true,false,"Runtime installed and data validated");
                 Need(page.Index==3&&requests.Count==2,"Completed installation did not reach explicit Play");
             });
             Test("guided setup follows installed state, resumes handoff and only requests explicit actions",()=>{
                 string folder=Path.Combine(root,"guided-setup");Directory.CreateDirectory(folder);var page=new LauncherTutorialPage(folder,false);var requests=new List<string>();page.SetupRequested+=requests.Add;
                 page.UpdateSetup(false,false,false,true,"Release available");page.Open();Need(page.IsSetup&&page.Index==0,"New player did not get setup invitation");
                 Click(page.Next);Need(page.Index==1&&requests.Count==0,"Beginning setup started a download automatically");Click(page.Next);Need(requests.SequenceEqual(new[]{"install"}),"Install did not use its explicit action");
-                var resumed=new LauncherTutorialPage(folder,false);resumed.UpdateSetup(true,false,false,false,"Install finished");resumed.Open();Need(resumed.IsSetup&&resumed.Index==2,"Installer handoff lost setup or repeated welcome");
+                SetupRuntime(folder);var resumed=new LauncherTutorialPage(folder,false);resumed.UpdateSetup(true,false,false,false,"Install finished");resumed.Open();Need(resumed.IsSetup&&resumed.Index==2,"Installer handoff lost setup or repeated welcome");
                 resumed.SetupRequested+=requests.Add;Click(resumed.Next);Click(resumed.Back);Need(requests.Skip(1).SequenceEqual(new[]{"iso","folder"}),"Data sources did not route separately");Need(resumed.Index==2,"Cancelled picker advanced setup");
                 resumed.UpdateSetup(true,false,false,false,"Wrong game version");Need(resumed.Index==2,"Import failure claimed success");
                 resumed.UpdateSetup(true,false,true,false,"Existing data needs attention");Need(Convert.ToString(resumed.Next.Content)=="Review data"&&!resumed.Back.IsEnabled,"Existing data was offered destructive reimport");
@@ -224,7 +252,7 @@ public static class LauncherSharedUiChecks
                 string folder=Path.Combine(root,"setup-explore");var page=new LauncherTutorialPage(folder,false);int commands=0,closed=0;page.SetupRequested+=action=>commands++;page.Closed+=()=>closed++;
                 page.UpdateSetup(false,false,false,true,"");page.Open();Click(page.Explore);Need(page.IsSetup&&page.Index==0,"Explore bypassed incomplete setup");
                 Click(page.Next);Click(page.Explore);Need(page.IsSetup&&page.Index==1,"Explore skipped installation");
-                page.UpdateSetup(true,true,true,false,"Ready");Need(page.Index==3,"Ready step missing");Click(page.Explore);
+                SetupRuntime(folder);page.UpdateSetup(true,true,true,false,"Ready");Need(page.Index==3,"Ready step missing");Click(page.Explore);
                 Need(page.IsOpen&&!page.IsSetup&&page.Index==1&&commands==0&&closed==0,"Explore closed setup or launched a command");
                 Need(Find<TextBlock>(page.View,"TutorialTitle").Text=="Jump back into the game","Explore kept the new-install instructions");
                 page.UpdateSetup(true,true,true,false,"Ready");Need(page.Index==1,"Host refresh reset the optional tour");
@@ -265,7 +293,7 @@ public static class LauncherSharedUiChecks
             });
 #endif
             Test("same-session replay after setup opens the overview",()=>{
-                var page=new LauncherTutorialPage(Path.Combine(root,"setup-replay"),false,false);page.UpdateSetup(true,true,true,false,"Ready");page.Open();Click(page.Next);Click(page.Skip);page.Open();Need(!page.IsSetup&&page.Index==0,"Replay returned to setup after Finish");Click(page.Next);Need(Find<TextBlock>(page.View,"TutorialTitle").Text=="Jump back into the game","Replay kept install instructions");
+                SetupRuntime(Path.Combine(root,"setup-replay"));var page=new LauncherTutorialPage(Path.Combine(root,"setup-replay"),false,false);page.UpdateSetup(true,true,true,false,"Ready");page.Open();Click(page.Next);Click(page.Skip);page.Open();Need(!page.IsSetup&&page.Index==0,"Replay returned to setup after Finish");Click(page.Next);Need(Find<TextBlock>(page.View,"TutorialTitle").Text=="Jump back into the game","Replay kept install instructions");
             });
             Test("shared version menu keeps comparison, markers and offline guards",()=>{
                 var stable=new Release {Tag="v1.0.0",Channel="stable"};var beta=new Release {Tag="v1.1.0-beta.1",Channel="beta"};var menu=new GameVersionMenuPage();Release selected=null;menu.Selected+=value=>selected=value;

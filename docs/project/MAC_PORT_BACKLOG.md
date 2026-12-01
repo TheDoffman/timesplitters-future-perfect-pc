@@ -1,3 +1,7 @@
+## Offline setup and installed-version completion (2026-12-01)
+
+**Implemented; native validation pending.** Draft PR637 uses the same tutorial on WPF and Avalonia. Both hosts pass the actual installed tag; completion names the installed game and explains separate update downloads. LauncherPlatform.SetupRuntimeExists uses existing host launch paths, and the shared card checks actual files before readiness and at Play/Finish/Explore. Windows full -Test passes70.94s. Shared tests cover the older-installed offline report, absent/removed runtime and unchanged setup persistence. No OS adapter work, data migration or settings change is required; native Mac/Linux x64/ARM64 CI follows this commit. See STATUS and launcher-appearance.md.
+
 ## Shared Home status row integration (2026-11-28)
 
 **Implemented; host checks follow the associated PR.** HomeStatusPage rehosts

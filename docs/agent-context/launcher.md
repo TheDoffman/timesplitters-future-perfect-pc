@@ -1,4 +1,4 @@
-[Appearance and setup checks](launcher-appearance.md): shared palette, focus, package preservation and offline data-only setup regression.
+[Appearance and setup checks](launcher-appearance.md): shared palette, focus, package preservation, actual-runtime readiness and installed-version completion.
 
 [Release notes](../release/release-notes.md): `release_notes.py` requires versioned
 Before/Now prose for game preparation and launcher dispatch/publication. All posts

@@ -344,6 +344,10 @@ passing them validates existing Avalonia behavior, not the new Windows layout.
 Actual Mac execution, native visual adaptation and physical scaling acceptance
 remain separate release checks. See STATUS and MAC_PORT_BACKLOG.
 
-## Offline setup regression (2026-12-01)
+## Offline setup and installed-version completion (2026-12-01)
 
-The shared UI regression now covers imported data with an absent runtime while offline, retry without progress, reconnect/discovery without installation, a download request without completion, and readiness only after actual installation status. Existing production SetupIndex already gates data readiness behind runtime installation. The tester report has not yet been reproduced in this source; whether an older runtime was present remains unknown. This is regression coverage, not a claimed production fix.
+The tester confirmed an older runtime was installed: offline play was valid, but generic completion copy obscured which version would launch. Both appearance hosts now pass the installed game tag to the shared tutorial; the ready card names that tag, labels the action Play installed, and explains that updates require a separate download. It does not use the selected release/catalog tag as installed state. Existing offline Play remains available; no automatic download or channel switch is added.
+
+The card independently checks actual runtime files through LauncherPlatform.SetupRuntimeExists. Packaged Windows requires the executable and Launch.ps1; native hosts use their normal GamePath, including checkout paths. UpdateSetup normalizes supplied readiness against file presence. Play, Finish and Explore recheck at the action edge, returning to Install if files vanished after refresh without marking setup complete. This is a demonstrated stale-state guard, not a claim that the tester had no runtime.
+
+Shared WPF/Avalonia tests cover data-only import, false/stale host readiness, a present inert runtime, removal between render and each completion action, retained pending markers, installed0.7.0 versus undownloaded0.8.0 copy, and playing the existing version without an install request. The absent-runtime regression compiles and fails against the earlier implementation. Windows full build -Test passes; native CI evidence is recorded in STATUS.
