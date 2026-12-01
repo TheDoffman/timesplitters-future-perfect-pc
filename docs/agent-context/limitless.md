@@ -1,4 +1,4 @@
-[UI repairs](controls-options.md#mapmaker-reported-ui-repairs-2026-12-01). [Portable test contracts](controls-options.md#portable-mutation-and-route-fixtures-2026-12-01). [Picker viewport](mapmaker-canvas.md#tile-picker-viewport-repair-2026-12-01).
+[UI repairs](controls-options.md#mapmaker-reported-ui-repairs-2026-12-01). [Portable fixtures](mapmaker-report-fixture.md). [Picker viewport](mapmaker-canvas.md#tile-picker-viewport-repair-2026-12-01).
 
 # MapMaker extensions from TimeSplitters 3 Limitless
 

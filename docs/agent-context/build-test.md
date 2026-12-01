@@ -1037,4 +1037,4 @@ Coronas: [tests](hud-sizing.md#world-light-coronas).
 
 [Linux installer and CPU selection](linux-launcher-architecture.md).
 
-[Package/MapMaker fixtures](build-test-details.md#mapmaker-release-fixtures).
+[MapMaker fixture portability](mapmaker-report-fixture.md).
