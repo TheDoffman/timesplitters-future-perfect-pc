@@ -130,10 +130,14 @@ void pc_display_mapmaker_shortcuts(void (*original)(void))
     static const char tokens[]={'2','1','4','3'};
     for(unsigned button=0;button<4;button++)for(unsigned slot=0;slot<4;slot++) {
         uint32_t entry=menu+0x128u+slot*16u;
-        if(WORD_AT(entry)!=button || (!root && WORD_AT(entry+8u)!=0u) || !WORD_AT(entry+4u))continue;
-        /* Zoom briefly disables root Select. Retain its row and geometry,
-         * using the native disabled tint, without changing action eligibility. */
-        uint32_t colour=WORD_AT(entry+8u)?0x5f5f5f3fu:0x7f7f7f7fu;
+        uint32_t action=WORD_AT(entry);
+        /* Root zoom invalidates the first (Select) action ID while retaining
+         * its caption. Show that authored caption as disabled; never enable
+         * the native action or borrow a caption from another menu. */
+        int suspended=root && slot==0u && action==UINT32_MAX;
+        if(suspended)action=0u;
+        if(action!=button || (!root && WORD_AT(entry+8u)!=0u) || !WORD_AT(entry+4u))continue;
+        uint32_t colour=suspended || WORD_AT(entry+8u)?0x5f5f5f3fu:0x7f7f7f7fu;
         /* Footer captions are already resolved guest strings, not language
          * table IDs. Passing their addresses through3D7B0 indexes past it. */
         uint32_t caption=WORD_AT(entry+4u);

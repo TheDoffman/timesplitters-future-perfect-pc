@@ -164,6 +164,16 @@ int main(void)
     CHECK(row_colours[2]==0x7f7f7f7fu && row_colours[6]==0x7f7f7f7fu);
     CHECK(WORD_AT(menu+0x128+8)==1); /* painting must not enable native input */
     WORD_AT(menu+0x128+8)=0;
+    /* Actual native zoom invalidates Select's action ID, keeping its caption. */
+    WORD_AT(menu+0x128)=UINT32_MAX;draws=0;g_esp=0x4000;
+    pc_display_mapmaker_shortcuts(original);
+    CHECK(draws==9 && panel_top==enabled_top);
+    CHECK(!strcmp(rows[1],"Left click: Action 0") && !strcmp(rows[5],"[E]  Action 0"));
+    CHECK(row_colours[1]==0x5f5f5f3fu && row_colours[5]==0x5f5f5f3fu);
+    CHECK(WORD_AT(menu+0x128)==UINT32_MAX);
+    WORD_AT(menu+0x178)=0x9000;draws=0;g_esp=0x4000;
+    pc_display_mapmaker_shortcuts(original);CHECK(draws==6); /* submenu cannot borrow Select */
+    WORD_AT(menu+0x178)=0;WORD_AT(menu+0x128)=0;
     WORD_AT(0x325c)=0x02000000;draws=0;g_esp=0x4000;
     pc_display_mapmaker_shortcuts(original);
     CHECK(draws==5 && !strcmp(rows[0],"KEYBOARD") && !strcmp(rows[1],"[E]  Action 0"));
