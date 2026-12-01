@@ -1,6 +1,4 @@
-[Offline setup report](launcher-appearance.md#offline-setup-regression-2026-12-01): data-only installation remains incomplete; no production fix claimed.
-
-[Appearance and console](launcher-appearance.md): Home status rows, console colors, pointer focus and shared/native checks.
+[Appearance and setup checks](launcher-appearance.md): shared palette, focus, package preservation and offline data-only setup regression.
 
 [Release notes](../release/release-notes.md): `release_notes.py` requires versioned
 Before/Now prose for game preparation and launcher dispatch/publication. All posts
