@@ -1,3 +1,5 @@
+Launcher1.8.3 preparation: installed-version setup copy and actual launch-file rechecks use the existing shared tutorial on all hosts. Version/assembly metadata and player notes advance together; the official four-platform publisher must verify22 assets before Latest. Game versions and named Preview tracks remain independent. See `../release/notes/launcher-v1.8.3.md` and `../release/launcher-releases.md`.
+
 [Appearance and setup checks](launcher-appearance.md): shared palette, focus, package preservation, actual-runtime readiness and installed-version completion.
 
 [Release notes](../release/release-notes.md): `release_notes.py` requires versioned

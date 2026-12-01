@@ -1,3 +1,7 @@
+## Launcher1.8.3 publication preparation (2026-12-01)
+
+User requested a new launcher and replacement current MapMaker Preview for Windows/Mac/Linux. Launcher1.8.3 advances shared version/assembly metadata and includes the verified offline setup fixes. Player notes were written and checked against the launcher-v1.8.2 source range. The official22-asset four-platform workflow remains the publication route; preparation is not publication. Required checks will run on this exact versioned source. The Stable game remains0.7.2.
+
 ## Offline setup completion and installed version (2026-12-01)
 
 Draft PR637 now includes production repairs. The user confirmed the report involved an older installed game: the generic ready card did not identify that version, making it appear that undownloaded0.8.0 was ready. Both hosts now pass the actual installed tag to the shared card. It names that tag, offers Play installed and explains separate update downloads. Offline play of an existing game remains available.

@@ -1,3 +1,7 @@
+## Launcher1.8.3 preparation (2026-12-01)
+
+The next Stable launcher is1.8.3. It names the installed game on offline setup completion and rechecks actual runtime files before finishing setup. The reviewed player notes are `notes/launcher-v1.8.3.md`. This supersedes the previous next-version selection below;1.8.2 is already published. Publication must use the four-platform workflow from the merged default-branch source and verify all22 assets before making the release Latest. The Stable game and Preview > MapMaker remain separate.
+
 # One launcher release for Windows, Mac and Linux
 
 The next Stable launcher is **1.8.2**, selected for publication on2026-11-30.
