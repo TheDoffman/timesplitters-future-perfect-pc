@@ -85,12 +85,16 @@ void pc_display_mapmaker_shortcuts(void (*original)(void))
 {
     uint32_t frame=g_esp;
     if(!guest_writable(frame,4) || WORD_AT(0x0079094Cu)!=102u) {original();return;}
-    /* 30B480 takes no arguments. Like the original painter, resolve the live
-     * menu through774B0; frame+4 belongs to its caller and can be a parent or
-     * a changing scroll temporary. Never use it as the help panel's owner. */
-    extern void sub_000774B0(void);
+    /* 30B480 takes no arguments. Frame+4 is a caller local, not a menu.
+     * Controller hints use774B0's nearest type1 owner. Keyboard help needs
+     *77470's actual leaf, including type0 tile pickers and sky dropdowns. */
+    extern void sub_000774B0(void),sub_00077470(void);
     GuestRegisters owner_registers;save_registers(&owner_registers);
-    uint32_t menu=guest_call(sub_000774B0,0);
+    int keyboard_input=pc_prompts_keyboard_active();
+    uint32_t player=WORD_AT(0x007BA9E0u),menu=0;
+    if(keyboard_input && player<4u)
+        menu=guest_call(sub_00077470,1,WORD_AT(0x007BA26Cu+player*0x1E0u));
+    else if(!keyboard_input)menu=guest_call(sub_000774B0,0);
     restore_registers(&owner_registers);
     if(!guest_writable(menu,0x23c) || (WORD_AT(menu+0x218u)&0x10u)) {original();return;}
     if(!pc_prompts_keyboard_active()) {

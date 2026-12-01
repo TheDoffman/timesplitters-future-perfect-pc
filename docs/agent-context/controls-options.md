@@ -422,7 +422,7 @@ Host and live acceptance are recorded in STATUS.
 
 ## MapMaker reported UI repairs (2026-12-01)
 
-30B480 has no menu argument: the shortcut panel now resolves its owner through the original774B0 getter with guest registers restored. Caller stack locals must not identify the owner. A root editor has neither rows nor a child; short dropdowns are menus too. Corner placement checks the live parent chain (+2C, validated by parent+170); if both corners intersect dialogs, help stays hidden until space returns. Tests poison caller locals and cover a small dropdown over a larger pause menu.
+30B480 has no menu argument: keyboard help resolves the actual leaf with77470 from the player menu root; controller hints retain774B0's nearest type1 owner. Guest registers are restored. Type0 pickers/dropdowns must not borrow their parent's actions or bounds. Caller stack locals must not identify the owner. A root editor has neither rows nor a child; short dropdowns are menus too. Corner placement checks the live parent chain (+2C, validated by parent+170); if both corners intersect dialogs, help stays hidden until space returns. Tests poison caller locals and cover a small dropdown over a larger pause menu.
 
 2655 wraps81C60 and suppresses only console-pointer sprites from30D033/30D079 while keyboard/mouse owns prompts and desktop mouse is enabled. Controller, disabled mouse, other scenes/callers and30CF60 coordinate readout remain native. Type6 numeric spinner arrows through72690 keep their centres/interaction rectangles and cap oversized art to12x12 in scene102; other row types/scenes/callers retain native sizing. Existing prompt and menu-mouse fixtures cover these policies on production source. Physical cursor/visual acceptance remains required.
 

@@ -121,3 +121,5 @@ already-expanded matrices; cutscene/decal/FOV regressions protect other cameras.
 ## Tile picker viewport repair (2026-12-01)
 
 The tile picker uses descriptor52DDFC (tick316920/draw316B30), not the two root-HUD callers. `mapmaker_canvas_picker_rect` temporarily maps its world viewport and clip X coordinates to640 and restores its180x135 model fit. The right-half centre is recomputed from the current logical width on every draw, so a cached640-wide preview survives resizing. Other descriptors, inactive canvas and4:3 remain native. The same preview scope flushes and restores all eight viewport words and the projection. `test_mapmaker_canvas.py` covers stale picker coordinates at853/913/1280 logical widths, model size, clip, restoration and unrelated descriptors. Live acceptance is separate.
+
+316B30(menu) tail-forwards its verified argument to32DBA0, so the picker scope validates that argument directly. The controller-owner getter774B0 deliberately skips this type0 picker. ARM widget restoration permits floating-point round-trip differences in owned X fields (measured7.63e-6 logical units); metadata, phase/timers and inactive calls remain bit-exact.
