@@ -1,3 +1,46 @@
+## Online Story Scotland pickup and gate scene (2026-11-30)
+
+Local/uncommitted on online-story-coop, base31b7ac902. Windows x64 supported
+MSVC14.42/WindowsSDK10.0.22621, SDL3.4.16 and D3D11; build/native build tests
+pass. Complete patch stack verified with zero runtime file updates. Release executable SHA256
+8e9bbca0db27f1909d61f8f42de85138b1a17c7b649b20fbcc04439e9a33dc9e.
+Original US XBE hash verified. Gameplay uses isolated Test Lab copies, separate
+input/display/runtime settings and the current Story > Online > Online >
+Matches Available flow with production private HTTPS/UDP transport over loopback.
+Personal saves/settings and the canonical unlocked fixture are preserved.
+
+The user's read-only demonstration captured the post-checkpoint failure for
+NPC-dropped weapon48/runtimeID457: guest contact did not grant it; subsequent
+host contact did. IDs matched, excluding the earlier identity hypothesis.
+The first successful pickup occurred before recording, as reported by the user.
+Manual window-grab images were frozen and are not used as visual evidence.
+Native34FF30 removes pickup callback3 while the gun is physical. The guest now
+restores C1850/callback3 and removes the physical callback when the host reports
+landing, matching native34E260 rather than removing only its rigid body.
+Final Normal-difficulty two-client acceptance passes: the unclaimed landed
+NPC K-SMG (weapon48, runtimeID447, source5) at47.447,-27.697,11.225 had native
+C1850 pickup callback, no physical body/callback and no accepted picker. The
+guest approached from40.182,9.569 to46.213,10.940 and acquired48/49. The host
+remained at the checkpoint and never acquired48. The test follows the recorded
+walking route and locates the courtyard guard by position because NPC slots
+are recycled. Host Tools God mode is isolated combat setup; movement, firing,
+landing, pickup requests and inventory grants use ordinary gameplay paths.
+
+Gate-camera failure is independently traced to native25C525/25C555 restoring
+Local Story P2's first-person camera after the scene starts. The guest relay
+now recovers that displaced view while the host cue remains active. Two-client
+Scotland checkpoint captures show type17/state256 on both owned views; rendered
+host/guest captures were reviewed and both show the gate scene. Intact cameras
+are not restarted, and host end restores control. The final run passed both
+fixes together through the current Online flow; both child processes exited0
+and disposable partition images/run locks were recycled. Selected pickup and
+gate captures and bounded numeric evidence are retained locally.
+
+Shared regressions:113 passed,2 Mac-host skips; focused drop/constructor/lobby
+checks:7 passed. Native pickup-range contract:1 passed. Python syntax, context
+freshness and whitespace checks pass. Native Mac/Linux Story transport and live
+acceptance remain unverified under MAC-013; no new OS adapter is required.
+
 ## Online Story initial remote aim pose (2026-11-24)
 
 Local/uncommitted on online-story-coop at ccf783ef6. Scotland baseline through

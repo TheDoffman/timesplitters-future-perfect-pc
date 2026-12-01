@@ -3492,6 +3492,15 @@ validation. This version bump alone is not publication evidence.
 
 ### MAC-013 — System Link and Online multiplayer
 
+- **Scotland pickup/gate recovery (2026-11-30, uncommitted):** Shared Story
+  drop replication restores native collection callbacks after a thrown gun
+  lands; the cinematic relay recovers the owned guest camera when Scotland's
+  Local Story P2 warp returns it to first person during the host gate scene.
+  Both use existing guest/runtime interfaces without an additional OS adapter.
+  Windows build and shared regression coverage pass; live acceptance is recorded
+  in [STATUS](STATUS.md). Native Mac/Linux Story transport and corresponding
+  checkpoint pickup/cutscene gameplay acceptance remain **Not started**.
+
 - **Initial remote aim pose (2026-11-24, uncommitted):** Shared
   `src/network/pc_story_aim.inc` initializes the native cached muzzle height for
   each new remote human, avoiding an upward arm pose that slowly settles from

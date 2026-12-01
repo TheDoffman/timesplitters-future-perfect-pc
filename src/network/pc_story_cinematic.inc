@@ -415,7 +415,15 @@ static void story_cine_frame(void)
         restore_registers(&saved);
         if(applied) story_cine_feed_applied=s->feed_serial;
     }
-    if(s->cue_serial && (int32_t)(s->cue_serial-story_cine_cue_applied)>0) {
+    const uint32_t owned_camera=WORD_AT(context+8u);
+    /* Native25C525 returns Scotland's Local Story P2 to first person after
+       the scripted warp: that player watches the shared P1 screen locally.
+       Online guests own a full view. Recover a displaced camera while the
+       host's cue is still active, without restarting an intact camera. */
+    const int displaced=s->active && s->cue_active &&
+        guest_writable(owned_camera,0x270u) && WORD_AT(owned_camera+0x218u)==0u &&
+        story_cine_camera_tag(WORD_AT(owned_camera+0x26cu))!=s->cue_tag;
+    if(s->cue_serial && ((int32_t)(s->cue_serial-story_cine_cue_applied)>0 || displaced)) {
         if(!story_cine_camera(context,(int)s->cue_active,s->cue_tag,s->cue_flags,s->cue_mode)) return;
         story_cine_cue_applied=s->cue_serial;
     } else if(story_cine_was_active && !s->active) {

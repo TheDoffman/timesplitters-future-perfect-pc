@@ -492,7 +492,7 @@ def main():
         # Original359390 resolves type2 references by the FIRST matching ID in
         # the entity pool. Pointer-free replica creation must retain that identity.
         entity_pool=word(0x72F5E8);entity_count=word(0x7B4FAC)
-        identities={};objects=[];bodies=[];attachments=[];entity_types={}
+        identities={};objects=[];bodies=[];attachments=[];entity_types={};pickups=[]
         actor_pool=word(0x7356d8)
         if entity_pool and 0x10000<=entity_pool<0x84000000 and entity_count is not None and 0<=entity_count<=8192:
             raw=(c.c_ubyte*(entity_count*0x2e8))()
@@ -504,6 +504,21 @@ def main():
                     kind,flags=struct.unpack_from('<I4xI',raw,offset+0x20)
                     if not flags&0x80000000:
                         entity_types[str(kind)]=entity_types.get(str(kind),0)+1
+                    if kind==64 and not flags&0x80000000:
+                        address=entity_pool+offset
+                        owner=struct.unpack_from('<I',raw,offset+0x7c)[0]
+                        pickups.append(dict(entity=address,network_id=key,flags=flags,
+                            position=list(struct.unpack_from('<3f',raw,offset+0x64)),
+                            callback=word(address+0x15c),pickup_callback=word(address+0x160),
+                            physics_callback=word(address+0x16c),physics_body=word(address+0x80),
+                            last_picker=word(owner+4),update_owner=word(address+0x78),
+                            bounds_center=list(struct.unpack_from('<3f',raw,offset+0x1a8)),
+                            bounds_radius=list(struct.unpack_from('<3f',raw,offset+0x1c0)),
+                            native_pad=word(owner+0x9c),phase=word(owner+0xc0),
+                            cooldowns=[short(owner+0x50+i*2) for i in range(4)],
+                            type=word(owner+0xc),weapon=word(owner+0x14),
+                            item_flags=word(owner+0x10),state=word(owner+0xa0),
+                            source=word(owner+0xa4),timer=real(owner+0xa8)))
                     if kind==32 and not flags&0x80000000 and len(attachments)<128:
                         owner=struct.unpack_from('<I',raw,offset+0x7c)[0]
                         relative=owner-actor_pool if actor_pool else -1
@@ -535,6 +550,8 @@ def main():
                             model_kind=struct.unpack_from('<H',raw,offset+0x94)[0],
                             script=struct.unpack_from('<I',raw,offset+0x60)[0],network_id=key,
                             position=list(struct.unpack_from('<3f',raw,offset+0x64)),health=health,max_health=maximum))
+        for entry in pickups:
+            entry['lookup_entities']=identities.get(entry['network_id'],[])
         for entry in characters:
             entity=entry['entity'];actor=word(entity+0x7c);model=word(entity+4)
             kind=short(actor+0x48)
@@ -550,7 +567,7 @@ def main():
                 bounds_center=floats(entity+0x1a8,3),bounds_radius=floats(entity+0x1c0,3),
                 lookup_entities=identities.get(entry['network_id'],[]))
         return dict(count=count,sample_limit=64,characters=characters,entity_pool_count=entity_count,
-                    objects=objects,bodies=bodies,attachments=attachments,entity_types=entity_types)
+                    objects=objects,bodies=bodies,attachments=attachments,entity_types=entity_types,pickups=pickups)
     def checkpoint_pad(index,table):
         record=table+index*32;pad=word(record+12)
         # Setup rows hold a pad reference at +12, not XYZ. Resolve the
@@ -625,6 +642,7 @@ def main():
                     health=real(entity+0x1cc) if entity else None,
                     entity_flags=word(entity+0x28) if entity else None,
                     life=[word(actor+0x10+i*4) for i in range(4)],
+                    inventory_state=word(actor+0x44),
                     actor_flags=[word(actor+0x24+i*4) for i in range(3)]))
         contexts=word(0x7B0C48);local_player=None
         if contexts:
@@ -635,6 +653,7 @@ def main():
             local_player=local_player,
             paused=word(pointer)&1 if pointer else 0,mission=word(0x78AD48),
             menu_mode=word(0x78AD2C),network_phase=word(0x76B1A4),role=word(0x76B140),
+            network_replay=word(0x76b16c),network_incoming=word(0x76b170),
             menu_descriptor=descriptor,menu_builder=word(descriptor) if descriptor else None,
             player_slots=sum(bool((word(0x77728c+i*0x124) or 0)&1) for i in range(16)),
             active_mode=word(0x78AD20),network_enabled=word(0x76B108),actor_pool=word(0x7356D8),

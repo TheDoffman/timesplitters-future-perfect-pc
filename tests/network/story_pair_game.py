@@ -64,6 +64,7 @@ def main():
     parser.add_argument('--objective-probe',action='store_true',help='Capture the initial objective popup on every owned Online Story view')
     parser.add_argument('--aim-pose-probe',action='store_true',help='Observe arm-controller state immediately after intro and level reload')
     parser.add_argument('--aim-checkpoint-probe',action='store_true',help='Use the host Tools checkpoint advance to exercise a native checkpoint reload')
+    parser.add_argument('--scotland-checkpoint-probe',action='store_true',help='Check the guest gate camera and landed K-SMG after a native Scotland checkpoint reload')
     parser.add_argument('--role-spawn-probe',action='store_true',help='Check first-mission character roles and original Splitscreen P1/P2 start selection on every peer')
     parser.add_argument('--checkpoint-probe',action='store_true',help='Walk ordinary inputs toward the first checkpoint; stop after checkpoint reload, never complete the level')
     parser.add_argument('--opening-view-probe',action='store_true',help='Check the native upside-down intro camera for every player in mission one')
@@ -85,6 +86,7 @@ def main():
     assert not args.objective_probe or (args.load_probe and args.mission==1 and not args.lobby_only)
     assert not args.aim_pose_probe or (args.load_probe and args.mission==1 and args.restart_probe)
     assert not args.aim_checkpoint_probe or args.aim_pose_probe
+    assert not args.scotland_checkpoint_probe or (args.load_probe and args.mission==1 and args.players==2)
     assert not args.role_spawn_probe or (args.load_probe and not args.lobby_only and args.mission==0)
     assert not args.combat_probe or (args.fire_probe and args.mission==0)
     assert not args.npc_observe_seconds or (args.load_probe and not args.lobby_only)
@@ -142,7 +144,7 @@ def main():
         if args.load_probe:command+=['--pair-load-probe']
         if args.presentation_probe:command+=['--story-presentation-probe']
         if args.objective_probe:command+=['--watch-hud']
-        if args.aim_checkpoint_probe and role=='host':command+=['--enable-developer-tools']
+        if (args.aim_checkpoint_probe or args.scotland_checkpoint_probe) and role=='host':command+=['--enable-developer-tools']
         output=(evidence_root/(role+'-runner.log')).open('wb');streams.append(output)
         child=subprocess.Popen(command,cwd=ROOT,stdout=output,stderr=subprocess.STDOUT,
             creationflags=subprocess.CREATE_NO_WINDOW)
@@ -519,14 +521,25 @@ def main():
                     for role in runs:append(role,label='npc-observe-after',world_probe=True,wait=.2)
                     result['npc_observe_after']=wait_for(lambda:{role:captured(role,'npc-observe-after') for role in runs}
                         if all(captured(role,'npc-observe-after') for role in runs) else None,'Passive NPC observation capture missing')
-                if args.aim_checkpoint_probe:
+                if args.aim_checkpoint_probe or args.scotland_checkpoint_probe:
                     def aim_checkpoint_capture(label,**step):
                         append('host',label=label,world_probe=True,**step)
                         return wait_for(lambda:captured('host',label),'Missing Tools checkpoint capture '+label)
                     aim_checkpoint_capture('aim-tools-open',keys=[112],wait=.4)
                     aim_checkpoint_capture('aim-tools-search',keys=[40]*6+[13],gap=.15,wait=.2)
+                    if args.scotland_checkpoint_probe:
+                        aim_checkpoint_capture('pickup-tools-god-query',keys=list(map(ord,'GOD'))+[13],gap=.12,wait=.2)
+                        aim_checkpoint_capture('pickup-tools-god',keys=[40]*3+[13],gap=.15,wait=.2)
+                        aim_checkpoint_capture('pickup-tools-search',keys=[38]*3+[13]+[8]*3,gap=.15,wait=.2)
                     aim_checkpoint_capture('aim-tools-query',keys=list(map(ord,'CHECKPOINT'))+[13],gap=.15,wait=.2)
                     aim_checkpoint_capture('aim-tools-checkpoint',keys=[40]*3+[13],gap=.15,wait=1)
+                    if args.scotland_checkpoint_probe:
+                        for role in runs:append(role,label='gate-closing',wait=1.25)
+                        result['gate_closing']=wait_for(lambda:{role:captured(role,'gate-closing') for role in runs}
+                            if all(captured(role,'gate-closing') for role in runs) else None,'Missing gate camera captures')
+                        for role,state in result['gate_closing'].items():
+                            view=state['local_player']['story_view']
+                            assert view['state']==256 and view['camera_type']==17,('Gate camera was cancelled',role,view)
                     def aim_checkpoint_ready():
                         states={role:read_json(run/'current.json',{}) for role,run in runs.items()}
                         return states if all(s.get('game_state')==7 and s.get('context_states')==[2]*args.players and
@@ -538,8 +551,14 @@ def main():
                         for role in runs:append(role,label=label,world_probe=True,wait=delay)
                         result[label]=wait_for(lambda:{role:captured(role,label) for role in runs}
                             if all(captured(role,label) for role in runs) else None,'Missing checkpoint aim captures')
-                        result.setdefault('aim_pose_checks',{})[label]=check_aim_start(result[label])
-                if args.restart_probe and not args.aim_checkpoint_probe:
+                        if args.aim_checkpoint_probe:result.setdefault('aim_pose_checks',{})[label]=check_aim_start(result[label])
+                    if args.scotland_checkpoint_probe:
+                        for role in runs:append(role,label='pickup-checkpoint-ready',world_probe=True,wait=.2)
+                        result['pickup_ready']=wait_for(lambda:{role:captured(role,'pickup-checkpoint-ready') for role in runs}
+                            if all(captured(role,'pickup-checkpoint-ready') for role in runs) else None,'Missing checkpoint pickup state')
+                        from scotland_checkpoint_game import collect_landed_smg
+                        result['scotland_pickup']=collect_landed_smg(runs,append,wait_for)
+                if args.restart_probe and not (args.aim_checkpoint_probe or args.scotland_checkpoint_probe):
                     def restart_capture(role,label,**step):
                         append(role,label=label,world_probe=True,**step)
                         return wait_for(lambda:captured(role,label),'Missing restart capture '+label)
@@ -721,6 +740,8 @@ def main():
     assert result['status']==('lobby-controls-passed' if args.lobby_only else 'load-probe-passed' if args.load_probe else 'lobby-precondition-passed'),result
     if args.lobby_only:
         print('PASS: bounded Story lobby controls; REVIEW fresh lobby captures; no gameplay checked.');return
+    if args.scotland_checkpoint_probe:
+        print('PASS: native Scotland checkpoint reload, host/guest gate cameras and guest collection of the landed K-SMG; REVIEW gate-closing and pickup captures.');return
     print('PASS: experimental Story load and actor movement; REVIEW both load-before/after.png; full goal NOT certified.'
           if args.load_probe else 'PASS: two-instance Story lobby precondition; inspect both pair-wait.png captures. Story load/play NOT tested.')
 

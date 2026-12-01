@@ -77,6 +77,7 @@ void sub_0025EAD0(void){marker=33;}void sub_0025EC70(void){marker=34;}
 void sub_000FFDA0(void){marker=35;}void sub_000FFE40(void){marker=36;}
 void sub_000D1EC0(void){marker=137;}
 void sub_000D2DE0(void){marker=138;}
+void sub_000A5CE0(void){marker=139;}
 void sub_000A6F90(void){marker=139;}
 void sub_000EFBD0(void){marker=37;}void sub_00101660(void){marker=38;}
 void sub_000FF420(void){marker=39;}void sub_000FF490(void){marker=40;}
@@ -247,6 +248,7 @@ static uint32_t guest_call(void (*fn)(void),unsigned count,...)
         if(fn==sub_000D4B00) {
             CHECK(count==6 && args[1]==0x180000 && !args[2] && args[3]==4 && args[4]==11 && !args[5]);
             ++cine_begins;WORD_AT(context+0x114)=256;
+            WORD_AT(WORD_AT(context+8)+0x218)=17;WORD_AT(WORD_AT(context+8)+0x26c)=args[1];
         } else {CHECK(count==1 && !WORD_AT(context+0x1580));++cine_ends;WORD_AT(context+0x114)=2;}
         return 0;
     }
@@ -1759,6 +1761,12 @@ int main(void)
         CHECK(cine_begins==1 && WORD_AT(0x1b021c)==0x113 && !WORD_AT(0x190020) && WORD_AT(0x190008)==s.fade[0]);
         CHECK(g_esp==0x1800 && g_eax==123 && WORD_AT(0x7b0c48)==0x6000 && WORD_AT(0x790950)==2 && WORD_AT(0x7b0c7c)==0x6000);
         story_cine_frame();CHECK(cine_begins==1);
+        /* Original Scotland25C525/25C555 resets P2's state and view after the
+           host cue begins. The same serial must recover that displaced view. */
+        WORD_AT(own+0x114)=2;WORD_AT(0x1b0218)=0;WORD_AT(0x1b026c)=0x4dcb10;
+        story_cine_frame();CHECK(cine_begins==2 && WORD_AT(own+0x114)==256);
+        CHECK(WORD_AT(0x1b0218)==17 && WORD_AT(0x1b026c)==0x180000);
+        story_cine_frame();CHECK(cine_begins==2); /* Never restart an intact camera. */
         CHECK(pc_story_network_cinematic_pose(0x74400) && npc_last_pose.clip==42);
         WORD_AT(0x76b140)=1;CHECK(!pc_story_network_cinematic_pose(0x74000));
         CHECK(pc_story_network_cinematic_pose(0x74400));WORD_AT(0x76b140)=0;

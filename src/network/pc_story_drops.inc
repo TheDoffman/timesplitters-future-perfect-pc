@@ -117,7 +117,16 @@ static int story_drop_apply(const StoryDropState *s)
     }
     const uint32_t entity=r->entity,owner=WORD_AT(entity+0x7cu);
     if(!guest_writable(owner,0xd8u) || WORD_AT(owner)!=entity || WORD_AT(owner+0xcu)!=2u) return 0;
-    if(!s->physical.present) pc_rigid_body_remove(entity);
+    if(!s->physical.present) {
+        pc_rigid_body_remove(entity);
+        /* 34FF30 replaces the placed pickup tick with a physics callback.
+           Removing the body alone strands that callback without a body.
+           Restore the same callback pair as native34E260's landed branch. */
+        extern void sub_000A5CE0(void);
+        if(WORD_AT(entity+0x16cu)) guest_call(sub_000A5CE0,3,entity,6u,0u);
+        if(!WORD_AT(owner+4u) && WORD_AT(entity+0x160u)!=0x000c1850u)
+            guest_call(sub_000A5CE0,3,entity,3u,0x000c1850u);
+    }
     WORD_AT(entity+0x230u)=s->id;
     WORD_AT(entity+0x28u)=(WORD_AT(entity+0x28u)&~0x40000000u)|0x63u;
     memcpy((void *)((uintptr_t)(entity+0x64u)+g_xbox_mem_offset),s->position,12u);

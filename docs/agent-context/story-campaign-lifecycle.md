@@ -250,6 +250,45 @@ delivery. Live firing and restart acceptance is recorded separately in STATUS.
 
 ## Regression and live routes
 
+The Windows bounded runner's read-only `world_probe` includes active type64
+pickup entities: native weapon/type, runtime ID and all matching pool entries,
+position/bounds, update owner/callback, native pad, item phase/state/flags,
+source and per-player cooldowns. Human snapshots also expose inventory state;
+network snapshots expose replay/incoming markers. These observations do not
+grant inventory, invoke pickup logic or change checkpoint state. Compare a
+settled post-reload capture with the actual owned body before driving movement;
+the guest can briefly be at its constructor origin before the host pose arrives.
+
+Scotland's post-checkpoint K-SMG failure (2026-11-30) concerns NPC-dropped
+weapon48. The manual demonstration retained matching runtimeID457 on both peers:
+the guest touched the landed gun without receiving it; the host then collected
+it. Original34FF30 removes pickup callback3/C1850 and installs physics
+callback6/34E260. Native34E260's landing branch removes callback6, restores
+callback3, then removes the body. `pc_story_drops.inc` now restores that callback
+pair when the host reports a landed drop; removing only its rigid body stranded
+pickup detection. Native requests, host grants and the accepted-picker field
+remain authoritative. The drop-state fixture covers landing and recovery; the
+original constructor fixture models native callback registration. Observer fields
+include pickup/physics callbacks, body handle and last picker.
+
+Scotland's gate camera uses authored tagCRCM/type17. Original25C525/25C555
+returns Local Story P2 to first person after a scripted warp; the local player
+watches P1's shared scene. `pc_story_cinematic.inc` recovers an online guest's
+displaced first-person view while the same host cue remains active. Intact
+cameras retain their playback position; explicit host end still wins. The lobby
+fixture reproduces that reset with an unchanged cue serial. The current-Online
+route is `story_pair_game.py --load-probe --lobby-controls --mission 1
+--difficulty 1 --scotland-checkpoint-probe --skip-intro`. Measured Windows
+acceptance is in STATUS; fixture passes alone do not establish collection or
+rendered cutscene parity.
+The two-client route enables God mode only through the isolated host Tools UI,
+then uses its native checkpoint advance. `scotland_checkpoint_game.py` follows
+the demonstrated doorway/column path, targets the courtyard guard by position
+(NPC slots recycle), waits for an unclaimed landed weapon48 with callbackC1850,
+and requires guest48/49 with no host48. It never grants inventory or warps a body
+through observation hooks. Gate captures require state256/type17 on both views;
+native camera end and ordinary movement remain part of the same run.
+
 The existing `test_quit_menu.py` Story lobby fixture includes
 `story_campaign_lifecycle.inc`: all13 authored scene IDs times2/3/4 players.
 It executes production checkpoint capture, extra bookmarks, ordered capture

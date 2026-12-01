@@ -25,7 +25,7 @@ void sub_003533F0(void){g_eax=MEM32(0x76b108);g_esp+=4;}
 void sub_000BE860(void){assert(MEM32(g_esp+4)==2 && MEM32(g_esp+8)==25);g_eax=0x65000;g_esp+=4;}
 void sub_000DB2C0(void){g_eax=1825;g_esp+=4;}
 void sub_000A6F90(void){assert(MEM32(g_esp+4)==1825);MEM32(0x72004)=0x74000;MEM32(0x7202c)=123;MEM32(0x72028)=1;g_eax=0x72000;g_esp+=4;}
-void sub_000A5CE0(void){g_esp+=4;}
+void sub_000A5CE0(void){MEM32(MEM32(g_esp+4)+0x154+MEM32(g_esp+8)*4)=MEM32(g_esp+12);g_esp+=4;}
 void sub_0010E110(void){g_esp+=4;}
 void sub_00153B40(void){g_eax=0;g_esp+=4;}
 void sub_000966E0(void){g_esp+=4;}
