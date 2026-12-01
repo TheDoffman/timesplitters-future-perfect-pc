@@ -1,3 +1,5 @@
+[Offline setup report](launcher-appearance.md#offline-setup-regression-2026-12-01): data-only installation remains incomplete; no production fix claimed.
+
 [Appearance and console](launcher-appearance.md): Home status rows, console colors, pointer focus and shared/native checks.
 
 [Release notes](../release/release-notes.md): `release_notes.py` requires versioned

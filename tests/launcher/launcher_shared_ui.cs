@@ -188,6 +188,23 @@ public static class LauncherSharedUiChecks
                 Need(File.ReadAllText(personal)=="keep my settings","Tutorial changed personal settings");
                 string preview=Path.Combine(root,"tutorial-render");Directory.CreateDirectory(preview);var render=new LauncherTutorialPage(preview,false,false);render.Open();render.Dismiss();Need(!File.Exists(Core.PathIn(preview,".launcher/tutorial.json")),"Render-only tutorial wrote a preference");
             });
+            Test("offline data import cannot complete setup before the runtime is installed",()=>{
+                var page=new LauncherTutorialPage(Path.Combine(root,"offline-data-only"),false,false);
+                var requests=new List<string>();page.SetupRequested+=requests.Add;
+                page.UpdateSetup(false,false,true,false,"Offline: runtime download unavailable");
+                page.Open();Click(page.Next);
+                Need(page.IsSetup&&page.Index==1,"Imported data skipped runtime installation");
+                Need(Convert.ToString(page.Next.Content)=="Check again","Offline setup offered Play");
+                Need(!Find<TextBlock>(page.View,"TutorialTitle").Text.Contains("ready to play"),"Data-only installation claimed readiness");
+                Click(page.Next);Need(page.IsOpen&&page.Index==1&&requests.SequenceEqual(new[]{"install"}),"Offline check completed setup");
+                page.UpdateSetup(false,false,true,true,"Release available");
+                Need(page.Index==1&&Convert.ToString(page.Next.Content)=="Install game","Network recovery skipped the actual download");
+                Click(page.Next);Need(page.Index==1&&requests.Count==2,"Requesting download implied installation success");
+                page.UpdateSetup(false,true,true,false,"Imported data, runtime still absent");
+                Need(page.Index==1,"Data readiness alone implied an installed runtime");
+                page.UpdateSetup(true,true,true,false,"Runtime installed and data validated");
+                Need(page.Index==3&&requests.Count==2,"Completed installation did not reach explicit Play");
+            });
             Test("guided setup follows installed state, resumes handoff and only requests explicit actions",()=>{
                 string folder=Path.Combine(root,"guided-setup");Directory.CreateDirectory(folder);var page=new LauncherTutorialPage(folder,false);var requests=new List<string>();page.SetupRequested+=requests.Add;
                 page.UpdateSetup(false,false,false,true,"Release available");page.Open();Need(page.IsSetup&&page.Index==0,"New player did not get setup invitation");

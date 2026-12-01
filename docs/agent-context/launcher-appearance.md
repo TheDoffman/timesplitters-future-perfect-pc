@@ -343,3 +343,7 @@ Python launcher tests remain under `tests/launcher`. Native Linux checks use
 passing them validates existing Avalonia behavior, not the new Windows layout.
 Actual Mac execution, native visual adaptation and physical scaling acceptance
 remain separate release checks. See STATUS and MAC_PORT_BACKLOG.
+
+## Offline setup regression (2026-12-01)
+
+The shared UI regression now covers imported data with an absent runtime while offline, retry without progress, reconnect/discovery without installation, a download request without completion, and readiness only after actual installation status. Existing production SetupIndex already gates data readiness behind runtime installation. The tester report has not yet been reproduced in this source; whether an older runtime was present remains unknown. This is regression coverage, not a claimed production fix.
