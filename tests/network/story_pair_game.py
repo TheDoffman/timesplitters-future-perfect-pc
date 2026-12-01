@@ -62,6 +62,8 @@ def main():
     parser.add_argument('--friendly-probe',action='store_true',help='Aim P1/P2 at P3/P4 through ordinary mouse input and check native friendly targeting')
     parser.add_argument('--health-fade-probe',action='store_true',help='In Scotland, damage the guest with ordinary pistol input and check the native health HUD expires')
     parser.add_argument('--objective-probe',action='store_true',help='Capture the initial objective popup on every owned Online Story view')
+    parser.add_argument('--aim-pose-probe',action='store_true',help='Observe arm-controller state immediately after intro and level reload')
+    parser.add_argument('--aim-checkpoint-probe',action='store_true',help='Use the host Tools checkpoint advance to exercise a native checkpoint reload')
     parser.add_argument('--role-spawn-probe',action='store_true',help='Check first-mission character roles and original Splitscreen P1/P2 start selection on every peer')
     parser.add_argument('--checkpoint-probe',action='store_true',help='Walk ordinary inputs toward the first checkpoint; stop after checkpoint reload, never complete the level')
     parser.add_argument('--opening-view-probe',action='store_true',help='Check the native upside-down intro camera for every player in mission one')
@@ -81,6 +83,8 @@ def main():
     assert not args.friendly_probe or (args.load_probe and args.players==4 and not args.lobby_only)
     assert not args.health_fade_probe or (args.load_probe and args.mission==1 and args.players==2 and not args.lobby_only)
     assert not args.objective_probe or (args.load_probe and args.mission==1 and not args.lobby_only)
+    assert not args.aim_pose_probe or (args.load_probe and args.mission==1 and args.restart_probe)
+    assert not args.aim_checkpoint_probe or args.aim_pose_probe
     assert not args.role_spawn_probe or (args.load_probe and not args.lobby_only and args.mission==0)
     assert not args.combat_probe or (args.fire_probe and args.mission==0)
     assert not args.npc_observe_seconds or (args.load_probe and not args.lobby_only)
@@ -138,6 +142,7 @@ def main():
         if args.load_probe:command+=['--pair-load-probe']
         if args.presentation_probe:command+=['--story-presentation-probe']
         if args.objective_probe:command+=['--watch-hud']
+        if args.aim_checkpoint_probe and role=='host':command+=['--enable-developer-tools']
         output=(evidence_root/(role+'-runner.log')).open('wb');streams.append(output)
         child=subprocess.Popen(command,cwd=ROOT,stdout=output,stderr=subprocess.STDOUT,
             creationflags=subprocess.CREATE_NO_WINDOW)
@@ -161,6 +166,21 @@ def main():
     def captured(role,label):
         return next((r for r in reversed(read_json(runs[role]/'report.json',[]))
                      if r.get('command',{}).get('label')==label),None)
+
+    def check_aim_start(states):
+        checks={}
+        for role,state in states.items():
+            checked=[];scripted=[]
+            for actor in state['actors'][:args.players]:
+                if actor['local_port']!=4294967295:continue
+                if actor['arm_clips'][-1]&1:
+                    scripted.append(actor['slot']);continue # Native full-body/cinematic pose, no aim overlay.
+                assert abs(actor['cached_muzzle_height']-actor['muzzle'][1])<.03,(role,'Remote spawn height still easing from zero',actor)
+                assert abs(actor['look'][1])<1 and abs(actor['arm_controller']['0xbc'])<25,(role,'Remote arms point skyward at neutral look',actor)
+                checked.append(actor['slot'])
+            assert checked,(role,'No active remote aim layers to validate')
+            checks[role]=dict(active=checked,scripted=scripted)
+        return checks
 
     try:
         launch('host')
@@ -304,6 +324,12 @@ def main():
                             s.get('network_phase')==15 and s.get('context_states')==[2]*args.players and
                             s.get('result_flags')==0 for s in states.values()) else None
                     result['first_gameplay_states']=wait_for(campaign_ready,'Campaign intro/load did not activate every player')
+                if args.aim_pose_probe:
+                    for label,delay in [('aim-load-early',.05),('aim-load-later',3)]:
+                        for role in runs:append(role,label=label,wait=delay,world_probe=True)
+                        result[label]=wait_for(lambda:{role:captured(role,label) for role in runs}
+                            if all(captured(role,label) for role in runs) else None,'Aim pose captures missing')
+                        result.setdefault('aim_pose_checks',{})[label]=check_aim_start(result[label])
                 if args.objective_probe:
                     for role in runs:append(role,label='objective-start',wait=.2,world_probe=True)
                     objective_start=wait_for(lambda:{role:captured(role,'objective-start') for role in runs}
@@ -493,7 +519,27 @@ def main():
                     for role in runs:append(role,label='npc-observe-after',world_probe=True,wait=.2)
                     result['npc_observe_after']=wait_for(lambda:{role:captured(role,'npc-observe-after') for role in runs}
                         if all(captured(role,'npc-observe-after') for role in runs) else None,'Passive NPC observation capture missing')
-                if args.restart_probe:
+                if args.aim_checkpoint_probe:
+                    def aim_checkpoint_capture(label,**step):
+                        append('host',label=label,world_probe=True,**step)
+                        return wait_for(lambda:captured('host',label),'Missing Tools checkpoint capture '+label)
+                    aim_checkpoint_capture('aim-tools-open',keys=[112],wait=.4)
+                    aim_checkpoint_capture('aim-tools-search',keys=[40]*6+[13],gap=.15,wait=.2)
+                    aim_checkpoint_capture('aim-tools-query',keys=list(map(ord,'CHECKPOINT'))+[13],gap=.15,wait=.2)
+                    aim_checkpoint_capture('aim-tools-checkpoint',keys=[40]*3+[13],gap=.15,wait=1)
+                    def aim_checkpoint_ready():
+                        states={role:read_json(run/'current.json',{}) for role,run in runs.items()}
+                        return states if all(s.get('game_state')==7 and s.get('context_states')==[2]*args.players and
+                            s.get('network_phase')==15 and s.get('story_checkpoints')==[1]*args.players and
+                            '[PC-STORY-RESTART]' in (runs[role]/'run0.err').read_text(errors='replace')
+                            for role,s in states.items()) else None
+                    result['aim_checkpoint_ready']=wait_for(aim_checkpoint_ready,'Tools checkpoint reload did not finish')
+                    for label,delay in [('aim-checkpoint-early',.05),('aim-checkpoint-later',3)]:
+                        for role in runs:append(role,label=label,world_probe=True,wait=delay)
+                        result[label]=wait_for(lambda:{role:captured(role,label) for role in runs}
+                            if all(captured(role,label) for role in runs) else None,'Missing checkpoint aim captures')
+                        result.setdefault('aim_pose_checks',{})[label]=check_aim_start(result[label])
+                if args.restart_probe and not args.aim_checkpoint_probe:
                     def restart_capture(role,label,**step):
                         append(role,label=label,world_probe=True,**step)
                         return wait_for(lambda:captured(role,label),'Missing restart capture '+label)
@@ -519,6 +565,12 @@ def main():
                         assert ready or time.monotonic()<restart_deadline,('Coordinated Story level restart did not become playable',states)
                         return states if ready else None
                     result['restart_ready_states']=wait_for(restarted,'Story reload did not finish')
+                    if args.aim_pose_probe:
+                        for label,delay in [('aim-restart-early',.05),('aim-restart-later',3)]:
+                            for role in runs:append(role,label=label,wait=delay,world_probe=True)
+                            result[label]=wait_for(lambda:{role:captured(role,label) for role in runs}
+                                if all(captured(role,label) for role in runs) else None,'Checkpoint aim captures missing')
+                            result.setdefault('aim_pose_checks',{})[label]=check_aim_start(result[label])
                     result['restart_after']={role:restart_capture(role,'restart-after',wait=2) for role in roles}
                     for role,s in result['restart_after'].items():
                         assert ammo_total(s.get('local_player'))==ammo_total(before[role].get('local_player')),(role,'Reload lost or duplicated opening ammo',s)

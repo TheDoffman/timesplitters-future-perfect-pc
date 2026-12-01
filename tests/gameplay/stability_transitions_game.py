@@ -90,6 +90,7 @@ def main():
     parser.add_argument('--sample-network-ms',type=int,choices=range(2,21),help='Read both actor positions in a background sampler; records observation timing, not rendered frames')
     parser.add_argument('--trace-network-poses',action='store_true',help='Record completed gameplay-update positions at the shared clock boundary')
     parser.add_argument('--trace-local-poses',action='store_true',help='Record bounded completed local aim/camera/animation state; diagnostic overhead, not clean pacing')
+    parser.add_argument('--enable-developer-tools',action='store_true',help='Enable Tools only in this disposable test controls copy')
     parser.add_argument('--no-captures',action='store_true',help='Disable renderer dumps and label screenshots for timing measurements')
     parser.add_argument('--profile-cpu',action='store_true',help='Enable the existing 200 Hz stack sampler; diagnostic only, not clean pacing')
     parser.add_argument('--profile-depth',type=int,choices=range(1,33),default=8,help='Captured caller frames for CPU diagnostics (default 8)')
@@ -171,6 +172,11 @@ def main():
         subprocess.run([sys.executable,str(ROOT/'tools/build/network-identity.py'),'--verify',
                         '--executable',str(ROOT/'build/windows/Release/futureperfect_recomp.exe')],check=True)
     run=ROOT/'private/test-saves'/args.run_name;env=prepare_run(ROOT,run)
+    if args.enable_developer_tools:
+        controls_path=run/'controls.json'
+        controls=json.loads(controls_path.read_text(encoding='utf-8'))
+        controls['developer_tools_enabled']=True
+        controls_path.write_text(json.dumps(controls,indent=2)+'\n',encoding='utf-8')
     env.update(RECOMP_GUEST_LOCK=str(int(args.guest_lock)),RECOMP_GUEST_CONCURRENCY=str(int(args.watch_guest_execution)),
                RECOMP_DISPATCH_LOCK=str(int(args.dispatch_lock)),RECOMP_GUEST_ONE_CPU=str(args.guest_one_cpu))
     stop_request=run/'stop-request'
@@ -596,6 +602,13 @@ def main():
                 position=[real(entity+0x64+i*4) for i in range(3)] if entity else []
                 context=(word(0x7B0C48) or 0)+slot*0x1584
                 actors.append(dict(slot=slot,entity=entity,position=position,
+                    look=[real(context+0x100),real(context+0x104)],
+                    body_angles=[real(entity+0xc0+i*4) for i in range(3)] if entity else [],
+                    aim_frame=real(actor+0xb08),
+                    aim_filter=[real(actor+0xb94),real(actor+0xb98),word(actor+0xb9c)],
+                    cached_muzzle_height=real(actor+0xbc0),
+                    arm_controller={hex(o):real(word(entity+4)+o) for o in (0xac,0xb0,0xb4,0xb8,0xbc,0xc0,0xc4,0xc8,0xcc)} if entity and word(entity+4) else {},
+                    arm_clips=[word(word(entity+4)+o) for o in (0x9c,0xa0,0xa4,0xa8,0xd0)] if entity and word(entity+4) else [],
                     kind=[short(actor+0x48),short(actor+0x4a)],
                     context=context,local_port=word(context+4),context_flags=word(context+0xc),
                     story_view=dict(firstperson_animation_mode=word(context+0x14f8),camera=word(context+8),

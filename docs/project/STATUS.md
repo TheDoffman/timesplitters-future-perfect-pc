@@ -1,3 +1,50 @@
+## Online Story initial remote aim pose (2026-11-24)
+
+Local/uncommitted on online-story-coop at ccf783ef6. Scotland baseline through
+the current native Online menus reproduces remote arm elevation82–85 degrees
+while both player look pitches are near0; after3 seconds it is still81–84.
+Native DA2A0 resets cached muzzle world Y (actor+BC0) to0. Story D19F0 moves it
+toward native BB8 by.01 per update. Remote25A7F0 uses BC0 for aim-point height,
+where owned views use BB8 immediately. This explains the gradual lowering.
+
+Shared pc_story_aim.inc seeds each ready remote body from its native muzzle,
+corrects its pending aim point and resets the native aim-filter sentinels.
+Guests may activate at the constructor origin before the first cinematic packet;
+clear initialization history during the cinematic and reacquire its final warp.
+Skipped-intro guests can receive the first owner placement without an active
+cinematic; a vertical body discontinuity greater than4 units also reacquires
+the height. Ordinary smaller movement retains native smoothing.
+Body/model/spawn/match/reload epoch/scene identity handles reused checkpoint
+addresses. Owned views, scripted cameras, NPCs, animation clocks and subsequent
+native height smoothing retain their existing paths.
+
+Windows11 x64, Python3.14.2, MSVC14.42.34433/MSBuild17.12.6; default Windows
+frontend, Vulkan off, Original60FPS, driver not queried. Pinned US XBE validated.
+Release build/native smoke tests pass; executable SHA256:
+34e8fb7b4e7a995d88fc0ab7d659f97a36fca3b8bfa2515bee9ae2f62fab81be.
+Affected suite113 passed/2 Mac-host skips. Extended original-US fixture executes
+D19F0,57880,57550 for all13 scenes, parties2/3/4 and every owner; native sentinel
+acquisition, once-only initialization and reused-address reload epochs pass.
+Four-player Scotland current-Online-menu acceptance passes on that exact build:
+initial load, movement, firing, host Tools native checkpoint capture/reload
+(mask1) and early/later poses. All12 remote aim layers have matching native/
+cached height at initial load (maximum local arm pitch2.59 degrees). Early
+checkpoint captures verify11 active layers (maximum10.53 degrees), preserving
+one disabled host-side sidekick overlay during its authored cinematic. Three
+seconds later all12 layers are active, height error0 and maximum pitch7.71
+in the local bone frame; all four checkpoint-later PNGs reviewed with forward
+weapon poses. All four runners exit0; locks and disposable partitions recycled.
+The Tools action uses native capture/reload, not a gameplay-memory write; its
+ON preference affects only the disposable host controls copy. No full mission
+playthrough or physical Mac/Linux acceptance is claimed.
+The original baseline checkpoint-menu attempt had no captured bookmark and did
+not reload; it supplies initial-load evidence only. Personal saves/settings and
+the canonical fixture remain unchanged. Final CPU fixture also verifies actual
+mission-table scenes and disabled-to-enabled native aim-layer initialization.
+Logs: logs/story-aim-{baseline,warp-build,warp-regressions,checkpoint-final}.log;
+numeric baseline/final evidence in logs/story-aim-evidence.json. MAC-013 records
+native Mac/Linux Story transport and acceptance limitations.
+
 ## Guest on-screen objective notices (2026-11-23)
 
 Local/uncommitted on online-story-coop at fa5897ca6. Guest objective status

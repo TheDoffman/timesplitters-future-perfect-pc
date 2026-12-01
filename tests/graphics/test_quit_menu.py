@@ -996,3 +996,28 @@ def test_story_original_guest_objective_notice(tmp_path):
     source=source.replace('/* ORIGINAL_OBJECTIVE */',original).replace('/* ORIGINAL_OBJECTIVE_CONSTANTS */',constants)
     source=source.replace('/* PRODUCTION_OBJECTIVE */',(ROOT/'src/network/pc_story_objectives.inc').read_text(encoding='utf-8'))
     assert 'PASS:' in compile_and_run(tmp_path,source)
+
+
+def test_story_original_human_aim_start(tmp_path):
+    from test_recomp_float_joins import compile_and_run, config, FunctionTranslator
+    xbe=ROOT/'private/game/default.xbe'
+    if not xbe.is_file():pytest.skip('Supported local US executable required')
+    image=xbe.read_bytes()
+    assert hashlib.sha256(image).hexdigest()=='3cfd001a84fc3e08175d6c4b2e42ebf49577a089b5d0bd87ac724f61a41816bc'
+    previous=dict(vars(config))
+    try:
+        config.configure_from_xbe(str(xbe))
+        functions={0xd19f0:dict(name='sub_000D19F0',end=0xd1b3a),
+                   0x57550:dict(name='sub_00057550',end=0x57878),
+                   0x57880:dict(name='sub_00057880',end=0x57a31)}
+        translator=FunctionTranslator(image,functions)
+        original='\n'.join(translator.translate_function(a,info) for a,info in functions.items())
+        constants='\n'.join(f'MEM32(0x{a:x})=0x{struct.unpack_from("<I",image,config.va_to_file_offset(a))[0]:08x}u;'
+                            for a in (0x475d0c,0x4785e4,0x475d1c,0x478628,0x478634,0x478630,
+                                      0x4760ac,0x475d24,0x475c78,0x475cd4,0x47862c,0x475ce8,
+                                      0x4782c4,0x475c88,0x475cac,0x478638,0x475c8c,0x475c84))
+    finally:vars(config).update(previous)
+    source=(ROOT/'tests/network/story_aim_original.c').read_text(encoding='utf-8')
+    source=source.replace('/* ORIGINAL_AIM */',original).replace('/* ORIGINAL_CONSTANTS */',constants)
+    source=source.replace('/* PRODUCTION_AIM */',(ROOT/'src/network/pc_story_aim.inc').read_text(encoding='utf-8'))
+    assert 'PASS:' in compile_and_run(tmp_path,source)

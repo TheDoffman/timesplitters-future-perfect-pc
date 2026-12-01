@@ -3492,6 +3492,18 @@ validation. This version bump alone is not publication evidence.
 
 ### MAC-013 — System Link and Online multiplayer
 
+- **Initial remote aim pose (2026-11-24, uncommitted):** Shared
+  `src/network/pc_story_aim.inc` initializes the native cached muzzle height for
+  each new remote human, avoiding an upward arm pose that slowly settles from
+  world zero. Native aim filters and later smoothing retain engine behavior;
+  body/spawn/reload identity also covers checkpoint address reuse. Windows
+  build/native checks and113 affected checks pass (2 Mac-host skips); original
+  US height/filter routines and checkpoint epochs have CPU coverage. Live
+  Scotland four-player initial-load and native checkpoint-reload acceptance passes
+  with movement/firing and reviewed poses in [STATUS](STATUS.md). The existing Windows
+  Story transport remains the capability boundary. No new OS policy is added;
+  native Mac/Linux live Story acceptance remains **Not started**.
+
 - **Guest objective notices (2026-11-23, uncommitted):** Shared
   `src/network/pc_story_objectives.inc` now distinguishes the first received
   objective from local record equality. Missing initial banners are queued

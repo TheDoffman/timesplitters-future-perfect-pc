@@ -64,6 +64,35 @@ rules apply throughout the campaign. Guest rewards precede the waiting page.
 
 ## Authored starts and cameras
 
+Remote human aim initialization lives in `pc_story_aim.inc`, after the original
+frame and cinematic update. Native DA2A0 resets actor+BC0 (cached muzzle world Y)
+to zero. Story D19F0 approaches native BB8 by .01 per update; remote25A7F0 uses
+BC0 at25B30F while the owned view uses BB8 at25AE4F. At Scotland's negative
+world height this made remote models aim upward for many seconds despite zero
+look pitch. Seed BC0 from native BB8 once the new remote body's arm layer is
+ready, adjust the current B8C aim point by that height difference, and reset
+actor+B94/model+C0 to native -999 filter sentinels. Native57880/57550 then acquire
+the actual target without easing from spawn. Ordinary subsequent smoothing,
+look, native animation timing and all owned views remain original.
+A guest can become active before its first cinematic packet, at a constructor
+origin; clear initialization history during cinematics and acquire the final
+post-warp muzzle when control returns. Do not retain an early seed across the
+authored intro. A skipped intro may never become active on a guest: track body
+world Y and reacquire after a vertical discontinuity greater than4 units in one
+observation, including the first owner movement packet placing that replica.
+Normal smaller changes retain native smoothing. Initialization binds body/model/spawn/match/reload epoch/scene, including reused
+checkpoint addresses; canonical human links and cinematic/freeze guards apply.
+The original-US fixture executes D19F0 across13 scenes,2/3/4 humans and every
+owned slot, including reused-body reload epochs and preserving later easing.
+The current-menu Scotland `--aim-pose-probe --fire-probe --restart-probe` retains
+early/later arm-controller and muzzle-height captures on load and level restart.
+Add --aim-checkpoint-probe to enable Tools only in the disposable host controls
+copy and invoke its native checkpoint capture/reload through F1/search/button.
+Aim assertions cover only enabled native arm overlays (D0 bit1 clear), with at
+least one active remote layer per view. Keep disabled full-body/cinematic poses
+original; verify initialization when the arm layer becomes enabled. STATUS
+records exact native checkpoint-load and reviewed pose acceptance.
+
 Guest health HUD recovery lives in `pc_story_hud.inc`, called from the shared
 Story frame adapter. Original14D3A0 draws body+268's component while its float
 at+140 is positive. Original13A2C0 ages that timer and40 segment flash clocks,
