@@ -1,0 +1,14 @@
+--- a/titles/futureperfect/src/recomp_manual.c
++++ b/titles/futureperfect/src/recomp_manual.c
+@@ -6740,1 +6740,11 @@
++extern void sub_00081C60_gen(void);
++void sub_00081C60(void)
++{
++#if defined(TSFP_PC_CONTROLS) || defined(TSFP_NATIVE_DISPLAY)
++    pc_display_mapmaker_cursor_sprite(sub_00081C60_gen);
++#else
++    sub_00081C60_gen();
++#endif
++}
++
+ /* MapMaker button sprites follow the shared last-input prompt policy. */

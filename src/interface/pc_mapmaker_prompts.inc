@@ -4,6 +4,21 @@
 static uint32_t mapmaker_prompt_storage;
 static uint32_t mapmaker_panel_storage;
 
+/* 30CF60 paints the console pointer using81C60 at these two sites. Keep its
+ * coordinate readout and all hit testing; omit just the duplicate pointer art
+ * while the desktop mouse is enabled and owns the prompts. */
+void pc_display_mapmaker_cursor_sprite(void (*original)(void))
+{
+    uint32_t caller=guest_writable(g_esp,4)?WORD_AT(g_esp):0;
+    if(WORD_AT(0x0079094Cu)==102u && pc_prompts_keyboard_active() &&
+       (caller==0x0030D033u || caller==0x0030D079u)) {
+        double sensitivity;int enabled,inverted;
+        pc_controls_get_mouse(&sensitivity,&enabled,&inverted);
+        if(enabled){g_esp+=4u;return;}
+    }
+    original();
+}
+
 /* 30B280 puts the Help quad at the middle row/column's button origin,
  * but centers it using the old half-spacing size. Match the supplied 24x22
  * button cells instead. The original painter uses these same bounds for
@@ -69,8 +84,14 @@ static void mapmaker_panel_mouse(uint32_t text,int key,float x,float y,float wid
 void pc_display_mapmaker_shortcuts(void (*original)(void))
 {
     uint32_t frame=g_esp;
-    if(!guest_writable(frame,8) || WORD_AT(0x0079094Cu)!=102u) {original();return;}
-    uint32_t menu=WORD_AT(frame+4u);
+    if(!guest_writable(frame,4) || WORD_AT(0x0079094Cu)!=102u) {original();return;}
+    /* 30B480 takes no arguments. Like the original painter, resolve the live
+     * menu through774B0; frame+4 belongs to its caller and can be a parent or
+     * a changing scroll temporary. Never use it as the help panel's owner. */
+    extern void sub_000774B0(void);
+    GuestRegisters owner_registers;save_registers(&owner_registers);
+    uint32_t menu=guest_call(sub_000774B0,0);
+    restore_registers(&owner_registers);
     if(!guest_writable(menu,0x23c) || (WORD_AT(menu+0x218u)&0x10u)) {original();return;}
     if(!pc_prompts_keyboard_active()) {
         uint32_t editor=WORD_AT(0x007844A8u),width=WORD_AT(0x004E8CF0u);
@@ -120,16 +141,37 @@ void pc_display_mapmaker_shortcuts(void (*original)(void))
     }
     unsigned width=WORD_AT(0x004E8CF0u);
     if(width<320 || width>5120) {restore_registers(&saved);original();return;}
-    int root=FLOAT_AT(menu+0xb4u)<=60.f;
+    int root=!WORD_AT(menu+0x178u) && !WORD_AT(menu+0x170u);
     int three_d=root && guest_writable(editor,0x260) && (WORD_AT(editor+0x25cu)&0x02000000u);
     unsigned mouse_count=three_d?0u:(primary[0]?1u:0u)+(root?2u:1u);
     float panel_bottom=448.f;
     float height=24.f+20.f*count+(mouse_count?20.f*mouse_count+24.f:0.f),y=panel_bottom-height;
     float panel_width=224.f,x=(float)width-panel_width-12.f;
-    /* Keep the whole panel clear of intersecting right-side dialogs. */
-    float left=FLOAT_AT(menu+0xa8u),right=left+FLOAT_AT(menu+0xb0u);
-    float top=FLOAT_AT(menu+0xacu),bottom=top+FLOAT_AT(menu+0xb4u);
-    if(!root && right>x && left<x+panel_width && top<panel_bottom && bottom>y)x=12.f;
+    /* A dropdown's own rectangle need not cover its pause-menu parent. Test
+     * the complete live chain, not just the leaf. If neither corner is free,
+     * leave help hidden until the dialog closes rather than covering controls. */
+    if(!root) {
+        int placed=0;
+        for(unsigned corner=0;corner<2 && !placed;corner++) {
+            float candidate=corner?12.f:x;int blocked=0;
+            uint32_t owner=menu;
+            for(unsigned depth=0;owner && depth<16;depth++) {
+                if(!guest_writable(owner,0x23c)){blocked=1;break;}
+                float left=FLOAT_AT(owner+0xa8u),right=left+FLOAT_AT(owner+0xb0u);
+                float top=FLOAT_AT(owner+0xacu),bottom=top+FLOAT_AT(owner+0xb4u);
+                if(isfinite(left) && isfinite(right) && isfinite(top) && isfinite(bottom) &&
+                   right>left && bottom>top && right>candidate && left<candidate+panel_width &&
+                   top<panel_bottom && bottom>y){blocked=1;break;}
+                uint32_t parent=WORD_AT(owner+0x2cu);
+                if(!parent)break;
+                if(!guest_writable(parent,0x23c) || WORD_AT(parent+0x170u)!=owner)break;
+                owner=parent;
+                if(depth==15)blocked=1;
+            }
+            if(!blocked){x=candidate;placed=1;}
+        }
+        if(!placed){restore_registers(&saved);g_esp=frame+4u;return;}
+    }
     uint32_t title=mapmaker_panel_storage+16u+4u*512u;
     uint32_t mouse=title+256u,keyboard=mouse+3u*256u;
     strcpy((char *)(g_xbox_mem_offset+(uintptr_t)title),mouse_count?"MOUSE CONTROLS":"KEYBOARD");

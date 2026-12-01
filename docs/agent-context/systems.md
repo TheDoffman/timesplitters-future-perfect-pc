@@ -1,3 +1,5 @@
+[MapMaker UI reports](controls-options.md#mapmaker-reported-ui-repairs-2026-12-01).
+
 [Maps](mapmaker-multiplayer.md).
 [Tile preview](mapmaker-canvas.md).
 

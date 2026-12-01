@@ -117,3 +117,7 @@ aspect divided by that original matrix aspect, rather than widening twice.
 GPU projection and CPU frustum share the correction; partial views and inactive
 editor cameras retain the base path. Canvas fixtures cover original4:3 and
 already-expanded matrices; cutscene/decal/FOV regressions protect other cameras.
+
+## Tile picker viewport repair (2026-12-01)
+
+The tile picker uses descriptor52DDFC (tick316920/draw316B30), not the two root-HUD callers. `mapmaker_canvas_picker_rect` temporarily maps its world viewport and clip X coordinates to640 and restores its180x135 model fit. The right-half centre is recomputed from the current logical width on every draw, so a cached640-wide preview survives resizing. Other descriptors, inactive canvas and4:3 remain native. The same preview scope flushes and restores all eight viewport words and the projection. `test_mapmaker_canvas.py` covers stale picker coordinates at853/913/1280 logical widths, model size, clip, restoration and unrelated descriptors. Live acceptance is separate.

@@ -47,6 +47,13 @@ void pc_mapmaker_tile_preview(void (*original)(void))
 {
 #ifdef TSFP_MAPMAKER_CANVAS
     uint32_t saved[8],view=mapmaker_canvas_preview_rect(g_esp,saved);
+    if(!view && mapmaker_canvas_draw_active()) {
+        extern void sub_000774B0(void);
+        GuestRegisters registers;save_registers(&registers);
+        uint32_t menu=guest_call(sub_000774B0,0);
+        restore_registers(&registers);
+        view=mapmaker_canvas_picker_rect(menu,saved);
+    }
     if(!view) {original();return;}
     int placement=ui_placement;uint32_t tag=ui_tag;
     ++mapmaker_canvas_preview_depth;ui_place(1,0x0032DBA0u);

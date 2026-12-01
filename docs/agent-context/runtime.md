@@ -1,3 +1,5 @@
+[MapMaker UI reports](controls-options.md#mapmaker-reported-ui-repairs-2026-12-01).
+
 [Preview hook2640](mapmaker-canvas.md) wraps32DBA0; regenerate after applying.
 
 MapMaker: [shortcut panel](controls-options.md#mapmaker-action-hints).

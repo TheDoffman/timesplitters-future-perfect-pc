@@ -22,6 +22,25 @@ void pc_display_menu_choice_draw(void (*original)(void))
 void pc_display_menu_choice_arrow(void (*original)(void),unsigned direction)
 {
     uint32_t item=g_esi,menu=0,caller=WORD_AT(g_esp);
+    uint32_t frame=g_esp,arrow_rect[4];int compact=0;
+    /* Type6 numeric rows (7F3B0) use72690's sprite arrows. In MapMaker their
+     * authored wide hit cells stretch the arrow artwork across the value.
+     * Keep the native centres/interaction cells and bound only the artwork. */
+    if(WORD_AT(0x0079094Cu)==102u && guest_writable(frame,20) &&
+       ((direction==4u && caller==0x00072706u) || (direction==8u && caller==0x00072728u)) &&
+       guest_writable(item,0x10c) && WORD_AT(item+0xb4u)==6u &&
+       guest_writable(WORD_AT(item+0x88u),0x23c)) {
+        float l=FLOAT_AT(frame+4u),t=FLOAT_AT(frame+8u);
+        float r=FLOAT_AT(frame+12u),b=FLOAT_AT(frame+16u);
+        if(isfinite(l) && isfinite(t) && isfinite(r) && isfinite(b) &&
+           r>l && b>t && r-l<512.f && b-t<64.f && (r-l>16.f || b-t>16.f)) {
+            for(unsigned i=0;i<4;i++)arrow_rect[i]=WORD_AT(frame+4u+i*4u);
+            float cx=(l+r)*.5f,cy=(t+b)*.5f,w=fminf(r-l,12.f),h=fminf(b-t,12.f);
+            FLOAT_AT(frame+4u)=cx-w*.5f;FLOAT_AT(frame+8u)=cy-h*.5f;
+            FLOAT_AT(frame+12u)=cx+w*.5f;FLOAT_AT(frame+16u)=cy+h*.5f;
+            compact=1;
+        }
+    }
     menu_team_arrow(direction);
     if((direction==4 && (caller==0x0019F174u || caller==0x00360EDDu)) ||
        (direction==8 && (caller==0x0019F1D8u || caller==0x00360F74u)))
@@ -56,6 +75,7 @@ void pc_display_menu_choice_arrow(void (*original)(void),unsigned direction)
         }
     }
     original();
+    if(compact)for(unsigned i=0;i<4;i++)WORD_AT(frame+4u+i*4u)=arrow_rect[i];
 }
 
 static unsigned menu_choice_hit(uint32_t menu,float x,float y,unsigned sw,unsigned sh,uint32_t *item)

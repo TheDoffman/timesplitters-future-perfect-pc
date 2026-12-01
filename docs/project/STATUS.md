@@ -1,3 +1,9 @@
+## MapMaker reported UI repairs (2026-12-01)
+
+`fix/mapmaker-reported-ui` starts at MapMaker b3da0d534. Source repairs cover the tile-picker viewport, no-argument help-painter ABI, short/nested menu avoidance, numeric spinner art and duplicate console cursor sprites. These are shared Windows/Mac/Linux helpers, without map-format or OS-adapter changes.
+
+All93 affected Windows production fixture checks pass (canvas, widescreen, pointer ownership/mutations, menu mouse/mutations, text/icon/prompt scopes). Picker cases cover fresh wide and stale640-coordinate caches. The full patch stack applies to the pinned runtime. Broader fixture/native checks are in progress; live visual/physical cursor acceptance and publication remain pending. The separate offline setup report needs reproduction: data import alone must not imply a runtime installation.
+
 ## MapMaker consent silver divider (2026-11-29)
 
 The confirmation uses the existing native silver separator between map details

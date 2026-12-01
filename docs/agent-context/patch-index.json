@@ -2191,6 +2191,14 @@
       ]
     },
     {
+      "name": "2655-mapmaker-desktop-cursor.patch",
+      "path": "patches/graphics/interface/2655-mapmaker-desktop-cursor.patch",
+      "sha256": "734a7a5e01d4050452c7384a826c8c7c143fde501ef4252be374175c290778c5",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c\r"
+      ]
+    },
+    {
       "name": "2660-mapmaker-map-consent.patch",
       "path": "patches/graphics/interface/2660-mapmaker-map-consent.patch",
       "sha256": "3bf53d81c3b8513ed29c24d64289263c7016f9fcfe2e53cc4cb0ed2771dceb7c",
