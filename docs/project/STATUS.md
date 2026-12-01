@@ -1,3 +1,20 @@
+## 2026-12-01 - Launcher1.8.4 release preparation
+
+User-authorized launcher-only Stable1.8.4 follows published1.8.3. Source base is
+merged offline-session PR639/b2ec5874f. Its clean-host CI passes Windows x64,
+Mac ARM64, Linux x64/ARM64, combined package and PR validation. This closes the
+native Mac CI execution gap in the original local evidence below; physical Deck
+and full offline campaign acceptance are not claimed. Local Windows tests also
+passed74.10s; the inert process probe sends zero HTTP requests and preserves its
+save sentinel. The reviewed1.8.4 notes describe both the explicit update-window
+choice/session and Home's offline caption without advertising game changes.
+
+This revision changes shared launcher/assembly versions and publication notes;
+no game build/version/track changes or installed-user replacement. Release uses
+the existing four-platform builder/publisher,22 immutable assets and Latest
+aliases after its version PR reaches main. Publication is pending at preparation.
+All local task output/temp/cache paths remain on D:.
+
 ## 2026-12-01 - Explicit offline launcher session (local)
 
 Uncommitted fix/launcher-offline-play, based on0adb08f71. Failed launcher update

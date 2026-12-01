@@ -1,3 +1,13 @@
+## Launcher1.8.4 release preparation (2026-12-01)
+
+**Shared version metadata; no new adapter work.** Offline-session PR639 passes
+native Mac CI build/UI/package repair/restart as well as Windows and Linux
+x64/ARM64; the earlier local Mac compile-only limit is superseded for that source.
+1.8.4 changes the common version and reviewed notes for the user's authorized
+launcher-only publication. Native signing remains ad-hoc, not notarized; physical
+input/display and campaign acceptance remain separate. Publish/verify all22
+assets through the common workflow after main integration. See STATUS.md.
+
 ## Explicit offline launcher session (2026-12-01)
 
 **Implemented locally; Mac execution pending.** Native startup retains update

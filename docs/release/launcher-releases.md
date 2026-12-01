@@ -1,3 +1,12 @@
+## Launcher1.8.4 preparation (2026-12-01)
+
+The user selected1.8.4 for the explicit offline session merged in PR639. Stable
+1.8.3 is already published; never alter that release. Notes are
+`notes/launcher-v1.8.4.md`. Publish from the merged default-branch version through
+the four-platform workflow and verify all22 assets plus Latest/download aliases.
+This supersedes the earlier next-version selections below. Game versions,
+selected tracks, original data, saves and settings remain independent.
+
 ## Launcher1.8.3 preparation (2026-12-01)
 
 The next Stable launcher is1.8.3. It names the installed game on offline setup completion and rechecks actual runtime files before finishing setup. The reviewed player notes are `notes/launcher-v1.8.3.md`. This supersedes the previous next-version selection below;1.8.2 is already published. Publication must use the four-platform workflow from the merged default-branch source and verify all22 assets before making the release Latest. The Stable game and Preview > MapMaker remain separate.
