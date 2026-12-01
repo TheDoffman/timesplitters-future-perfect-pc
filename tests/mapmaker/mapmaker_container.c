@@ -216,7 +216,9 @@ int main(void)
     /* ---- meter constant only with the editor limits ---- */
     WORD_AT(0x0049F7ACu)=0x38002008u;
     mapmaker_container_editor_apply();
-    CHECK(WORD_AT(0x0049F7ACu)==0x38002008u);
+    /* Read representation through bytes: the production helper writes float,
+     * so a uint32_t lvalue read can be optimized under strict aliasing. */
+    { uint32_t meter;memcpy(&meter,host(0x0049F7ACu),sizeof meter);CHECK(meter==0x38002008u); }
     set_env("TSFP_MAPMAKER_LIMITS","1");
     pc_mapmaker_container_editor_init(fake_editor_init);
     CHECK(FLOAT_AT(0x0049F7ACu)>0.99f/(float)MAPMAKER_CONTAINER_L && FLOAT_AT(0x0049F7ACu)<1.01f/(float)MAPMAKER_CONTAINER_L);

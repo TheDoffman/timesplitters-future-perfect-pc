@@ -101,7 +101,6 @@ static const PcInputIconSpan input_icon_spans[]={
 {10,10,12,12,20,30,40,255},{10,10,12,12,21,30,40,255},
 {10,10,12,12,22,30,40,255},{10,10,12,12,23,30,40,255},
 {10,10,12,12,24,30,40,255},{10,10,12,12,25,30,40,255}};
-static const PcInputIconImage input_icons[12]={{0,1,1}};
 static const PcInputIconSpan *input_icon_edged
 """+helper+r"""
 int main(void){

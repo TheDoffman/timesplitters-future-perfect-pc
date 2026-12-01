@@ -427,3 +427,20 @@ Host and live acceptance are recorded in STATUS.
 2655 wraps81C60 and suppresses only console-pointer sprites from30D033/30D079 while keyboard/mouse owns prompts and desktop mouse is enabled. Controller, disabled mouse, other scenes/callers and30CF60 coordinate readout remain native. Type6 numeric spinner arrows through72690 keep their centres/interaction rectangles and cap oversized art to12x12 in scene102; other row types/scenes/callers retain native sizing. Existing prompt and menu-mouse fixtures cover these policies on production source. The Windows FOV/settings fixture supplies fail-on-use doubles for the three MapMaker-only mouse/menu lookup dependencies; its settings paths must not invoke them. Windows D3D11 actual-window checks cover the picker, root preview, fullscreen/window resizing, pause and nested Sky dropdown, and compact numeric art. Shadow renderer dumps may omit surrounding2D preview content; use actual-window captures. Physical controller switching, raw-wheel transient flicker and numeric click adjustment still require acceptance; Mac/Linux live visuals remain unverified.
 
 Strict native fixture warnings remain enabled. Anchor min/max and prompt-loop statements are split for unambiguous indentation, with unchanged policy.
+
+
+### Portable mutation and route fixtures (2026-12-01)
+
+MapMaker test repairs preserve runtime assertions and the recorded route hashes.
+The route graph fixture evaluates its three RNG coordinates explicitly in the
+recorded right-to-left order; C does not specify argument evaluation order.
+The boss-name mutation replaces the complete conditional expression so it remains
+a valid C string argument. The scope-range mutation explicitly discards its
+now-unused locals while removing the guard; fatal warnings stay enabled. The
+icon edge fixture omits an unused image table. The container meter assertion reads
+float representation through memcpy rather than an incompatible integer lvalue.
+The bossroom invalid-table case uses a rejected guest base with host-readable
+candidate records, so guard removal causes a deterministic list mutation instead
+of relying on an out-of-bounds C read. Whole fixture families, including their
+positive and broken variants, must be rerun on the native hosts; compile failure
+is not evidence that a behavioral mutation was caught.
