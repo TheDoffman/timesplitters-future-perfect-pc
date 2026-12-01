@@ -2,7 +2,7 @@
 
 `fix/launcher-offline-setup` from main10dfdc63 adds a shared UI regression for a data import while offline without a runtime, retry, network recovery, and download requests that have not installed a game. Current production logic passes; no production fix or reproduction of the tester's report is claimed. An older runtime in the installation could affect the report and has not been confirmed.
 
-Windows launcher build `-Test` passes in77.54s, including116 updater checks, the shared UI suite with the new offline case,29 download/recovery,13 game-version,15 startup,30 news,57 settings and20 maintenance checks. Disposable output D:/CodexValidation/launcher-offline-setup/windows; no installed launcher, personal data or game files were used or modified. Native execution of the new shared UI case remains pending.
+Windows launcher build `-Test` passes in77.54s, including116 updater checks, the shared UI suite with the new offline case,29 download/recovery,13 game-version,15 startup,30 news,57 settings and20 maintenance checks. Disposable output D:/CodexValidation/launcher-offline-setup/windows; no installed launcher, personal data or game files were used or modified. CI run46586812228 at cdb31f571 passes Windows x64, Apple Silicon Mac and Linux x64/ARM64 launcher builds and their shared UI suites, complete package validation and PR validation. These checks confirm the existing setup behavior; the tester report remains unconfirmed.
 
 ## 2026-11-28 - Console/focus integration and Home status overlap
 
