@@ -2193,9 +2193,9 @@
     {
       "name": "2655-mapmaker-desktop-cursor.patch",
       "path": "patches/graphics/interface/2655-mapmaker-desktop-cursor.patch",
-      "sha256": "734a7a5e01d4050452c7384a826c8c7c143fde501ef4252be374175c290778c5",
+      "sha256": "e280615ee69d763ccbb3139ef994ba695861a9eb0269e9f042306eae5782ae35",
       "targets": [
-        "titles/futureperfect/src/recomp_manual.c\r"
+        "titles/futureperfect/src/recomp_manual.c"
       ]
     },
     {

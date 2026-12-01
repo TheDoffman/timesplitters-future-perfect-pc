@@ -41,11 +41,13 @@ static int pc_ui_world_draw(PcUiWorldAnchor *a,const void *vertices,unsigned str
     for(unsigned i=0;i<count;i++) {
         float x;memcpy(&x,(const unsigned char *)vertices+(size_t)i*stride+offset,4);
         if(!isfinite(x))return 0;
-        if(x<lo)lo=x;if(x>hi)hi=x;
+        if(x<lo)lo=x;
+        if(x>hi)hi=x;
         if(a->vertical) {
             float y;memcpy(&y,(const unsigned char *)vertices+(size_t)i*stride+offset+4,4);
             if(!isfinite(y))return 0;
-            if(y<top)top=y;if(y>bottom)bottom=y;
+            if(y<top)top=y;
+            if(y>bottom)bottom=y;
         }
     }
     a->x=(lo*.5f+hi*.5f)/width;

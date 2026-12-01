@@ -1,3 +1,5 @@
+GCC portability probe (2026-12-01):75/93 cases passed initially;18 hit compile warnings in the existing whole-menu fixture or misleading indentation. The indentation-only anchor/prompt fixes pass targeted checks. Broader GNU guest-stub attribute/unused-helper/format-truncation warnings remain outside the visual fix; the documented Linux build/test compiler is Clang. Clang validation is in progress, with strict warnings retained.
+
 ## MapMaker reported UI repairs (2026-12-01)
 
 `fix/mapmaker-reported-ui` starts at MapMaker b3da0d534. Source repairs cover the tile-picker viewport, no-argument help-painter ABI, short/nested menu avoidance, numeric spinner art and duplicate console cursor sprites. These are shared Windows/Mac/Linux helpers, without map-format or OS-adapter changes.

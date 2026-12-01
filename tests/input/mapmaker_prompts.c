@@ -111,7 +111,8 @@ int main(void)
     for(unsigned i=0;i<4;i++){run(i,1);CHECK(token=='1'+i && draws==(int)i+1 && !fallback);}
     CHECK(!strcmp(painted,"[E]") && painted_x>=420 && painted_x<=444 && isfinite(painted_y));
     strcpy(binding,"Page Down");run(1,1);CHECK(!strcmp(painted,"[Page Down]"));
-    for(unsigned i=0;i<4;i++)run(i,0);CHECK(draws==5 && !fallback);
+    for(unsigned i=0;i<4;i++)run(i,0);
+    CHECK(draws==5 && !fallback);
     keyboard=0;run(1,1);run(0,0);CHECK(fallback+controller_draws==2 && draws==5);
     keyboard=1;run(1,1);CHECK(draws==6 && fallback+controller_draws==2); /* switch back immediately */
     WORD_AT(0x79094c)=100;run(1,1);CHECK(fallback+controller_draws==3);WORD_AT(0x79094c)=102;
