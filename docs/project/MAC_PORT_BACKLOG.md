@@ -1,3 +1,15 @@
+## Explicit offline launcher session (2026-12-01)
+
+**Implemented locally; Mac execution pending.** Native startup retains update
+failure with Try again/Play offline instead of automatically opening the launcher.
+Shared OfflineSession keeps the choice process-local and suppresses catalog and
+optional texture requests. WPF passes the mode to its application; Avalonia keeps
+it in-process. Shared PlayCaption labels ready installs Play offline. Existing
+Mac storage/readiness/renderer checks remain intact. Base0adb08f71, uncommitted;
+Windows full tests and Linux90 UI groups/package lifecycle pass; osx-arm64 target
+compiles on WSL. Native Mac signing/execution and physical Deck acceptance were
+not rerun. See STATUS.md and launcher-startup.md for evidence and limits.
+
 ## Launcher1.8.3 release preparation (2026-12-01)
 
 **Implemented; release validation pending.** The shared launcher version and numeric assembly versions advance to1.8.3. No platform adapter changes are introduced by the version preparation. Windows x64, Mac ARM64, Linux x64/ARM64 must build/test/package from one revision through the existing four-platform workflow; all22 assets must verify before publication. Reviewed notes: `../release/notes/launcher-v1.8.3.md`. Prior setup validation remains recorded below.

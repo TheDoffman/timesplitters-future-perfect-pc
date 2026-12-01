@@ -24,6 +24,33 @@ public static class LauncherSharedUiChecks
         Core.Write(Core.PathIn(folder,LauncherPlatform.GamePath(folder)),"inert setup-presence fixture");
         Core.Write(Core.PathIn(folder,LauncherPlatform.LaunchScript),"inert setup-launch fixture");
     }
+    sealed class OfflineLookup : System.Net.Http.HttpMessageHandler
+    {
+        public bool Stall;
+        public readonly System.Threading.Tasks.TaskCompletionSource<System.Net.Http.HttpResponseMessage> Pending=new System.Threading.Tasks.TaskCompletionSource<System.Net.Http.HttpResponseMessage>();
+        protected override System.Threading.Tasks.Task<System.Net.Http.HttpResponseMessage> SendAsync(System.Net.Http.HttpRequestMessage request,System.Threading.CancellationToken token)
+        {return Stall?Pending.Task:System.Threading.Tasks.Task.FromResult(new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable));}
+    }
+    public static void OfflineStartup()
+    {
+        using(var endpoint=new OfflineLookup())using(var client=new ReleaseClient(endpoint)){
+            bool failed=false;try{SelfUpdate.CheckWithTimeout(client,false,TimeSpan.FromSeconds(1),System.Threading.CancellationToken.None).GetAwaiter().GetResult();}catch(Exception){failed=true;}
+            Need(failed,"Unavailable lookup was hidden instead of offering a choice");
+        }
+        using(var endpoint=new OfflineLookup {Stall=true})using(var client=new ReleaseClient(endpoint)){
+            bool timedOut=false;try{SelfUpdate.CheckWithTimeout(client,false,TimeSpan.FromMilliseconds(20),System.Threading.CancellationToken.None).GetAwaiter().GetResult();}catch(TimeoutException){timedOut=true;}
+            endpoint.Pending.TrySetCanceled();Need(timedOut,"Stalled lookup exceeded the startup deadline");
+        }
+        using(var endpoint=new OfflineLookup {Stall=true})using(var client=new ReleaseClient(endpoint))using(var stop=new System.Threading.CancellationTokenSource()){
+            var pending=SelfUpdate.CheckWithTimeout(client,false,TimeSpan.FromMinutes(1),stop.Token);stop.Cancel();bool cancelled=false;
+            try{pending.GetAwaiter().GetResult();}catch(OperationCanceledException){cancelled=true;}
+            endpoint.Pending.TrySetCanceled();Need(cancelled,"User cancellation was swallowed");
+        }
+        bool previous=OfflineSession.Enabled;
+        try {OfflineSession.Enabled=true;int requests=0;using(var textures=new TextureUpdateCheck("unused",token=>{requests++;return System.Threading.Tasks.Task.FromResult<TextureRelease>(null);})){
+            textures.CheckAsync().GetAwaiter().GetResult();textures.StartIfOptedIn().GetAwaiter().GetResult();Need(requests==0,"Offline session contacted texture-update service");
+        }}finally{OfflineSession.Enabled=previous;}
+    }
     static void Need(bool value,string message){if(!value)throw new Exception(message);}
     static void Test(string name,Action action){action();passed++;Console.WriteLine("PASS shared UI: "+name);}
     static void Click(Button button){button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));}
@@ -139,6 +166,7 @@ public static class LauncherSharedUiChecks
                 Need(!GameUpdateActionPage.NewerOnCurrentBranch(new Release {Tag="v9.0.0-beta.1",Channel="beta"},"v1.0.0","stable"),"Other release branch replaced Play");
                 Need(!GameUpdateActionPage.NewerOnCurrentBranch(null,"v1.0.0","stable")&&!GameUpdateActionPage.NewerOnCurrentBranch(new Release {Tag="v1.1.0",Channel="stable"},"","stable")&&!GameUpdateActionPage.NewerOnCurrentBranch(new Release {Tag="invalid",Channel="stable"},"v1.0.0","stable"),"Missing or malformed release offered an update");
             });
+            Test("offline startup reports bounded lookup failures and session mode suppresses checks",OfflineStartup);
             Test("Play current version only dispatches while offered and playable",()=>{
                 var choice=new GameUpdateActionPage();int plays=0;choice.PlayCurrentRequested+=()=>plays++;
                 Click(choice.PlayCurrent);Need(plays==0,"Hidden opt-out launched the game");choice.Update(true,true,"v1.0.0");Click(choice.PlayCurrent);Need(plays==1&&Tip(choice.PlayCurrent).Contains("v1.0.0"),"Opt-out did not dispatch the installed version command");
@@ -156,7 +184,7 @@ public static class LauncherSharedUiChecks
                     var candidate=new Release {Tag="v1.1.0",Channel="stable"};typeof(NativeWindow).GetMethod("SetChannels",flags).Invoke(window,new object[]{new[]{candidate},"stable"});
                     set("latest",candidate);update.IsEnabled=true;refresh();Need(Convert.ToString(primary.Content)=="UPDATE NOW"&&primary.IsEnabled&&play.IsVisible&&play.IsEnabled,"Native update did not retain opt-out Play");
                     set("gameRunning",true);typeof(NativeWindow).GetMethod("Refresh",flags).Invoke(window,null);Need(!primary.IsEnabled&&Convert.ToString(primary.Content).Contains("PLAYING")&&!play.IsVisible,"Running game exposed update or opt-out");set("gameRunning",false);typeof(NativeWindow).GetMethod("Refresh",flags).Invoke(window,null);Need(Convert.ToString(primary.Content)=="UPDATE NOW"&&play.IsVisible,"Update offer did not return after the game closed");
-                    set("appearanceOffline",true);refresh();Need(Convert.ToString(primary.Content)=="PLAY"&&!play.IsVisible,"Offline state retained a stale update");set("appearanceOffline",false);
+                    set("appearanceOffline",true);refresh();Need(Convert.ToString(primary.Content)=="PLAY OFFLINE"&&primary.IsEnabled&&!play.IsVisible,"Offline state retained a stale update or lost Play offline");set("appearanceOffline",false);
                     set("latest",new Release {Tag="v1.0.0",Channel="stable"});refresh();Need(Convert.ToString(primary.Content)=="PLAY"&&!play.IsVisible,"Up-to-date native install did not return to Play");
                 }finally{window.Close();}
             });
@@ -302,11 +330,11 @@ public static class LauncherSharedUiChecks
                 menu.Update(new[]{stable,beta},stable,false,false);menu.ShowMain();Need(All(menu.View).OfType<TextBlock>().Any(t=>t.Text.Contains("INSTALLED")),"Installed marker missing");menu.Select("stable");menu.Confirm();Need(selected==null,"Current version reinstalled");menu.Select("beta");menu.Confirm();Need(selected==beta&&!menu.IsOpen,"Selection did not reach host");
             });
 #if MACOS || LINUX
-            Test("native update failure offers retry, logs and explicit fallback",()=>{
+            Test("native update failure offers Try again and explicit offline choice",()=>{
                 string folder=Path.Combine(root,"startup-recovery");Directory.CreateDirectory(folder);int attempts=0,launches=0,logs=0;
                 var window=new NativeStartup(folder,new string[0],token=>{attempts++;if(attempts==1)throw new IOException("Synthetic download failure");return System.Threading.Tasks.Task.CompletedTask;},()=>launches++,()=>logs++,true);
-                window.Start().GetAwaiter().GetResult();var body=(Control)window.Content;var retry=All(body).OfType<Button>().Single(b=>Convert.ToString(b.Content)=="Retry update");Need(retry.IsVisible&&launches==0,"Failure silently opened launcher");Click(All(body).OfType<Button>().Single(b=>Convert.ToString(b.Content)=="View logs"));Need(logs==1,"Logs action missing");Click(retry);Need(attempts==2&&launches==1,"Retry failed");
-                var fallback=new NativeStartup(folder,new string[0],token=>{throw new IOException("Offline");},()=>launches++,null,true);fallback.Start().GetAwaiter().GetResult();Click(All((Control)fallback.Content).OfType<Button>().Single(b=>Convert.ToString(b.Content)=="Open installed launcher"));Need(launches==2,"Explicit fallback failed");
+                window.Start().GetAwaiter().GetResult();var body=(Control)window.Content;var retry=All(body).OfType<Button>().Single(b=>Convert.ToString(b.Content)=="Try again");Need(retry.IsVisible&&launches==0,"Failure silently opened launcher");Need(All(body).OfType<Button>().Count(b=>b.IsVisible)==2,"Update failure did not show exactly two choices");Click(retry);Need(attempts==2&&launches==1,"Retry failed");
+                var fallback=new NativeStartup(folder,new string[0],token=>{throw new IOException("Offline");},()=>launches++,null,true);fallback.Start().GetAwaiter().GetResult();Click(All((Control)fallback.Content).OfType<Button>().Single(b=>Convert.ToString(b.Content)=="Play offline"));Need(launches==2&&OfflineSession.Enabled,"Explicit offline choice failed");OfflineSession.Enabled=false;
             });
 #endif
             Test("launcher tour preserves newer preferences and reoffers an older layout revision",()=>{

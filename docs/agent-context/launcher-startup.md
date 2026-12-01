@@ -1,3 +1,35 @@
+## Explicit offline choice (2026-12-01)
+
+Windows StartupWindow and native NativeStartup keep failed launcher checks or
+updates on the update window, with Try again and Play offline. The existing
+8-second CheckWithTimeout boundary still cancels stalled lookups and observes
+late failures. Try again starts a new attempt; a failed lookup never silently
+opens the installed launcher. Windows missing/security-blocked application
+recovery retains its separate Retry/folder/log controls. Native update failure
+keeps two visible actions; full logs remain in the installation.
+
+Play offline opens the installed launcher rather than automatically starting a
+game. Shared OfflineSession.Enabled is process-only: Windows forwards --offline
+through StartApplication/--from-bootstrap, native startup keeps it in the same
+process (native --offline also selects it). Nothing writes a saved offline
+preference. Game catalog checks, scheduled checks and optional texture checks
+skip requests for this session; normal startup restores checking. The actual
+runtime/data/renderer and game-running guards remain authoritative.
+
+Home uses shared GameUpdateActionPage.PlayCaption: Play offline for an offline,
+ready installation; ordinary Play after a later successful check outside an
+explicit offline session. Automatic catalog failure preserves known catalog and
+notices but marks the presentation offline, suppressing stale Update now. WPF
+also lets ready offline Play take precedence over an update-check Retry action.
+The game still needs to be installed and supported Xbox data imported first.
+
+Checks: launcher_startup.cs injects lookup failure and verifies no auto-launch,
+two choices, retry, explicit offline dispatch and restoration of normal state.
+launcher_shared_ui.cs covers bounded failures/cancellation, no texture requests,
+and native two-action recovery; launcher_play_state.cs covers captions, stale
+updates, Retry, pending checks, running/busy/data guards and reconnection.
+Validation receipts and render-only fixtures are recorded in STATUS.md.
+
 ## Cold startup network ordering (2026-11-23)
 
 Both WPF Launcher.Loaded and Mac/Linux NativeWindow.Opened now await the shared

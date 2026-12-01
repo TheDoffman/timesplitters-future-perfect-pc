@@ -49,11 +49,11 @@ namespace TimeSplitters.Launcher
             var backgroundTextures = StartIfOptedIn();
         }
         public Task StartIfOptedIn()
-        {lock(gate){if(disposed||automaticStarted||!TextureDownload.OptedIn(root))return Task.FromResult(false);automaticStarted=true;return CheckAsync();}}
+        {lock(gate){if(OfflineSession.Enabled||disposed||automaticStarted||!TextureDownload.OptedIn(root))return Task.FromResult(false);automaticStarted=true;return CheckAsync();}}
         public Task CheckAsync()
         {
             lock(gate) {
-                if(disposed)return Task.FromResult(false);
+                if(OfflineSession.Enabled||disposed)return Task.FromResult(false);
                 if(pending!=null&&!pending.IsCompleted)return pending;
                 IsChecking=true;Release=null;DownloadBytes=0;Status="Checking textures…";Details="Checking for texture updates in the background. You can keep using the launcher.";
                 pending=Task.Run((Func<Task>)Run);Notify();return pending;

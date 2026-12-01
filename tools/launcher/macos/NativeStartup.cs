@@ -21,9 +21,9 @@ namespace TimeSplitters.Launcher
             NativeApplication.ApplyWindowIcon(this);this.root=root;this.args=args;checkOverride=check;launchOverride=launch;logsOverride=viewLogs;
             FontFamily=Ui.Serif;Title="TimeSplitters · Launcher update";Width=620;Height=360;CanResize=false;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=Brush.Parse("#071321");
             page=new UpdateWindowPage("Checking launcher updates…","Looking for a new launcher version.","LAUNCHER v"+LauncherVersion.Value);status=page.Status;
-            retry=page.AddAction("Retry update",async()=>await Start());retry.IsVisible=false;
+            retry=page.AddAction("Try again",async()=>{OfflineSession.Enabled=false;await Start();});retry.IsVisible=false;
             logs=page.AddAction("View logs",()=>{try{if(logsOverride!=null)logsOverride();else NativeHost.Open(Core.PathIn(root,".launcher"));}catch(Exception ex){status.Text+="\nCould not open logs: "+ex.Message;}});logs.IsVisible=false;
-            open=page.AddAction("Open installed launcher",()=>{openRequested=true;if(running)stop.Cancel();else OpenInstalled();},true);Content=page.View;
+            open=page.AddAction("Play offline",()=>{OfflineSession.Enabled=true;openRequested=true;if(running)stop.Cancel();else OpenInstalled();},true);Content=page.View;
 #if LINUX
             if(!preview&&LinuxHandheld.Profile.Enabled){new DeckControls(this,root,()=>page.View,()=>true,()=>{openRequested=true;if(running)stop.Cancel();else OpenInstalled();});Opened+=(s,e)=>LinuxHandheld.Style(page.View);}
 #endif
@@ -35,16 +35,16 @@ namespace TimeSplitters.Launcher
             page.Actions.Columns=1;retry.IsVisible=logs.IsVisible=false;page.Progress.IsIndeterminate=true;page.Progress.Value=0;page.Heading.Text="Checking launcher updates…";status.Text="Looking for a new launcher version.";
             try{if(checkOverride!=null)await checkOverride(stop.Token);else await CheckUpdate();}
             catch(Exception ex){
-                if(!stop.IsCancellationRequested){handedOff=false;LauncherLog.Write(root,"Startup update failed: "+ex);page.Heading.Text="Launcher update couldn’t finish";status.Text=ex is TimeoutException||ex is OperationCanceledException?"The update timed out. Check your connection and retry, or open your installed launcher.":ex.Message;
-                    page.Note.Text="Your installed launcher and game files are kept. Retry, view the logs, or continue with the installed launcher.";
-                    page.Progress.IsIndeterminate=false;page.Progress.Value=0;page.Actions.Columns=3;retry.IsVisible=logs.IsVisible=true;Height=420;retry.Focus();return;}
+                if(!stop.IsCancellationRequested){handedOff=false;LauncherLog.Write(root,"Startup update failed: "+ex);page.Heading.Text="Launcher update couldn’t finish";status.Text=ex is TimeoutException||ex is OperationCanceledException?"The update timed out. Try again, or choose Play offline.":ex.Message;
+                    page.Note.Text="Your installed launcher and game files are kept. Try again, or choose Play offline to use your installed launcher without update checks.";
+                    page.Progress.IsIndeterminate=false;page.Progress.Value=0;page.Actions.Columns=2;retry.IsVisible=true;logs.IsVisible=false;Height=420;retry.Focus();return;}
             }finally{running=false;}
             if(!handedOff&&(IsVisible||launchOverride!=null))OpenInstalled();
         }
         void OpenInstalled(){if(handedOff)return;try{if(launchOverride!=null)launchOverride();else{var desktop=(IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime;var window=new NativeWindow(root,args);desktop.MainWindow=window;window.Show();}handedOff=true;Close();}catch(Exception ex){page.Heading.Text="Couldn’t open the launcher";status.Text=ex.Message;page.Progress.IsIndeterminate=false;}}
         async Task CheckUpdate()
         {
-            if(LauncherPlatform.Checkout(root)||!SelfUpdate.Complete(root)||Array.Exists(args,a=>a=="--skip-self-update"))return;
+            if(OfflineSession.Enabled||LauncherPlatform.Checkout(root)||!SelfUpdate.Complete(root)||Array.Exists(args,a=>a=="--skip-self-update"))return;
             using(var client=new ReleaseClient()){
                 var release=await SelfUpdate.CheckWithTimeout(client,SelfUpdate.PreviewChannel(root),TimeSpan.FromSeconds(8),stop.Token);
                 if(release!=null&&GameVersion.Parse(release.Tag).CompareTo(GameVersion.Parse(LauncherVersion.Value))>0){
