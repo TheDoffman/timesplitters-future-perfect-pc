@@ -26,7 +26,7 @@ namespace TimeSplitters.Launcher
 #endif
         [STAThread] public static int Main(string[] args)
         {
-            Arguments=args;
+            Arguments=args;OfflineSession.Enabled=args.Contains("--offline");
 #if LINUX
             if(args.Length>0 && args[0]=="--install-launcher")return LinuxInstaller.Run(args);
 #endif

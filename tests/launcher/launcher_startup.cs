@@ -64,6 +64,20 @@ static class LauncherStartupChecks
             File.WriteAllText(path,"preserved synthetic fixture: "+name);original[name]=Core.Hash(path);
         }
         try {
+            Test("offline update failure waits for Try again or Play offline",()=> {
+                int attempts=0,launches=0;
+                var ui=new StartupWindow(root,false,true,()=>launches++,null,token=>{attempts++;if(attempts==1)throw new System.Net.Http.HttpRequestException("Offline fixture");return System.Threading.Tasks.Task.FromResult(false);});
+                try {
+                    var start=(System.Threading.Tasks.Task)typeof(StartupWindow).GetMethod("Start",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(ui,null);start.GetAwaiter().GetResult();
+                    Need(launches==0&&((FrameworkElement)ui.Window.FindName("OfflineActions")).Visibility==Visibility.Visible);
+                    Need(Convert.ToString(((Button)ui.Window.FindName("TryAgainOffline")).Content)=="Try again"&&Convert.ToString(((Button)ui.Window.FindName("PlayOffline")).Content)=="Play offline");
+                    ((Button)ui.Window.FindName("TryAgainOffline")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Need(attempts==2&&launches==1&&!OfflineSession.Enabled);
+                }finally{ui.Window.Close();OfflineSession.Enabled=false;}
+                var offline=new StartupWindow(root,false,true,()=>{launches++;Need(OfflineSession.Enabled);},null,token=>{throw new System.Net.Http.HttpRequestException("Offline fixture");});
+                try {((System.Threading.Tasks.Task)typeof(StartupWindow).GetMethod("Start",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(offline,null)).GetAwaiter().GetResult();
+                    ((Button)offline.Window.FindName("PlayOffline")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Need(launches==2);
+                }finally{offline.Window.Close();OfflineSession.Enabled=false;}
+            });
             Test("antivirus blocks retain paths and native diagnostics for launch and file IO",()=> {
                 foreach(string name in new[]{Core.AppPath,".launcher/self-helper.exe",".launcher/update-helper.exe","Bin/futureperfect_recomp.exe"})
                 foreach(int code in new[]{225,226})

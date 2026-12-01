@@ -33,7 +33,7 @@ namespace TimeSplitters.Launcher
         public NativeWindow():this(Program.Root??AppContext.BaseDirectory,Program.Arguments??Array.Empty<string>()) { }
         public NativeWindow(string root,string[] args)
         {
-            this.root=root;this.args=args;render=args.Any(a=>a.StartsWith("--render-"));
+            appearanceOffline=OfflineSession.Enabled;this.root=root;this.args=args;render=args.Any(a=>a.StartsWith("--render-"));
             AvaloniaXamlLoader.Load(this);NativeApplication.ApplyWindowIcon(this);Artwork();
             Find<ContentControl>("GameChannelPickerHost").Content=channelPicker.View;
             channelPicker.SetReleases(Array.Empty<Release>(),GameChannels.Read(root),GameChannels.ReadPreviewTrack(root));
@@ -151,6 +151,7 @@ namespace TimeSplitters.Launcher
         async Task Check() { await Check(false); }
         async Task Check(bool automatic)
         {
+            if(OfflineSession.Enabled){appearanceOffline=true;if(!automatic&&!closed){Status("Offline mode · installed games are available. Restart the launcher to check for updates.");Refresh();}return;}
             if(!releaseChecks.TryBegin(automatic,!render&&!closed&&!busy&&!checking&&(!automatic||!AppearanceGameRunning)))return;
             checking=true;int revision=++checkRevision;string channel=SelectedGameChannel;
             try {
@@ -166,7 +167,7 @@ namespace TimeSplitters.Launcher
                 Find<Button>("UpdateButton").Content=latest!=null && latest.Channel!=GameChannels.Installed(root)?"Switch game channel":String.IsNullOrEmpty(Core.InstalledVersion(root))?"Install release":"Update release";
                 Label("UpdateStateLabel",latest==null?LauncherPlatform.HostName:"CHECKED");
                 Status(LauncherPlatform.Checkout(root)?"Development build · published updates install into a separate portable installation.":"Update check complete.");
-            }catch(Exception e){if(!closed&&!lifetime.IsCancellationRequested){if(automatic)LauncherLog.Write(root,"Automatic release check deferred: "+e.GetType().Name);else{appearanceOffline=true;latest=null;Label("ReleaseTitle","Couldn't check updates");Label("ReleaseDescription","Your installed game remains available. "+e.Message);}}}}
+            }catch(Exception e){if(!closed&&!lifetime.IsCancellationRequested){appearanceOffline=true;if(automatic)LauncherLog.Write(root,"Automatic release check deferred: "+e.GetType().Name);else{latest=null;Label("ReleaseTitle","Couldn't check updates");Label("ReleaseDescription","Your installed game remains available. "+e.Message);}}}}
             } finally {checking=false;releaseChecks.Complete();if(!closed)Refresh();}
         }
         async Task Play()

@@ -131,14 +131,15 @@ namespace TimeSplitters.Launcher
         readonly Action startApplication;
         readonly Action<string> openDirectory;
         readonly CancellationTokenSource stop = new CancellationTokenSource();
-        bool finished, closeRequested, running, launchFailed;
+        bool finished, closeRequested, running, launchFailed, offlineRequested;
+        readonly Func<CancellationToken,Task> checkOverride;
         int attempt;
         TextBlock Status { get { return (TextBlock)Window.FindName("Status"); } }
         ProgressBar Progress { get { return (ProgressBar)Window.FindName("Progress"); } }
-        public StartupWindow(string path, bool skipCheck, bool preview, Action launch = null, Action<string> openFolder = null)
+        public StartupWindow(string path, bool skipCheck, bool preview, Action launch = null, Action<string> openFolder = null, Func<CancellationToken,Task> check = null)
         {
-            root = path; skip = skipCheck;
-            startApplication = launch ?? (() => SelfUpdate.StartApplication(root, Process.GetCurrentProcess().Id));
+            root = path; skip = skipCheck;checkOverride=check;
+            startApplication = launch ?? (() => SelfUpdate.StartApplication(root, Process.GetCurrentProcess().Id,offlineRequested));
             openDirectory = openFolder ?? (directory => { Process.Start(new ProcessStartInfo(directory) {UseShellExecute=true}); });
             Window = (Window)XamlReader.Parse(@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
                 xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Title='TimeSplitters — Starting'
@@ -175,6 +176,10 @@ namespace TimeSplitters.Launcher
                       <Button x:Name='Logs' Content='View logs' Visibility='Collapsed' MinHeight='38' Margin='4,0,0,0'/>
                     </UniformGrid>
                     <Button x:Name='Continue' Content='Open installed launcher' Background='#85D4FF' Foreground='#091C2C' BorderBrush='#D6EDFF' MinHeight='38' HorizontalAlignment='Stretch' Margin='0,10,0,0'/>
+                    <UniformGrid x:Name='OfflineActions' Rows='1' Columns='2' Visibility='Collapsed' Margin='0,10,0,0'>
+                      <Button x:Name='TryAgainOffline' Content='Try again' MinHeight='38' Margin='0,0,5,0'/>
+                      <Button x:Name='PlayOffline' Content='Play offline' Background='#85D4FF' Foreground='#091C2C' MinHeight='38' Margin='5,0,0,0'/>
+                    </UniformGrid>
                   </StackPanel>
                 </Grid></Grid>
               </Window>");
@@ -182,6 +187,8 @@ namespace TimeSplitters.Launcher
             ((TextBlock)Window.FindName("Version")).Text = "LAUNCHER v" + LauncherVersion.Value + (LocalReleaseSource.Active ? " · TEST-ONLY LOCAL RELEASE SOURCE" : "");
             using (var icon = Assembly.GetExecutingAssembly().GetManifestResourceStream("launcher.ico"))
                 Window.Icon = BitmapFrame.Create(icon, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            ((Button)Window.FindName("TryAgainOffline")).Click+=async(s,e)=>await Start();
+            ((Button)Window.FindName("PlayOffline")).Click+=(s,e)=>{offlineRequested=true;OfflineSession.Enabled=true;Finish(false);};
             var open = (Button)Window.FindName("Continue");
             open.IsEnabled = File.Exists(Core.PathIn(root, Core.AppPath));
             open.Click += (s, e) => { Status.Text="Opening your installed launcher…";if(running)stop.Cancel();else Finish(false); };
@@ -203,7 +210,10 @@ namespace TimeSplitters.Launcher
         async Task Start()
         {
             if(running)return;
-            running=true;int generation=++attempt;bool attemptedDownload=false;
+            running=true;offlineRequested=false;OfflineSession.Enabled=false;
+            ((FrameworkElement)Window.FindName("OfflineActions")).Visibility=Visibility.Collapsed;
+            ((Button)Window.FindName("Continue")).Visibility=Visibility.Visible;
+            int generation=++attempt;
             Progress.IsIndeterminate=true;Progress.Value=0;
             ((Button)Window.FindName("Retry")).Visibility=Visibility.Collapsed;((Button)Window.FindName("Logs")).Visibility=Visibility.Collapsed;
             ((TextBlock)Window.FindName("Version")).Visibility=Visibility.Visible;
@@ -213,7 +223,8 @@ namespace TimeSplitters.Launcher
             {
                 try
                 {
-                    if (!skip && !Core.GameRunning())
+                    if(checkOverride!=null)await checkOverride(stop.Token);
+                    else if (!skip && !Core.GameRunning())
                     {
                         var release = await SelfUpdate.CheckWithTimeout(client, SelfUpdate.PreviewChannel(root), TimeSpan.FromSeconds(8), stop.Token);
                         if (release != null)
@@ -223,7 +234,6 @@ namespace TimeSplitters.Launcher
                             {
                                 timeout.CancelAfter(TimeSpan.FromMinutes(2));
                                 var progress = new TransferProgress(value => { if(!running || generation!=attempt || stop.IsCancellationRequested)return;Progress.IsIndeterminate = value.Phase=="Verifying" || value.Phase=="Preparing"; Progress.Value = value.Percent; Status.Text = "Launcher v"+release.Tag+" · "+value.Summary; });
-                                attemptedDownload=true;
                                 if (await SelfUpdate.Prepare(root, release, client, progress, timeout.Token))
                                 {
                                     stop.Token.ThrowIfCancellationRequested();
@@ -238,19 +248,21 @@ namespace TimeSplitters.Launcher
                     }
                 }
                 catch (Exception ex) {
-                    LauncherLog.Write(root,"Startup update skipped: "+ex);
-                    if(attemptedDownload && !stop.IsCancellationRequested){
-                        var info=RecoveryInfo.From(ex is OperationCanceledException?new TimeoutException("Launcher download timed out."):ex,true);
-                        Window.Height=490;
-                        ((TextBlock)Window.FindName("Heading")).Text=info.Title;Status.Text=info.Message;
-                        Progress.IsIndeterminate=false;Progress.Value=0;
-                        ((TextBlock)Window.FindName("Version")).Visibility=Visibility.Collapsed;
-                        ((Button)Window.FindName("Retry")).Visibility=Visibility.Visible;((Button)Window.FindName("Logs")).Visibility=Visibility.Visible;
-                        running=false;return;
-                    }
+                    LauncherLog.Write(root,"Startup update unavailable: "+ex);
+                    if(!stop.IsCancellationRequested){running=false;ShowOfflineChoice(ex);return;}
                 }
             }
             running=false;Finish(handedOff);
+        }
+        internal void ShowOfflineChoice(Exception error)
+        {
+            Window.Height=360;
+            ((TextBlock)Window.FindName("Heading")).Text="Launcher update unavailable";
+            Status.Text="Try checking again, or play using your installed launcher. An internet connection is only needed to download updates.";
+            Progress.IsIndeterminate=false;Progress.Value=0;
+            foreach(string name in new[]{"Retry","Folder","Logs","Continue"})((Button)Window.FindName(name)).Visibility=Visibility.Collapsed;
+            ((FrameworkElement)Window.FindName("OfflineActions")).Visibility=Visibility.Visible;
+            ((Button)Window.FindName("PlayOffline")).IsEnabled=File.Exists(Core.PathIn(root,Core.AppPath));
         }
         void Finish(bool handedOff)
         {
@@ -261,6 +273,7 @@ namespace TimeSplitters.Launcher
                     var native = ex as System.ComponentModel.Win32Exception;
                     LauncherLog.Write(root,"Startup application launch failed"+(native==null?"": " (Windows error "+native.NativeErrorCode+")")+": "+ex);
                     var info=RecoveryInfo.LauncherStart(ex, Core.PathIn(root, Core.AppPath));
+                    ((FrameworkElement)Window.FindName("OfflineActions")).Visibility=Visibility.Collapsed;
                     launchFailed=true;
                     Window.Height=490;
                     ((TextBlock)Window.FindName("Heading")).Text=info.Title;Status.Text=info.Message;

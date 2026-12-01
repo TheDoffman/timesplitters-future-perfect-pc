@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -29,6 +29,7 @@ namespace TimeSplitters.Launcher
             }
         }
     }
+    public static class OfflineSession { public static bool Enabled; }
     public static class SelfUpdate
     {
         public static async Task<Release> CheckWithTimeout(ReleaseClient client, bool preview, TimeSpan limit, CancellationToken token)
@@ -246,11 +247,11 @@ namespace TimeSplitters.Launcher
             Core.Require(!value.Contains("\""), "Invalid quoted path.");
             return "\"" + value + new string('\\', value.Length - value.TrimEnd('\\').Length) + "\"";
         }
-        public static void StartApplication(string root, int parent)
+        public static void StartApplication(string root, int parent, bool offline=false)
         {
             string application = Core.PathIn(root, Core.AppPath);
             Core.Require(File.Exists(application), "Launcher application files are missing: " + application + ". Extract the complete launcher ZIP into this folder and try again. Check antivirus quarantine/security history if the file disappeared.");
-            AntivirusErrors.Start(new ProcessStartInfo(application, "--from-bootstrap " + parent) { WorkingDirectory = root, UseShellExecute = true });
+            AntivirusErrors.Start(new ProcessStartInfo(application, "--from-bootstrap " + parent + (offline?" --offline":"")) { WorkingDirectory = root, UseShellExecute = true });
         }
     }
 }

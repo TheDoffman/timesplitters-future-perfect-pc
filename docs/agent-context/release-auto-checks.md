@@ -10,8 +10,11 @@ checks. Deferred work becomes eligible when idle; it does not advance the deadli
 Windows `LauncherWindow.Check(bool automatic)` and native `NativeWindow.Check`
 reuse the existing verified paginated catalog, canonical channel selection and
 update notice. Success refreshes all available Preview tracks while retaining the
-selected channel. Background failures only log locally and keep the previous
-catalog, update action and game notice. Manual failures retain explicit recovery.
+selected channel. Background failures log locally and keep the previous catalog and game notice.
+They mark the presentation offline so a ready installed game shows Play offline
+instead of a stale Update now. A later successful lookup restores the normal
+action. Manual failures retain explicit recovery. An explicitly selected offline
+session skips these requests until normal launcher startup.
 No automatic game download, installation, channel preference write or switch is
 introduced. Launcher self-updates continue through the existing startup workflow.
 
