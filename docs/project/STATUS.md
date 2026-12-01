@@ -14,6 +14,8 @@ The six inherited Mac CI fixture failures are repaired without weakening product
 
 Final source87a4c932f8 retains native numeric input. A temporary generic choice-arrow route was rejected after live clicks showed interception. Numeric rows must not enter that cache; a regression assertion now enforces this. Native7FD20 calls756A0/755D0; Stationary and Patrol disable respawn controls. Live D3D11 arrow-center clicks with Spawn & Attack selected changed maximum1→2→1 and delay00:00→00:01→00:00. Final supported Windows rebuild passes; final menu/context checks pass37 on Windows, menu checks16 on Linux and menu/icon checks24 on native Mac. Actual capture: live-native-numeric.jpg. Wheel replay delivered four native wheel events and help remained present afterward; exact transient-frame flicker and physical controller switching remain unverified. Mac/Linux live visuals remain pending. Existing black numeric value rectangles are still native rendering and are not claimed repaired.
 
+A follow-up actual-window burst captured remaining root zoom flicker: native wheel ticks temporarily disable Select, which removed both its mouse and keyboard rows and changed panel height. The shared panel now retains root rows with disabled tint, leaving native input flags unchanged; submenu filtering remains strict. Both production prompt fixtures pass on Windows. Rebuild and native cross-host acceptance are in progress; earlier CI88be53 does not cover this follow-up.
+
 These source fixes are not merged or published. The separate offline setup report has not been reproduced: PR637 adds coverage for data import without runtime installation and passes all four launcher platform checks without claiming a production fix.
 
 ## MapMaker consent silver divider (2026-11-29)

@@ -20,7 +20,8 @@ static void pc_controls_get_mouse(double *s,int *enabled,int *inverted)
 {*s=1.;*enabled=desktop_mouse;*inverted=0;}
 static unsigned font=7,token;
 static char binding[180]="E",painted[512],rows[16][512];
-static float panel_x,panel_right,panel_bottom_seen;static unsigned rectangles;
+static uint32_t row_colours[16];
+static float panel_top,panel_x,panel_right,panel_bottom_seen;static unsigned rectangles;
 static unsigned panel_tokens[4],panel_token_count;
 static float painted_x,painted_y;
 static int pc_prompts_keyboard_active(void){return keyboard;}
@@ -45,14 +46,14 @@ static uint32_t guest_call(void (*fn)(void),unsigned n,...)
     if(fn==sub_000774B0){CHECK(n==0);return hint_menu;}
     if(fn==sub_00077470){CHECK(n==1 && args[0]==WORD_AT(0x7ba26c));return active_menu;}
     if(fn==sub_0003D7B0)CHECK(0); /* footer captions are pointers, never IDs */
-    if(fn==sub_0001A2E0){if(args[4]==0x14142170u){memcpy(&panel_x,&args[0],4);memcpy(&panel_right,&args[2],4);memcpy(&panel_bottom_seen,&args[3],4);}rectangles++;}
+    if(fn==sub_0001A2E0){if(args[4]==0x14142170u){memcpy(&panel_x,&args[0],4);memcpy(&panel_top,&args[1],4);memcpy(&panel_right,&args[2],4);memcpy(&panel_bottom_seen,&args[3],4);}rectangles++;}
     if(fn==sub_0003FA10){unsigned old=font;font=args[0];return old;}
     if(fn==sub_0003FCF0){FLOAT_AT(args[0])=(float)strlen((char *)memory+args[2])*9;FLOAT_AT(args[1])=18;}
     if(fn==sub_00041DC0){
         draws++;memcpy(&painted_x,&args[0],4);memcpy(&painted_y,&args[1],4);
         CHECK(font==18 && WORD_AT(0x7e7260)==0);CHECK(FLOAT_AT(0x7e7270)<=1);
         snprintf(painted,sizeof painted,"%s",(char *)memory+args[2]);
-        CHECK(draws<=16);strcpy(rows[draws-1],painted);
+        CHECK(draws<=16);strcpy(rows[draws-1],painted);row_colours[draws-1]=args[3];
     }
     return 0;
 }
@@ -154,9 +155,14 @@ int main(void)
     /* Wide canvas: anchor to its real edge; right-side menu: move left. */
     draws=0;WORD_AT(0x4e8cf0)=1280;g_esp=0x4000;pc_display_mapmaker_shortcuts(original);
     CHECK(panel_x==1044 && panel_right==1268);
+    float enabled_top=panel_top;
     WORD_AT(menu+0x128+8)=1;draws=0;g_esp=0x4000;
     pc_display_mapmaker_shortcuts(original);
-    CHECK(draws==7 && !strcmp(rows[1],"Right drag: Pan map") && !strcmp(rows[2],"Wheel: Zoom"));
+    CHECK(draws==9 && panel_top==enabled_top);
+    CHECK(!strcmp(rows[1],"Left click: Action 0") && !strcmp(rows[5],"[E]  Action 0"));
+    CHECK(row_colours[1]==0x5f5f5f3fu && row_colours[5]==0x5f5f5f3fu);
+    CHECK(row_colours[2]==0x7f7f7f7fu && row_colours[6]==0x7f7f7f7fu);
+    CHECK(WORD_AT(menu+0x128+8)==1); /* painting must not enable native input */
     WORD_AT(menu+0x128+8)=0;
     WORD_AT(0x325c)=0x02000000;draws=0;g_esp=0x4000;
     pc_display_mapmaker_shortcuts(original);

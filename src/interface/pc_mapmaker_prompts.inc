@@ -56,7 +56,7 @@ static void mapmaker_panel_text(uint32_t text,float x,float y,float width,float 
     WORD_AT(0x007E7270u)=sx;WORD_AT(0x007E7280u)=sy;
     guest_call(sub_0003F8D0,0);
 }
-static void mapmaker_panel_mouse(uint32_t text,int key,float x,float y,float width)
+static void mapmaker_panel_mouse(uint32_t text,int key,float x,float y,float width,uint32_t colour)
 {
     float inset=0.f;
 #if TSFP_INPUT_ICONS
@@ -64,7 +64,7 @@ static void mapmaker_panel_mouse(uint32_t text,int key,float x,float y,float wid
     if(icon>=0) {
         PcKeycapCap cap;memset(&cap,0,sizeof cap);
         cap.x=(int)floorf(x);cap.y=(int)floorf(y);cap.r=cap.x+18;cap.b=cap.y+16;
-        cap.colour=0x7f7f7f7fu;cap.styled=1;cap.icon=icon;
+        cap.colour=colour;cap.styled=1;cap.icon=icon;
         /* The shared painter compensates for transparent PNG margins. Bound
          * both dimensions so that compensation cannot cross the row gap. */
         float cell_height=input_icon_cell_height,cell_width=input_icon_cell_width;
@@ -76,7 +76,7 @@ static void mapmaker_panel_mouse(uint32_t text,int key,float x,float y,float wid
 #else
     (void)key;
 #endif
-    mapmaker_panel_text(text,x+inset,y,width-inset,14.f,0x7f7f7f7fu);
+    mapmaker_panel_text(text,x+inset,y,width-inset,14.f,colour);
 }
 /* Replace the whole controller hint painter, rather than moving individual
  * key faces inside its diamond. Menu descriptors still own action eligibility
@@ -123,29 +123,33 @@ void pc_display_mapmaker_shortcuts(void (*original)(void))
      * this view; clear a hover left behind when switching from controller. */
     if(guest_writable(editor,0x23c))WORD_AT(editor+0x238u)&=~0x200u;
     extern void sub_0003FA10(void),sub_0001A2E0(void);
+    int root=!WORD_AT(menu+0x178u) && !WORD_AT(menu+0x170u);
     unsigned count=0;char primary[256]={0};
+    uint32_t colours[4],primary_colour=0x7f7f7f7fu;
     /* Native menu action IDs: A, B, X, Y; text tokens: 2,1,4,3. */
     static const char tokens[]={'2','1','4','3'};
     for(unsigned button=0;button<4;button++)for(unsigned slot=0;slot<4;slot++) {
         uint32_t entry=menu+0x128u+slot*16u;
-        if(WORD_AT(entry)!=button || WORD_AT(entry+8u)!=0u || !WORD_AT(entry+4u))continue;
+        if(WORD_AT(entry)!=button || (!root && WORD_AT(entry+8u)!=0u) || !WORD_AT(entry+4u))continue;
+        /* Zoom briefly disables root Select. Retain its row and geometry,
+         * using the native disabled tint, without changing action eligibility. */
+        uint32_t colour=WORD_AT(entry+8u)?0x5f5f5f3fu:0x7f7f7f7fu;
         /* Footer captions are already resolved guest strings, not language
          * table IDs. Passing their addresses through3D7B0 indexes past it. */
         uint32_t caption=WORD_AT(entry+4u);
         if(!guest_writable(caption,192))continue;
         const char *source=(const char *)(g_xbox_mem_offset+(uintptr_t)caption);
         const char *end=memchr(source,0,192);if(!end)continue;
-        if(button==0)snprintf(primary,sizeof primary,"Left click: %.*s",(int)(end-source),source);
+        if(button==0){snprintf(primary,sizeof primary,"Left click: %.*s",(int)(end-source),source);primary_colour=colour;}
         char raw[256],label[512];
         snprintf(raw,sizeof raw,"\v%c  %.*s",tokens[button],(int)(end-source),source);
         if(!pc_prompts_rewrite(raw,label,sizeof label))continue;
         uint32_t text=mapmaker_panel_storage+16u+count*512u;
         memcpy((void *)(g_xbox_mem_offset+(uintptr_t)text),label,strlen(label)+1);
-        count++;break;
+        colours[count]=colour;count++;break;
     }
     unsigned width=WORD_AT(0x004E8CF0u);
     if(width<320 || width>5120) {restore_registers(&saved);original();return;}
-    int root=!WORD_AT(menu+0x178u) && !WORD_AT(menu+0x170u);
     int three_d=root && guest_writable(editor,0x260) && (WORD_AT(editor+0x25cu)&0x02000000u);
     unsigned mouse_count=three_d?0u:(primary[0]?1u:0u)+(root?2u:1u);
     float panel_bottom=448.f;
@@ -180,11 +184,11 @@ void pc_display_mapmaker_shortcuts(void (*original)(void))
     uint32_t mouse=title+256u,keyboard=mouse+3u*256u;
     strcpy((char *)(g_xbox_mem_offset+(uintptr_t)title),mouse_count?"MOUSE CONTROLS":"KEYBOARD");
     strcpy((char *)(g_xbox_mem_offset+(uintptr_t)keyboard),"KEYBOARD");
-    int mouse_keys[3];unsigned row=0;
+    int mouse_keys[3];uint32_t mouse_colours[3]={0x7f7f7f7fu,0x7f7f7f7fu,0x7f7f7f7fu};unsigned row=0;
     if(mouse_count) {
         if(primary[0]) {
             strcpy((char *)(g_xbox_mem_offset+(uintptr_t)(mouse+row*256u)),primary);
-            mouse_keys[row++]=1;
+            mouse_colours[row]=primary_colour;mouse_keys[row++]=1;
         }
         strcpy((char *)(g_xbox_mem_offset+(uintptr_t)(mouse+row*256u)),root?"Right drag: Pan map":"Right click: Back");
         mouse_keys[row++]=2;
@@ -199,7 +203,7 @@ void pc_display_mapmaker_shortcuts(void (*original)(void))
     guest_call(sub_0001A2E0,5,bits(x),bits(y),bits(x+panel_width),bits(panel_bottom),0x14142170u);
     mapmaker_panel_text(title,x+10.f,y+4.f,panel_width-20.f,14.f,0x7f7f7f7fu);
     float key_y=y+22.f;
-    for(unsigned i=0;i<mouse_count;i++)mapmaker_panel_mouse(mouse+i*256u,mouse_keys[i],x+10.f,key_y+i*20.f,panel_width-20.f);
+    for(unsigned i=0;i<mouse_count;i++)mapmaker_panel_mouse(mouse+i*256u,mouse_keys[i],x+10.f,key_y+i*20.f,panel_width-20.f,mouse_colours[i]);
     if(mouse_count) {
         key_y+=20.f*mouse_count+2.f;
         guest_call(sub_0001A2E0,5,bits(x+10.f),bits(key_y),bits(x+panel_width-10.f),bits(key_y+1.f),0x746b957fu);
@@ -207,7 +211,7 @@ void pc_display_mapmaker_shortcuts(void (*original)(void))
         key_y+=24.f;
     }
     for(unsigned i=0;i<count;i++)mapmaker_panel_text(mapmaker_panel_storage+16u+i*512u,
-        x+10.f,key_y+i*20.f,panel_width-20.f,14.f,0x7f7f7f7fu);
+        x+10.f,key_y+i*20.f,panel_width-20.f,14.f,colours[i]);
     WORD_AT(0x007E7260u)=align;guest_call(sub_0003FA10,1,font);
     restore_registers(&saved);g_esp=frame+4u;
 }
