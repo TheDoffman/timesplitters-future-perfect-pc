@@ -12052,4 +12052,4 @@ Renderer menu alignment (2026-11-23, current branch): the user superseded immedi
   gameplay and physical interoperability unverified. Linux Clang/UDP fixture
   passes do not establish Mac/Linux GPU gameplay.
 
-MapMaker UI follow-up (2026-12-01, `fix/mapmaker-reported-ui`, uncommitted): shared helpers repair picker coordinates, active-menu help ownership/occlusion, numeric arrow sizing and console-pointer sprites. Initial Windows fixture checks pass; native Mac/Linux fixtures and live acceptance are pending. Existing MapMaker platform status remains unchanged; no OS adapter or save-format change is needed. See STATUS and the MapMaker canvas/controls guides.
+MapMaker UI follow-up (2026-12-01, source5785bf233, draft PR636): shared helpers repair picker coordinates, actual submenu help ownership/occlusion, numeric arrow sizing and console-pointer sprites. All93 affected fixture checks pass on Windows, Linux/Clang and the Mac Mini; full game rebuild and live visual/device acceptance remain pending. No OS adapter or save-format change is required. Source and measured limits: STATUS and the MapMaker canvas/controls guides.

@@ -1,10 +1,14 @@
-GCC portability probe (2026-12-01):75/93 cases passed initially;18 hit compile warnings in the existing whole-menu fixture or misleading indentation. The indentation-only anchor/prompt fixes pass targeted checks. Broader GNU guest-stub attribute/unused-helper/format-truncation warnings remain outside the visual fix; the documented Linux build/test compiler is Clang. Clang validation is in progress, with strict warnings retained.
-
 ## MapMaker reported UI repairs (2026-12-01)
 
-`fix/mapmaker-reported-ui` starts at MapMaker b3da0d534. Source repairs cover the tile-picker viewport, no-argument help-painter ABI, short/nested menu avoidance, numeric spinner art and duplicate console cursor sprites. These are shared Windows/Mac/Linux helpers, without map-format or OS-adapter changes.
+Implementation source5785bf233085a8ae48a163d921cf55d774ebea1e, draft PR636 from MapMaker baseb3da0d534. Shared repairs cover the tile-picker viewport/clip, no-argument help painter, actual type0 submenu ownership and parent-dialog avoidance, numeric spinner art, and duplicate console-pointer sprites. Controller behavior, native interaction rectangles, map data and installed files are preserved.
 
-All93 affected Windows production fixture checks pass (canvas, widescreen, pointer ownership/mutations, menu mouse/mutations, text/icon/prompt scopes). Picker cases cover fresh wide and stale640-coordinate caches. The full patch stack applies to the pinned runtime. Broader fixture/native checks are in progress; live visual/physical cursor acceptance and publication remain pending. The separate offline setup report needs reproduction: data import alone must not imply a runtime installation.
+All93 affected production-source fixture checks pass on each host: Windows x64/MSVC14.44 in46.47s; Ubuntu24.04/Clang in166.09s; Mac Mini/macOS27.0.1 ARM64/Apple Clang21/Python3.12.12 in66.01s. Suites cover canvas/resize and restoration, pointer ownership/mutations, menu input/mutations, and text/icon/prompt scopes. The full pinned runtime patch stack applies cleanly. Repository context/backlog checks pass (23 policy/canvas checks). Evidence: D:/CodexValidation/mapmaker-reported-ui, including windows-final.log, linux-final-5785.log and final-validation.log/json. The native Mac handoff used a verified Git source archive; no personal game data or saves were used.
+
+The Mac widget fixture originally required bit-exact geometry after an affine round trip. Measurement found five target-X floats differing by7.63e-6 logical units. The fixture now uses its existing coordinate tolerance for owned geometry while retaining exact metadata/timer and inactive-state comparisons. No production floating-point policy changed.
+
+An additional GCC probe initially passed75/93, with18 blocked by existing whole-menu guest-stub attribute/format warnings and indentation. Indentation-only ambiguity is repaired; broader GNU fixture warnings remain outside this visual change. The documented Linux compiler is Clang, with strict warnings retained.
+
+The broad PR CI run is separate from these host measurements. Full game rebuild, live resized editor/picker/pause-menu review, physical device switching and cursor acceptance remain pending. These source fixes are not merged or published. The separate offline setup report has not been reproduced: PR637 adds coverage for data import without runtime installation and passes all four launcher platform checks without claiming a production fix.
 
 ## MapMaker consent silver divider (2026-11-29)
 
