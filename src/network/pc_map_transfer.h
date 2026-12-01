@@ -108,7 +108,10 @@ static unsigned pc_map_sender_packet(const PcMapDocument *d,PcMapSender *s,uint6
     unsigned total=pc_map_selected_bytes(d,s->accepted),count=pc_map_parts(total),first=s->first;
     /* Continue a probe until the receiver has committed, even if all chunks
      * were acknowledged and its final COMPLETE packet was lost. */
-    unsigned last=first<count?first+PC_MAP_WINDOW:count;
+    /* ACKs describe the receiver's first incomplete64-part block. Do not
+     * send beyond that block while it still has a hole: those chunks cannot
+     * be acknowledged yet and repeated retries can lock onto periodic loss. */
+    unsigned last=first<count?(first/PC_MAP_WINDOW+1u)*PC_MAP_WINDOW:count;
     if(last>count)last=count;if(first==count)first=count-1u;
     for(unsigned n=0;n<last-first;n++) {
         unsigned part=first+(s->cursor++%(last-first));

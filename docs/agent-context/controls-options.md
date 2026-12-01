@@ -460,3 +460,5 @@ respawning enabled; disabled values stayed unchanged. No numeric input policy
 or disabled-state behavior is replaced by the artwork repair.
 
 Root zoom help stability: native wheel zoom invalidates the first Select action ID (FFFFFFFF), retaining its caption; +8 can also mark an unavailable entry. The desktop help panel keeps root action rows in place and uses the native5F/3F disabled tint for their mouse/key captions and icons. It never alters native eligibility. Non-root menus still omit unavailable actions. This avoids the two-row height jump captured in actual-window wheel frames. The production prompt fixture checks identical enabled/disabled geometry, both caption tints, unchanged guest flags, and separate submenu filtering.
+
+Final root wheel acceptance (2026-12-01):48 actual-window frames across native wheel events90/92/94/100 seconds show Select dimming in place, retaining both rows and identical panel geometry. The owned D3D11 run used1280x720 rendering on a3440x1440 display with pillarboxing; no profile changes occurred. This supersedes the earlier capture-disconnection limitation for the final suspended-ID fix.

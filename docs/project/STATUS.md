@@ -1,3 +1,9 @@
+## Reported issues completion follow-up (2026-12-01)
+
+Final wheel fix abf765a3f now has actual-window acceptance:48 frames across four native wheel events retain the primary mouse/keyboard rows and panel geometry, with Select using disabled tint briefly. This supersedes the earlier capture limitation. The bounded D3D11 run used1280x720 rendering on the3440x1440 display and preserved profiles/signatures. Evidence: wheel-confirmed-frames.json and wheel-confirmed-contact.jpg.
+
+CI5c64bb4ae passed every Windows/Mac runtime and patch job plus the Mac GPU job. Linux repeated an expanded Online transfer stall. A local instrumented reproduction found generation2 stuck at hole213:22 outstanding packets crossed a64-part acknowledgement boundary, and dropping every11th DATA packet repeatedly discarded the same missing chunks. The new codec regression reproduces this before the fix and passes after it. Sender windows now stop at the acknowledgement block boundary; packet formats, consent and timeouts are unchanged. The Windows codec checks pass2 cases; full two-process matrices and Linux repetition are in progress. Per-peer failure logs now include an owned relay trace and untruncated diagnostics.
+
 ## MapMaker reported UI repairs (2026-12-01)
 
 Implementation source5785bf233085a8ae48a163d921cf55d774ebea1e, draft PR636 from MapMaker baseb3da0d534. Shared repairs cover the tile-picker viewport/clip, no-argument help painter, actual type0 submenu ownership and parent-dialog avoidance, numeric spinner art, and duplicate console-pointer sprites. Controller behavior, native interaction rectangles, map data and installed files are preserved.

@@ -45,6 +45,40 @@ static void roundtrip(unsigned bytes,unsigned music_bytes,unsigned decision,int 
     assert(!memcmp(r.document.data,data,bytes));
     pc_map_receiver_clear(&r);pc_map_document_clear(&d);free(data);free(music);
 }
+/* Reproduce the Online trace: hole213, received but unacknowledged chunks
+ *256..276, and every11th DATA packet dropped. A window crossing the64-part
+ * ACK block repeatedly retransmits22 packets, losing213 on every retry. */
+static void periodic_loss_boundary(void)
+{
+    unsigned bytes=512u*PC_MAP_CHUNK;
+    unsigned char *data=(unsigned char *)calloc(bytes,1),packet[PC_MAP_PACKET],reply[PC_MAP_HEADER+PC_MAP_BITS];
+    PcMapDocument d={0};PcMapSender s={0};PcMapReceiver r={0};
+    assert(data && pc_map_document_set(&d,data,bytes,99));
+    unsigned n=pc_map_sender_packet(&d,&s,100,key,packet);
+    assert(pc_map_receiver_receive(&r,packet,n,100,key));
+    r.decision=1;r.dirty=1;n=pc_map_receiver_reply(&r,key,reply);
+    assert(pc_map_sender_receive(&d,&s,reply,n,100,key));
+    for(unsigned part=0;part<=276;part++) {
+        s.sent[part]=100;
+        if(part==213 || part==266)continue;
+        pc_map_header(packet,key,PC_MAP_DATA,&d,part,PC_MAP_CHUNK);
+        memcpy(packet+PC_MAP_HEADER,data+part*PC_MAP_CHUNK,PC_MAP_CHUNK);
+        assert(pc_map_receiver_receive(&r,packet,PC_MAP_PACKET,100,key));
+        if(part<256)pc_map_mark(s.seen,part);
+    }
+    s.first=213;s.cursor=0;unsigned sequence=10;
+    for(uint64_t now=300;now<12000 && !s.done;now+=PC_MAP_RETRY) {
+        for(unsigned i=0;i<64;i++) {
+            n=pc_map_sender_packet(&d,&s,now,key,packet);if(!n)break;
+            if(++sequence%11u)assert(pc_map_receiver_receive(&r,packet,n,now,key));
+        }
+        if(r.ready){r.committed=1;r.dirty=1;}
+        n=pc_map_receiver_reply(&r,key,reply);
+        if(n)assert(pc_map_sender_receive(&d,&s,reply,n,now,key));
+    }
+    assert(s.done && r.committed && !s.failed && !r.failed);
+    pc_map_receiver_clear(&r);pc_map_document_clear(&d);free(data);
+}
 static void rejects(void)
 {
     unsigned char data[1100]={0},packet[PC_MAP_PACKET],reply[PC_MAP_HEADER+PC_MAP_BITS];
@@ -106,5 +140,5 @@ int main(void)
         map[30]=map[31]=0;assert(!pc_mm_map_name(map,sizeof map,name) && !name[0]);
         assert(!pc_mm_name("../song.wav") && !pc_mm_name("C:song.wav"));
     }
-    rejects();puts("PASS: complete map transfers through 512KB, loss/reorder/duplicates, lost final ACK, bounds/key/CRC/stale/timeout rejection");return 0;
+    periodic_loss_boundary();rejects();puts("PASS: complete map transfers through 512KB, loss/reorder/duplicates, lost final ACK, bounds/key/CRC/stale/timeout rejection");return 0;
 }
