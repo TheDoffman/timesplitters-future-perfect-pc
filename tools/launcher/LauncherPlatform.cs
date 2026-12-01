@@ -167,5 +167,14 @@ namespace TimeSplitters.Launcher
         public static void CopyFile(string source,string target) { AntivirusErrors.Copy(source,target,true); }
         public static void Executable(string path) { }
 #endif
+        // Check actual launch files, independently of cached UI or manifest state.
+        public static bool SetupRuntimeExists(string root)
+        {
+            return File.Exists(Core.PathIn(root,GamePath(root)))
+#if !MACOS && !LINUX
+                && File.Exists(Core.PathIn(root,LaunchScript))
+#endif
+                ;
+        }
     }
 }

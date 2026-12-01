@@ -57,7 +57,7 @@ public sealed class LauncherAppearance {
         kind.Text=running?"GAME RUNNING":ui.AppearanceChecking?"CHECKING FOR UPDATES":ui.AppearanceBusy?"OPERATION IN PROGRESS":Convert.ToString(Find<TextBlock>("UpdateStateLabel").Text);
         channels.Update(ui.AppearanceCatalog,ui.AppearanceInstalled,ui.AppearanceBusy||ui.AppearanceChecking||running,ui.AppearanceOffline);
         foreach(Button b in nav.Children)b.IsEnabled=ui.AppearanceCanNavigate((string)b.Tag);
-        if(tutorial!=null)tutorial.UpdateSetup(ui.AppearanceGameInstalled,ui.AppearanceGameInstalled&&ui.AppearanceDataReady,System.IO.Directory.Exists(Core.PathIn(root,"Data")),Find<Button>("UpdateButton").IsEnabled,Find<TextBlock>("StatusText").Text);
+        if(tutorial!=null)tutorial.UpdateSetup(ui.AppearanceGameInstalled,ui.AppearanceGameInstalled&&ui.AppearanceDataReady,System.IO.Directory.Exists(Core.PathIn(root,"Data")),Find<Button>("UpdateButton").IsEnabled,Find<TextBlock>("StatusText").Text,ui.AppearanceInstalled.Tag);
         if(replayTutorial!=null)replayTutorial.IsEnabled=!ui.AppearanceBusy&&!ui.AppearanceChecking&&!running;
         bool animate=running && window.IsVisible && window.WindowState!=WindowState.Minimized && stage.IsEnabled && motion.Enabled && SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast;
         if(pulsing!=animate){playingDot.BeginAnimation(UIElement.OpacityProperty,null);if(animate){var pulse=new DoubleAnimation(.45,1,TimeSpan.FromSeconds(2)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever};Timeline.SetDesiredFrameRate(pulse,30);playingDot.BeginAnimation(UIElement.OpacityProperty,pulse);}pulsing=animate;}

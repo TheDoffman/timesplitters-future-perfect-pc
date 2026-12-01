@@ -1,3 +1,15 @@
+## Launcher1.8.3 publication preparation (2026-12-01)
+
+User requested a new launcher and replacement current MapMaker Preview for Windows/Mac/Linux. Launcher1.8.3 advances shared version/assembly metadata and includes the verified offline setup fixes. Player notes were written and checked against the launcher-v1.8.2 source range. The official22-asset four-platform workflow remains the publication route; preparation is not publication. Required checks will run on this exact versioned source. The Stable game remains0.7.2.
+
+## Offline setup completion and installed version (2026-12-01)
+
+Draft PR637 now includes production repairs. The user confirmed the report involved an older installed game: the generic ready card did not identify that version, making it appear that undownloaded0.8.0 was ready. Both hosts now pass the actual installed tag to the shared card. It names that tag, offers Play installed and explains separate update downloads. Offline play of an existing game remains available.
+
+Independent stale-state coverage also demonstrated that host-ready booleans could show completion when launch files were absent. The card now checks actual runtime files and rechecks Play, Finish and Explore. Missing/removed runtime returns to Install and preserves pending setup. The new regression failed before the change; all shared UI tests pass afterward, including0.7.0 installed/0.8.0 undownloaded, data-only import, three stale completion actions, explicit install/play separation and existing tour persistence.
+
+Windows full launcher build -Test passes70.94s, including116 updater checks and the complete shared UI/appearance/download/recovery/settings suites. The same sourcef08c7cada builds and tests on the Mac Mini:27 native regression groups and87 shared UI groups pass. Native Linux x64 also builds and passes27 native regression groups plus89 shared UI groups. Windows/Linux x64/Linux ARM64 launcher CI is green; hosted Mac CI remains queued amid GitHub ARM64 capacity constraints. The native Mac source archive SHA-256 is872cebbde6c9ff15da6898b40e6f48aab29b78a44713ae55c7ed14e3ba07430e, with an exact shallow Git metadata handoff preservingf08c7cada and clean source status. Linux uses a separate D: archive/metadata validation copy because a Windows linked worktree gitdir cannot be resolved by native Linux Git. Local LFS passthrough is confined to the validation copies; no private assets were transferred. The actual WPF ready card was rendered with Georgia and checked for complete text and button layout: launcher-ready-card.png. Evidence: launcher-final-windows/mac/linux.log. No installed launcher, personal maps, saves or settings were modified. The original regression-only CI evidence below is historical and does not establish this new implementation's native acceptance.
+
 ## 2026-11-28 - Console/focus integration and Home status overlap
 
 Recovered the complete previously staged console/focus change from the missing

@@ -189,7 +189,7 @@ public sealed partial class NativeWindow {
             actionDock.Height=dockHeight+(updateChoice.PlayCurrent.IsVisible?choiceHeight:0);channelPanel.Margin=new Thickness(0,0,28,18+actionDock.Height+4);
             UpdateVersionMenu();channel.IsEnabled=!owner.busy&&!owner.checking&&!running;version.Text=InstalledCaption+" ▾";
             foreach(var pair in navigation)pair.Value.IsEnabled=!owner.busy&&(!running||pair.Key=="Diagnostics"||pair.Key=="Console");
-            if(tutorial!=null)tutorial.UpdateSetup(installed,installed&&SetupDataValid(),Directory.Exists(Core.PathIn(owner.root,LauncherPlatform.Data(owner.root))),canUpdate,owner.Find<TextBlock>("StatusText").Text);
+            if(tutorial!=null)tutorial.UpdateSetup(installed,installed&&SetupDataValid(),Directory.Exists(Core.PathIn(owner.root,LauncherPlatform.Data(owner.root))),canUpdate,owner.Find<TextBlock>("StatusText").Text,InstalledGameVersion);
             if(replayTutorial!=null)replayTutorial.IsEnabled=!owner.busy&&!running;
             Empty(pages,"GameConsoleOutput","Game output appears here after you launch the game. Use the filters above to focus on errors.");
             var report=pages.GetLogicalDescendants().OfType<Button>().Where(b=>b.Name=="OpenCrashReport"||b.Name=="ExportCrashReport");if(!owner.busy){bool available=CrashReports.Latest(owner.root)!=null;foreach(var b in report)b.IsEnabled=available;}

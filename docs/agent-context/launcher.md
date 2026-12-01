@@ -1,4 +1,4 @@
-[Appearance and console](launcher-appearance.md): Home status rows, console colors, pointer focus and shared/native checks.
+[Appearance and setup checks](launcher-appearance.md): shared palette, focus, package preservation, actual-runtime readiness and installed-version completion.
 
 [Release notes](../release/release-notes.md): `release_notes.py` requires versioned
 Before/Now prose for game preparation and launcher dispatch/publication. All posts
@@ -8,10 +8,11 @@ Tests: `test_launcher_release.py`, `test_publish_release.py`; no OS adapter chan
 [Cold startup network ordering and tests](launcher-startup.md). Both launcher
 hosts use shared TextureUpdateCheck.StartAfter; request ordering changes only.
 
-Launcher1.8.2 adds [automatic game/Preview checks](release-auto-checks.md) and
-MapMaker map/music controls while retaining1.8.1 Home update behavior. Notes:
-launcher-v1.8.2.md. Use the four-platform workflow after main merge; verify all22
-assets. Game releases and selected tracks stay independent.
+Launcher1.8.3 adds installed-version setup copy and actual runtime rechecks.
+[Automatic game/Preview checks](release-auto-checks.md) and MapMaker controls remain.
+Notes: `../release/notes/launcher-v1.8.3.md`. Publish through the existing
+four-platform workflow after main integration and verify22 assets. Game releases
+and selected tracks stay independent.
 
 Renderer restart metadata and shared preference: [in-game flow](opengl-recovery.md#in-game-renderer-restart).
 

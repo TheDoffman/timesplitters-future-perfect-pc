@@ -1,3 +1,11 @@
+## Launcher1.8.3 release preparation (2026-12-01)
+
+**Implemented; release validation pending.** The shared launcher version and numeric assembly versions advance to1.8.3. No platform adapter changes are introduced by the version preparation. Windows x64, Mac ARM64, Linux x64/ARM64 must build/test/package from one revision through the existing four-platform workflow; all22 assets must verify before publication. Reviewed notes: `../release/notes/launcher-v1.8.3.md`. Prior setup validation remains recorded below.
+
+## Offline setup and installed-version completion (2026-12-01)
+
+**Implemented; native build and shared UI verified.** Draft PR637 uses the same tutorial on WPF and Avalonia. Both hosts pass the actual installed tag; completion names the installed game and explains separate update downloads. LauncherPlatform.SetupRuntimeExists uses existing host launch paths, and the shared card checks actual files before readiness and at Play/Finish/Explore. Windows full -Test passes70.94s. Shared tests cover the older-installed offline report, absent/removed runtime and unchanged setup persistence. No OS adapter work, data migration or settings change is required; native Mac local checks pass27 regression groups and87 UI groups, and Linux x64 passes27 plus89. Windows and Linux x64/ARM64 CI is green; hosted Mac CI is queued due to runner capacity. See STATUS and launcher-appearance.md.
+
 ## Shared Home status row integration (2026-11-28)
 
 **Implemented; host checks follow the associated PR.** HomeStatusPage rehosts
