@@ -31,6 +31,7 @@ int pc_story_network_shot(void (*original)(void));
 uint32_t pc_story_network_wire_entity(unsigned slot);
 uint32_t pc_story_network_world_key(uint32_t entity);
 uint32_t pc_story_network_world_entity(uint32_t key);
+void pc_story_network_vehicle_received(uint32_t context,uint32_t vehicle,unsigned seat);
 #endif
 static void pc_network_bots_guest_config(void (*original)(void))
 {
@@ -321,19 +322,27 @@ static void pc_network_bots_guest_decode(void (*original)(void))
 {
 #if defined(_WIN32) || defined(TSFP_NATIVE_NETWORK)
     uint32_t *cursor=(uint32_t *)((uintptr_t)g_ecx+g_xbox_mem_offset);
+    const uint32_t caller=*(const uint32_t *)((uintptr_t)g_esp+g_xbox_mem_offset),context=g_edi;
     const uint8_t *bytes=(const uint8_t *)((uintptr_t)*cursor+g_xbox_mem_offset);
     if(bytes[0]==5u) {
         uint32_t key;memcpy(&key,bytes+1u,4u);g_eax=pc_story_network_world_entity(key);
-        *cursor+=5u;g_esp+=4u;return;
+        *cursor+=5u;g_esp+=4u;
+        if(caller==0x35d715u)pc_story_network_vehicle_received(context,g_eax,*(const uint8_t *)((uintptr_t)*cursor+g_xbox_mem_offset));
+        return;
     }
     if (bytes[0]==4u) {
         g_eax=pc_story_network_wire_entity(bytes[1]);
         if(!g_eax) g_eax=pc_network_bots_guest_entity(bytes[1]);
         *cursor+=2u;
-        g_esp+=4u;return;
+        g_esp+=4u;
+        if(caller==0x35d715u)pc_story_network_vehicle_received(context,g_eax,*(const uint8_t *)((uintptr_t)*cursor+g_xbox_mem_offset));
+        return;
     }
 #endif
     original();
+#if defined(_WIN32) || defined(TSFP_NATIVE_NETWORK)
+    if(caller==0x35d715u)pc_story_network_vehicle_received(context,g_eax,*(const uint8_t *)((uintptr_t)*cursor+g_xbox_mem_offset));
+#endif
 }
 
 static void pc_network_bots_guest_frame_body(void (*original)(void))

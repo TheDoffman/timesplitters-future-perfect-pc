@@ -1123,3 +1123,4 @@ static void story_human_pose_frame(void)
 #endif
 #include "pc_story_hud.inc"
 #include "pc_story_aim.inc"
+#include "pc_story_vehicle.inc"

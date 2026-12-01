@@ -66,6 +66,7 @@ def main():
     parser.add_argument('--aim-checkpoint-probe',action='store_true',help='Use the host Tools checkpoint advance to exercise a native checkpoint reload')
     parser.add_argument('--scotland-checkpoint-probe',action='store_true',help='Check the guest gate camera and landed K-SMG after a native Scotland checkpoint reload')
     parser.add_argument('--portcullis-probe',action='store_true',help='Use isolated Tools flight for setup, then test the guest lever camera and passage through the raised gate')
+    parser.add_argument('--vehicle-probe',action='store_true',help='Use isolated Tools flight for setup, then check native turret heading and observer vehicle grounding')
     parser.add_argument('--role-spawn-probe',action='store_true',help='Check first-mission character roles and original Splitscreen P1/P2 start selection on every peer')
     parser.add_argument('--checkpoint-probe',action='store_true',help='Walk ordinary inputs toward the first checkpoint; stop after checkpoint reload, never complete the level')
     parser.add_argument('--opening-view-probe',action='store_true',help='Check the native upside-down intro camera for every player in mission one')
@@ -89,6 +90,7 @@ def main():
     assert not args.aim_checkpoint_probe or args.aim_pose_probe
     assert not args.scotland_checkpoint_probe or (args.load_probe and args.mission==1 and args.players==2)
     assert not args.portcullis_probe or (args.load_probe and args.mission==1 and args.players==2)
+    assert not args.vehicle_probe or (args.load_probe and args.mission==1 and args.players==2)
     assert not args.role_spawn_probe or (args.load_probe and not args.lobby_only and args.mission==0)
     assert not args.combat_probe or (args.fire_probe and args.mission==0)
     assert not args.npc_observe_seconds or (args.load_probe and not args.lobby_only)
@@ -135,7 +137,7 @@ def main():
     result['menu_flow']='native: Story > Online > Online > Matches Available > Start New Match/Create Lobby or select host'
     result['directory_implementation']='current online_private HTTPS/UDP relay; loopback test endpoint'
     children={};streams=[]
-    deadline=time.monotonic()+(590 if args.portcullis_probe or args.restart_probe or args.checkpoint_probe else 450 if args.load_probe and args.mission==0 and not args.skip_intro else 330 if args.load_probe else 210)
+    deadline=time.monotonic()+(590 if args.vehicle_probe or args.portcullis_probe or args.restart_probe or args.checkpoint_probe else 450 if args.load_probe and args.mission==0 and not args.skip_intro else 330 if args.load_probe else 210)
 
     def launch(role,code=None):
         command=[sys.executable,str(ROOT/'tests/gameplay/stability_transitions_game.py'),
@@ -146,8 +148,8 @@ def main():
         if args.load_probe:command+=['--pair-load-probe']
         if args.presentation_probe:command+=['--story-presentation-probe']
         if args.objective_probe:command+=['--watch-hud']
-        if args.portcullis_probe or ((args.aim_checkpoint_probe or args.scotland_checkpoint_probe) and role=='host'):command+=['--enable-developer-tools']
-        if args.portcullis_probe:command+=['--bind-test-flight']
+        if args.vehicle_probe or args.portcullis_probe or ((args.aim_checkpoint_probe or args.scotland_checkpoint_probe) and role=='host'):command+=['--enable-developer-tools']
+        if args.vehicle_probe or args.portcullis_probe:command+=['--bind-test-flight']
         output=(evidence_root/(role+'-runner.log')).open('wb');streams.append(output)
         child=subprocess.Popen(command,cwd=ROOT,stdout=output,stderr=subprocess.STDOUT,
             creationflags=subprocess.CREATE_NO_WINDOW)
@@ -519,6 +521,10 @@ def main():
                         remaining=ammo_total(s.get('local_player'));initial=ammo_total(after[role].get('local_player'))
                         assert initial is not None and remaining is not None and remaining<initial,(role,'No firing ammunition consumed',s.get('local_player'))
                         assert s['scene']==before[role]['scene'] and s['network_phase']==15 and not s['paused'],(role,'Lost live Story during firing input',s)
+                if args.vehicle_probe:
+                    from scotland_vehicle_game import check_vehicle
+                    result['vehicle']=check_vehicle(runs,append,wait_for)
+                    assert not result['vehicle']['failures'],('Vehicle observer checks failed',result['vehicle']['failures'])
                 if args.npc_observe_seconds:
                     time.sleep(args.npc_observe_seconds)
                     for role in runs:append(role,label='npc-observe-after',world_probe=True,wait=.2)
@@ -746,6 +752,8 @@ def main():
     assert result['status']==('lobby-controls-passed' if args.lobby_only else 'load-probe-passed' if args.load_probe else 'lobby-precondition-passed'),result
     if args.lobby_only:
         print('PASS: bounded Story lobby controls; REVIEW fresh lobby captures; no gameplay checked.');return
+    if args.vehicle_probe:
+        print('PASS: native Scotland gunner headings and observer vehicle origins agree; REVIEW vehicle captures.');return
     if args.portcullis_probe:
         print('PASS: guest portcullis camera completed on both peers and host passed through the raised gate; REVIEW lever captures.');return
     if args.scotland_checkpoint_probe:

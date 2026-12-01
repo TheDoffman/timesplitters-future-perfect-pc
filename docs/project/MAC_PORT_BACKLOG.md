@@ -1,3 +1,13 @@
+MAC-013 Story vehicle observer follow-up (2026-12-01, uncommitted on
+online-story-coop): **Awaiting validation** on native Mac/Linux. Shared
+`src/network/pc_story_vehicle.inc` and patch3070 adapt the original human
+serializer, received mounted angles at the existing entity decoder, and vehicle
+origin publisher; no new host API or adapter is needed. Native builds retain the original fallback while their Story
+transport remains unsupported. Windows native-routine and gameplay results
+are recorded in [STATUS](STATUS.md). Remaining acceptance: supported native
+Story transport, mounted observer rotation and resting/moving vehicle alignment;
+a Windows fixture/build does not establish native host gameplay.
+
 Controller Turn Speed extension (2026-11-20, source on
 `feature/controller-turn-speed`, validation base af9d3453): **Awaiting validation** on native
 Mac/Linux. Shared `pc_controls_menu.inc`/`pc_menu_sliders.inc` extend 0..1 to 0..1.5

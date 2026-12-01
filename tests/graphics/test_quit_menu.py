@@ -258,6 +258,63 @@ def test_story_original_barrel_authority(tmp_path):
     assert 'PASS:' in compile_and_run(tmp_path,source)
 
 
+def test_story_original_vehicle_presentation(tmp_path):
+    import re
+    import struct
+    import subprocess
+    from test_recomp_float_joins import compile_and_run
+    from tools.recomp import config
+    from tools.recomp.translator import FunctionTranslator
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    xbe=ROOT/'private/game/default.xbe'
+    if not xbe.is_file():
+        pytest.skip('Supported local US executable required')
+    image=xbe.read_bytes()
+    assert hashlib.sha256(image).hexdigest()=='3cfd001a84fc3e08175d6c4b2e42ebf49577a089b5d0bd87ac724f61a41816bc'
+    previous=dict(vars(config))
+    try:
+        config.configure_from_xbe(str(xbe))
+        functions={start:dict(name=f'sub_{start:08X}',end=end) for start,end in (
+            (0x35b990,0x35bb04),(0x35bb10,0x35bd6b),(0x165a40,0x165b90),
+            (0x9e840,0x9e95c),(0x151e80,0x151f1c),(0x152090,0x15211d),
+            (0x165690,0x1656a5),(0x167780,0x1677d7),(0x35b5d0,0x35b985),(0x35d150,0x35d79f))}
+        translator=FunctionTranslator(image,functions)
+        code='\n'.join(f'void {info["name"]}(void);' for info in functions.values())+'\n'
+        code+='\n'.join(translator.translate_function(start,info) for start,info in functions.items())
+        constants=set()
+        for start,info in functions.items():
+            offset=config.va_to_file_offset(start)
+            for instruction in Cs(CS_ARCH_X86,CS_MODE_32).disasm(image[offset:offset+info['end']-start],start):
+                for value in re.findall(r'\[0x([0-9a-f]+)\]',instruction.op_str):
+                    address=int(value,16)
+                    if 0x470000<=address<0x490000:constants.add(address)
+        initializers='\n'.join(f'MEM32(0x{a:x})=0x{struct.unpack_from("<I",image,config.va_to_file_offset(a))[0]:08x};' for a in sorted(constants))
+    finally:
+        vars(config).update(previous)
+    for name in ('00167780','0035B5D0'):
+        code=code.replace(f'void sub_{name}(void)\n{{',f'void sub_{name}_gen(void)\n{{')
+    source=(ROOT/'tests/network/story_vehicle_original.c').read_text().replace('/* ORIGINAL */',code)
+    defined=set(re.findall(r'void (sub_[0-9A-F]+(?:_gen)?)\(void\)',source))
+    missing=set(re.findall(r'\b(sub_[0-9A-F]+(?:_gen)?)\b',code))-defined
+    source=source.replace('/* UNREACHED */','\n'.join('void '+name+'(void){assert(!"unexpected '+name+'");}' for name in sorted(missing)))
+    production=(ROOT/'src/network/pc_story_load.inc').read_text()
+    begin=production.index('static int story_human_team_scope(')
+    end=production.index('/* Story D6F00',begin)
+    source=source.replace('/* CANONICAL */',production[begin:end].replace('#ifdef _WIN32','').replace('#endif',''))
+    physical=(ROOT/'src/interface/pc_display_menu.c').read_text()
+    begin=physical.index('static uint32_t pc_rigid_body_record(')
+    end=physical.index('void pc_rigid_body_capture(',begin)
+    source=source.replace('/* PHYSICAL_RECORD */',physical[begin:end])
+    source=source.replace('/* PRODUCTION */',(ROOT/'src/network/pc_story_vehicle.inc').read_text())
+    source=source.replace('/* CONSTANTS */',initializers)
+    assert 'PASS:' in compile_and_run(tmp_path,source)
+    executable=next(tmp_path.glob('float_join.exe'),tmp_path/'float_join')
+    for mutation in ('legacy-origin','legacy-heading','legacy-receive'):
+        result=subprocess.run([str(executable),mutation],capture_output=True,text=True,timeout=15)
+        assert result.returncode and 'Assertion' in result.stderr,result.stdout+result.stderr
+        assert 'unexpected' not in result.stderr
+
+
 def test_story_original_camera_owner(tmp_path):
     import re
     from test_recomp_float_joins import compile_and_run

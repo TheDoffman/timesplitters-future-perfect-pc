@@ -193,6 +193,8 @@ void pc_network_bots_entity_refresh(uint32_t entity)
 #include "pc_physical_state.h"
 void pc_rigid_body_capture(PcRigidBodyState *s,uint32_t e){(void)e;memset(s,0,sizeof *s);}
 void pc_rigid_body_remove(uint32_t e){(void)e;}
+static uint32_t pc_rigid_body_record(uint32_t e){(void)e;return 0;}
+void sub_00165A40(void){abort();}
 int pc_rigid_body_present(uint32_t e,const PcRigidBodyState *s){(void)e;(void)s;return 1;}
 void pc_character_ragdoll_capture(PcRagdollState *s,uint32_t e){(void)e;memset(s,0,sizeof *s);}
 static unsigned npc_rag_applies;

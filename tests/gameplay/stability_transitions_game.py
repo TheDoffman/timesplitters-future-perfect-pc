@@ -604,6 +604,33 @@ def main():
                 for i in range(min(word(setup+0x28) or 0,256))]
                 if world and setup and word(setup+0x24) else [],
             allocation_counters={'0x7a3500':word(0x7A3500),'0x74c388':word(0x74C388)})
+    def vehicle_snapshot():
+        vehicles=[];pool=word(0x72f5e8);count=word(0x7b4fac)
+        if not pool or not count or not 0<count<=16384:return vehicles
+        for index in range(count):
+            entity=pool+index*0x2e8
+            if word(entity+0x20)!=0x400000 or (word(entity+0x28) or 0)&0x80000000:continue
+            data=word(entity+0x7c);seats=word(data+0x140) if data else 0
+            if not seats or not 1<=seats<=4:continue
+            handle=word(entity+0x80) or 0;physics_pool=word(0x74c458);owners=word(0x74c46c)
+            record=physics_pool+(handle&65535)*512 if physics_pool else 0
+            valid=handle and owners and record and word(record+0x1e4)==handle and word(owners+(handle&65535)*4)==entity
+            position=floats(entity+0x64,3)
+            rotation=[floats(record+r*16,3) for r in range(3)] if valid else []
+            entries=[floats(data+0x90+i*0x34,3) for i in range(seats)]
+            def seat_state(index,entry):
+                gun_index=word(data+0x9c+index*0x34);guns=word(data+0x164)
+                gun=word(data+0x144+gun_index*16) if guns and gun_index is not None and gun_index<min(guns,2) else 0
+                return dict(owner_handle=word(data+0x70+index*0x34),type=word(data+0xa0+index*0x34),
+                    gun_yaw=real(gun+0x24) if gun else None,gun_pitch=real(gun+0x1c) if gun else None,
+                    gun_operator=word(gun+0xd8) if gun else None,gun_limits=floats(gun+0x34,4) if gun else [],
+                    entry_local=entry,entry_world=[position[k]+sum(entry[j]*rotation[j][k] for j in range(3)) for k in range(3)] if valid else [])
+            vehicles.append(dict(entity=entity,handle=word(entity+0x2c),position=floats(entity+0x64,3),
+                center=floats(entity+0x1a8,3),physics_position=floats(record+0x140,3) if valid else [],
+                physics_flags=word(record+0x1c0) if valid else None,
+                control_state=word(data+0x54),vehicle_flags=word(data+0x58),
+                seats=[seat_state(i,entry) for i,entry in enumerate(entries)]))
+        return vehicles
     def snapshot(world=False):
         pointer=word(0x761C48)
         menu=word(0x7613E4);descriptor=word(menu+4) if menu else None
@@ -623,7 +650,9 @@ def main():
                 position=[real(entity+0x64+i*4) for i in range(3)] if entity else []
                 context=(word(0x7B0C48) or 0)+slot*0x1584
                 actors.append(dict(slot=slot,entity=entity,position=position,
-                    look=[real(context+0x100),real(context+0x104)],
+                    look=[real(context+0x100),real(context+0x104)],body_heading=real(entity+0x70) if entity else None,
+                    body_handle=word(entity+0x2c) if entity else None,
+                    vehicle_handle=word(actor+0xc08),vehicle_seat=(word(actor+0xc0c) or 0)&255,
                     body_angles=[real(entity+0xc0+i*4) for i in range(3)] if entity else [],
                     aim_frame=real(actor+0xb08),
                     aim_filter=[real(actor+0xb94),real(actor+0xb98),word(actor+0xb9c)],
@@ -654,7 +683,7 @@ def main():
                    if word(contexts+i*0x1584+4)==0]
             if len(owned)==1:local_player=player_snapshot(owned[0])
         return dict(pid=process.pid,scene=word(0x79094C),flags=word(0x7DE458),
-            local_player=local_player,
+            local_player=local_player,vehicles=vehicle_snapshot() if world else [],
             paused=word(pointer)&1 if pointer else 0,mission=word(0x78AD48),
             menu_mode=word(0x78AD2C),network_phase=word(0x76B1A4),role=word(0x76B140),
             network_replay=word(0x76b16c),network_incoming=word(0x76b170),
@@ -679,6 +708,8 @@ def main():
                 changed=word((word(0x78cecc) or 0)+i*0x4c+0x34))
                 for i in range(min(word(0x78cec8) or 0,128))] if word(0x78cecc) else [],
             story_checkpoints=[word((word(0x75f5d0) or 0)+i*0x238+4)
+                for i in range(min(word(0x790950) or 0,4))] if word(0x75f5d0) else [],
+            story_checkpoint_indices=[word((word(0x75f5d0) or 0)+i*0x238)
                 for i in range(min(word(0x790950) or 0,4))] if word(0x75f5d0) else [],
             local_axes=[word(0x6B93E8+i*4) for i in range(4)],
             network_pads=[dict(held=word(0x6B94D4+slot*0x3c),

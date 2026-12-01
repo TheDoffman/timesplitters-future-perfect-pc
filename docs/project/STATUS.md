@@ -1,3 +1,47 @@
+## Online Story vehicle observers (2026-12-01)
+
+Local/uncommitted on online-story-coop, base0da4a9b0a. Supported US XBE hash
+verified. The read-only human demonstration captured381 samples per peer over
+96.2 seconds. In native seat2, the owner's body heading changes while its
+camera heading and the observer's body heading stay176 degrees. Host vehicle
+origin equals its physical position; the observer subtracts bounds center
+[-0.056525,0.395206,0.803338], reproducing the low resting model. Foreground
+JPEG crops were invalid for visual acceptance (DPI/crop mismatch) and recycled;
+the original numeric journals remain retained.
+
+The final shared fix transports native gun yaw/pitch in the existing mounted
+human look fields, restores the owner's camera, and applies those angles at
+native35D150's decoded vehicle reference before17CE00 publishes the seat pose.
+A body-heading-only candidate failed live (owner146.91 vs observer176.91), so
+it is not the final implementation. Received origin-mode vehicles republish
+through native165A40. No extra animation/simulation step is introduced.
+
+Supported-US sender/35D150 receiver and physical codec/publisher fixtures pass,
+including all4 slots, both roles, initial/repeated boarding and three failing
+legacy mutations. Entity decoder ABI tests pass8 cases across desktop/native
+modes. Windows x64 MSVC14.42/SDK10.0.22621 Release build and required native
+build checks pass. Current executable SHA256:
+94f5d169700a8e2dcc5677ddf9afba280b861354560f2383fbef57f9e8b71003.
+The earlier full patch/affected suite passed191 tests with2 native Mac skips
+(1391.64 seconds); the final affected suite passes161 tests with2 native Mac skips in107.60
+seconds, including the expanded native receiver and entity-decoder checks.
+The final native fixture additionally covers a stale local gun-operator pointer
+on remote boarding, while retaining the local input ownership guard. Final two-client Scotland acceptance passes through Story > Online > Online >
+Matches Available using the production private HTTPS/UDP loopback transport.
+Both host-as-gunner and guest-as-gunner complete five yaw/pitch poses; observer
+body/gun rotation is verified in rendered captures. Maximum sampled body yaw
+difference is0.007 degrees; both resting origin errors are exactly0. Native pause Restart
+Checkpoint resets the authored setup between owner roles. Both resting origins
+match the physical origin within0.005 units, removing the erroneous bounds-center
+subtraction. The live setup uses isolated Tools God/flight, native bookmark
+mask3 (indices0/1) and authored seat entry points, then ordinary E/mouse inputs.
+Exit bindings are outside this acceptance scope. Both child runners exit0;
+run locks are released and disposable partition images are recycled. Historical
+crash-capture locks are preserved. Personal saves/settings and the canonical
+unlocked fixture are preserved.
+Native Mac/Linux Story transport remains unsupported (MAC-013); no native
+rendered acceptance is claimed. Changes are local, not committed or pushed.
+
 ## Online Story guest-operated portcullis camera (2026-11-30)
 
 Local/uncommitted on online-story-coop, basecbe9439c1. Supported US XBE

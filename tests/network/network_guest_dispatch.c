@@ -57,6 +57,10 @@ static uint32_t story_wire_entity;
 static uint32_t story_world_wire;
 uint32_t pc_story_network_world_key(uint32_t entity){return story_world_wire && entity==story_world_wire?0x78563412u:0;}
 uint32_t pc_story_network_world_entity(uint32_t key){return key==0x78563412u?story_world_wire:0;}
+static unsigned vehicle_receives,vehicle_seat;
+static uint32_t vehicle_context,vehicle_entity;
+void pc_story_network_vehicle_received(uint32_t context,uint32_t entity,unsigned seat)
+{++vehicle_receives;vehicle_context=context;vehicle_entity=entity;vehicle_seat=seat;}
 uint32_t pc_story_network_wire_entity(unsigned slot){return slot==23u?story_wire_entity:0u;}
 int pc_story_network_hit_trace(void (*original)(void)){(void)original;++story_trace_calls;return 0;}
 static uint32_t cinematic_replica;
@@ -451,6 +455,19 @@ int main(void)
         CHECK(g_eax==story_world_wire && memory[0x200/4]==0x305 && g_esp==20);
         story_world_wire=0;g_esp=16;memory[0x200/4]=0x300;pc_network_bots_guest_decode(original);
         CHECK(!g_eax && memory[0x200/4]==0x305 && g_esp==20);
+        /* Native mounted movement's exact decoder call: preserve its cursor,
+           return registers and context for every entity reference encoding. */
+        story_world_wire=0x7800;g_edi=0x8500;memory[4]=0x35d715;
+        ((uint8_t *)memory)[0x305]=2;memory[0x200/4]=0x300;g_esp=16;
+        pc_network_bots_guest_decode(original);
+        CHECK(vehicle_receives==1 && vehicle_context==0x8500 && vehicle_entity==0x7800 && vehicle_seat==2 && g_eax==0x7800 && g_esp==20);
+        ((uint8_t *)memory)[0x300]=4;((uint8_t *)memory)[0x301]=23;((uint8_t *)memory)[0x302]=3;
+        story_wire_entity=0x7600;memory[0x200/4]=0x300;g_esp=16;pc_network_bots_guest_decode(original);
+        CHECK(vehicle_receives==2 && vehicle_entity==0x7600 && vehicle_seat==3 && memory[0x200/4]==0x302 && g_esp==20);
+        ((uint8_t *)memory)[0x300]=1;memory[0x200/4]=0x300;g_esp=16;pc_network_bots_guest_decode(original);
+        CHECK(vehicle_receives==3 && vehicle_entity==0x11223344 && g_eax==0x11223344 && g_esp==20);
+        memory[4]=0x35d66d;memory[0x200/4]=0x300;g_esp=16;pc_network_bots_guest_decode(original);
+        CHECK(vehicle_receives==3);memory[4]=0;
     }
 #else
     g_esp=16;pc_network_bots_guest_serializable(original);CHECK(g_eax==0x11223344u && g_esp==20);

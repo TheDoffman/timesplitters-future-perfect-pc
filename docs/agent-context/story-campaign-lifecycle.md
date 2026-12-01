@@ -401,3 +401,57 @@ the Arcade mount parameters. Native archive deduplication, lookup and lifetime
 remain responsible for the payloads. No model-cache retry or forced resurrection
 is added. Resource snapshots include the model pointer at+4; dictionary entries
 or metadata flags alone do not establish loaded/constructed models.
+
+
+## Vehicle observer presentation (2026-11-30)
+
+`pc_story_vehicle.inc` and patch3070 retain the original movement/vehicle packet
+formats. PC mouse aim changes native gun data+24 (yaw) and+1C (pitch), while
+original35B5D0 sends the player's separate camera angles. Sending sampled body
+heading alone also failed live. For owned canonical gunner seats3/4, the
+synchronous serializer carries the gun angles in those existing mounted look
+fields and restores both local camera fields without changing registers/cursor.
+Drivers, passengers, stale bindings and other modes retain the native path.
+
+`pc_network_bots_guest_decode` recognizes only the native35D150 vehicle-reference
+call (return35D715). After its normal/custom entity decoder has advanced the
+cursor, `pc_story_network_vehicle_received` validates the remote human, vehicle,
+seat, gun links and authored limits, then applies the received gun
+angles before original17CE00 publishes the seated pose through17AEE0. Initial
+boarding allows an empty seat; another seat occupant is rejected. Native
+17CE00 does not refresh gun+D8, and vehicle dismount can retain that earlier
+local operator. The sender checks D8 for local-input ownership; the receiver
+uses the canonical seat owner instead. All three
+entity-reference routes retain their original ABI. No additional simulation or
+animation tick, body-heading cache or independent packet stream is introduced.
+
+Original35BB10 rejects locally owned vehicles, decodes physics, calls165A40,
+then unconditionally subtracts entity+1A8 from physical+140. Physics flag8000
+requires direct origin publication; the extra subtraction lowered the observed
+Scotland truck by0.3952 units and displaced it horizontally. The scoped167780
+wrapper recognizes only that receiver call (return35BD41), validates the rigid
+handle/generation/owner and reruns165A40 for origin-mode vehicles before the
+original model publication. Native sleep/wake, quaternion and velocities remain
+unchanged. No persistent identity cache or second wire protocol is introduced.
+
+`test_story_original_vehicle_presentation` executes the supported US movement
+serializer/35D150 receiver, vehicle sender/receiver, physical lookup, bounds
+transform and publisher. It covers origin modes, awake/asleep, owner rejection,
+canonical human/seat checks, initial boarding and camera restoration. Original
+model-layer reset/seat-pose notifications are controlled fixture services; live
+acceptance checks real poses. Sender, receiver and origin mutations must fail.
+The existing menu CI selection runs it. `story_pair_game.py --load-probe
+--lobby-controls --mission 1 --players 2 --vehicle-probe` uses the current native
+Online menus, isolated Tools flight only for setup, ordinary E/mouse mounting
+and turning, native pause Restart Checkpoint between owner roles, and read-only
+body/physical origins. See STATUS for measured live
+acceptance; CPU fixtures alone do not establish rendered vehicle alignment.
+
+The bounded observer's legacy `story_checkpoints` field contains bookmark masks
+at bookmark+4; `story_checkpoint_indices` reads the actual index at+0. Mask3
+means bookmarks0/1 are present, not index3. Native17D1D0 selects a seat from
+its authored local entry vector at seat+20/+24/+28, transformed by the physical
+matrix and entity origin. Boarding requires horizontal distance<2, inward
+facing (dot<-.2), a clear ray to the seat's model point and native A/Use input.
+Use a point slightly outside that entry; the occupied gunner camera position
+can be inside the truck bed and is not a valid boarding setup point.

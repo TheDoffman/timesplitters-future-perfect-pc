@@ -1,0 +1,24 @@
+--- a/titles/futureperfect/src/recomp_manual.c
++++ b/titles/futureperfect/src/recomp_manual.c
+@@ -121,1 +121,21 @@
++extern void sub_0035B5D0_gen(void);
++void sub_0035B5D0(void)
++{
++#ifdef TSFP_PC_CONTROLS
++    pc_story_network_vehicle_heading(sub_0035B5D0_gen);
++#else
++    sub_0035B5D0_gen();
++#endif
++}
++
++extern void sub_00167780_gen(void);
++void sub_00167780(void)
++{
++#ifdef TSFP_PC_CONTROLS
++    pc_story_network_vehicle_origin(sub_00167780_gen);
++#else
++    sub_00167780_gen();
++#endif
++}
++
+ extern void sub_0035BD70_gen(void);
