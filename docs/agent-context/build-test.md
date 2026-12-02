@@ -1039,3 +1039,5 @@ Coronas: [tests](hud-sizing.md#world-light-coronas).
 [Linux ARM64 build/tests](build-test-continuation.md#linux-arm64).
 
 [Linux installer/CPU](linux-launcher-architecture.md).
+
+[Legacy update tests](launcher-deck.md).

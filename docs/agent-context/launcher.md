@@ -273,7 +273,8 @@ Linux x64 now links the existing Avalonia host/pages through
 `tools/launcher/linux/LinuxLauncher.csproj` (`LINUX`); Windows WPF and Mac
 `MACOS` retain their adapters. `build-linux-launcher.py` uses a SHA-512-pinned
 8.0.426 Linux SDK and the same locked Avalonia 11.3.22 graph. Layout/theme
-translation is shared; Linux generated XAML stays under its build output.
+translation is shared; generated XAML stays in build output.
+[Legacy update package contract](launcher-deck.md#legacy-linux-update-compatibility-2026-12-01).
 `LauncherPlatform` selects linux-x64 release names, ELF game paths in
 `build/linux/game`, POSIX locks, executable permissions and direct restart.
 `NativeHost` validates ELF x64 instead of Mach-O, uses the system Vulkan ICD,

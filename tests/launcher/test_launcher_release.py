@@ -161,13 +161,14 @@ class LauncherReleaseTests(unittest.TestCase):
             installer.with_suffix('.sh.sha256').write_text(release.digest(installer)+'  '+installer.name+'\n')
         return archive
 
-    def test_linux_package_accepts_only_the_owned_deck_guide(self):
-        self.package('linux-x64', extra={'Support/Launcher/SteamDeck.txt': b'Experimental SteamOS support'})
-        release.verify_package(self.directory, self.plan, 'linux-x64')
-        for name in ('Support/Launcher/Other.txt', 'Support/Launcher/SteamDeck.txt.exe'):
-            self.package('linux-x64', extra={name: b'not owned'})
-            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'Unexpected launcher payload'):
-                release.verify_package(self.directory, self.plan, 'linux-x64')
+    def test_linux_package_preserves_pre_redesign_updater_paths(self):
+        for platform in ('linux-x64', 'linux-arm64'):
+            self.package(platform, extra={'Support/Launcher/Licenses/SteamDeck-Guide.txt': b'Experimental SteamOS support'})
+            release.verify_package(self.directory, self.plan, platform)
+            for name in ('Support/Launcher/SteamDeck.txt', 'Support/Launcher/Other.txt', 'Support/Launcher/SteamDeck.txt.exe'):
+                self.package(platform, extra={name: b'incompatible with installed updaters'})
+                with self.subTest(platform=platform, name=name), self.assertRaisesRegex(ValueError, 'Unexpected launcher payload'):
+                    release.verify_package(self.directory, self.plan, platform)
 
     def test_linux_package_rejects_missing_execute_permissions_and_game_data(self):
         self.package('linux-x64', executable=False)

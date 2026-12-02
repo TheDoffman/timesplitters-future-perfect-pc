@@ -1,9 +1,13 @@
-## Publication package policy (2026-11-25)
+## Legacy Linux update compatibility (2026-12-01)
 
-launcher-release.py now permits the exact owned Linux SteamDeck.txt guide, matching
-the updater/resource policy. CI caught the publication verifier's missing entry
-after native install/repair checks passed. The regression verifies the real ZIP
-manifest/checksum path accepts the guide and rejects neighboring unowned names.
+The Linux package stages its offline guide at
+`Support/Launcher/Licenses/SteamDeck-Guide.txt`. Pre-redesign Linux updaters accept
+only the binary, application metadata and `.txt` files in this support subtree;
+the 1.8.x top-level `Support/Launcher/SteamDeck.txt` prevents them from installing
+the entire ZIP. Publication now rejects that incompatible layout on both Linux
+architectures. Current clients retain their old-path allowance so existing 1.8.x
+installations can still be verified/repaired. Reused build outputs remove the
+old guide only when its previous generated manifest hash still matches.
 
 ## Release-readiness wording (2026-11-25)
 
@@ -65,11 +69,21 @@ Report ZIP replacement requires confirmation and does not upload anything.
 Desktop/Mac continue to use their normal storage pickers.
 
 Deck help lives in the tools header. The Linux ZIP includes the player guide as
-the explicitly owned `Support/Launcher/SteamDeck.txt`, hashed in its manifest and
-allowed by the Linux launcher resource policy. No system package installation,
+`Support/Launcher/Licenses/SteamDeck-Guide.txt`, hashed in its manifest and
+accepted by old and current Linux updaters. No system package installation,
 Steam shortcut mutation, SteamOS protection change or new SDK version is needed.
 
 ## Validation
+
+### Legacy Linux updater validation
+
+`test_linux_launcher_package_layout.py` covers fresh/reused guide staging and
+preservation of modified/unowned prior files. `test_launcher_release.py` checks
+both Linux architectures accept the legacy-compatible guide location and reject
+the incompatible top-level path. Native acceptance runs the published 1.7.2
+executable's `--verify-package` against old-layout and corrected ZIPs; current
+`--test`, `--test-ui` and `--verify-package` remain required. This establishes
+package compatibility, not physical Steam Deck update acceptance.
 
 `launcher_shared_ui.cs` exercises detection/overrides, helper-option validation,
 held-button suppression, repeat timing, focus reset, actual button dispatch,

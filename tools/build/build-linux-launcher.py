@@ -21,6 +21,22 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def stage_deck_guide(package):
+    support = package / 'Support/Launcher'
+    previous = support / 'SteamDeck.txt'
+    if previous.exists() or previous.is_symlink():
+        # Reused build outputs can contain the incompatible 1.8.x location.
+        # Remove only an unchanged file owned by the previous generated manifest.
+        manifest = json.loads((support / 'manifest.json').read_text(encoding='utf-8'))
+        if previous.is_symlink() or manifest.get('files', {}).get('Support/Launcher/SteamDeck.txt') != digest(previous):
+            raise SystemExit('Refusing to replace an unowned or modified SteamDeck.txt; use a fresh output directory.')
+        previous.unlink()
+    destination = support / 'Licenses/SteamDeck-Guide.txt'
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    # Older installed updaters accept only *.txt in this support subtree.
+    shutil.copyfile(ROOT / 'docs/players/steam-deck-launcher.md', destination)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dotnet', type=Path)
@@ -114,7 +130,7 @@ def main():
             for notice in (Path(base) / metadata.get('path', '')).glob('*.txt'):
                 if any(word in notice.name.lower() for word in ('license', 'notice', 'copying')):
                     shutil.copyfile(notice, licenses / (name.replace('/', '-') + '-' + notice.name))
-    shutil.copyfile(ROOT / 'docs/players/steam-deck-launcher.md', support / 'SteamDeck.txt')
+    stage_deck_guide(package)
     (support / 'application.json').write_text(json.dumps({'platform': asset_suffix, 'version': version, 'installer_protocol': 1}) + '\n')
     files = {p.relative_to(package).as_posix(): digest(p) for p in package.rglob('*') if p.is_file() and p.name != 'manifest.json'}
     manifest = support / 'manifest.json'
