@@ -78,6 +78,8 @@ int main(void)
     pc_text_put(&input,PC_TEXT_PAGE_UP);frame();assert(chat_scroll==6);
     pc_text_put(&input,PC_TEXT_PAGE_DOWN);frame();assert(chat_scroll==0);
     pc_text_put(&input,PC_TEXT_CANCEL);frame();
+    keys['K']=0;frame();keys['K']=1;frame();assert(chat_typing);
+    pc_controls_text_mode(123);frame();assert(!chat_typing && input.owner==123);pc_controls_text_mode(0);
     char utf[16];chat_utf8(utf,sizeof utf,"Caf\xe9");assert(!strcmp(utf,"Caf\xc3\xa9"));
     puts("Chat editing, cancellation, focus, session reset, bounds and six layouts passed");return 0;
 }

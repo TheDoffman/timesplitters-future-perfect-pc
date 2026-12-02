@@ -1,4 +1,4 @@
-[Multiplayer chat](../development/multiplayer-chat.md): authenticated All/Team delivery, host roster, shared canvas/text ownership and configurable bindings.
+[Multiplayer chat](../development/multiplayer-chat.md): authenticated All/Team delivery, host roster, shared canvas/text ownership and configurable bindings. Cancellation preserves another dialog's input owner.
 
 [605](terminal-confirmation.md).
 [Bob](weapon-bob.md), [Exit](pause-settings.md), [Turn](controls-options.md).

@@ -6,7 +6,8 @@ reliable authenticated chat and configurable All/Team bindings support Windows,
 Mac and Linux. Windows and native launchers share the same action vocabulary,
 default seeding and conflict preservation. The Mac/SDL text-owner accessor uses
 the existing input lock; no new OS dialog or clipboard path is introduced.
-Source is on `feature/multiplayer-text-chat`, initially uncommitted.
+Source is on `feature/multiplayer-text-chat`, draft PR641 (initial implementation
+940625d72, integrated with current main in1362ab974).
 
 Physical Mac ARM64 compiles/runs the shared chat input/layout and host-roster
 capture fixtures and socket checks. Native Mac launcher settings and87 shared

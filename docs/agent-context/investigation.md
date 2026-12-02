@@ -1,3 +1,5 @@
+[Chat patch](../development/multiplayer-chat.md): index-order regression includes3070 after2990; index generation and evidence policy are unchanged.
+
 [604 renderer investigation](uplink-color.md).
 Named-marker patch2815 extends the final Developer Tools outlined-label wrapper
 and RHI viewport, so the loader places it last. The repository-context order

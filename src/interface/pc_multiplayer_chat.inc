@@ -13,7 +13,10 @@ static unsigned chat_wrap_count,chat_wrap_session,chat_wrap_messages;
 static float chat_wrap_width,chat_wrap_font;
 static void chat_close(void)
 {
-    if(InterlockedExchange(&chat_typing,0)) {pc_controls_text_mode(0);pc_controls_developer_release();}
+    if(InterlockedExchange(&chat_typing,0)) {
+        if(pc_controls_text_owner()==0x54414843u)pc_controls_text_mode(0);
+        pc_controls_developer_release();
+    }
     chat_draft[0]=0;chat_length=chat_caret=chat_scroll=chat_selected=0;
 }
 static int multiplayer_chat_frame(const unsigned char keys[256],int focused)

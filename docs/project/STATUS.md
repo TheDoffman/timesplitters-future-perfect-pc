@@ -13,12 +13,14 @@ Windows protocol, private-connect, identity, IPC, roster, shared UI and relevant
 input regression scope passes 170 tests (six skipped, four deselected). The real
 patched input parser/settings/controller scope passes 56 tests (one skipped),
 using an isolated reconstructed runtime rather than changing another checkout's
-runtime. Physical Mac ARM64 and Linux/WSL each pass 35 protocol/roster tests and
+runtime. A text-owner takeover regression failed before the correction and now
+passes on all three hosts; chat cancellation preserves the new dialog's input. Physical Mac ARM64 and Linux/WSL each pass 35 protocol/roster tests and
 the compiled shared chat editing/layout fixture, including six display sizes.
-Windows launcher full build/tests pass, including 58 settings groups. Native Mac
+Windows launcher full build/tests pass, including 58 settings groups; the
+current-main integration also passes a fresh full Windows run (76.22s). Native Mac
 framework-dependent launcher validation passes chat settings and 87 shared UI
 groups; Linux self-contained launcher tests pass chat settings and 89 shared UI
-groups. Linux's build receipt cannot resolve a Windows linked-worktree gitdir;
+groups, with 90 groups passing after integration of current main. Linux's build receipt cannot resolve a Windows linked-worktree gitdir;
 the compiled application's tests ran separately and passed. Mac packaged-release
 validation is not established by the framework-dependent check.
 
