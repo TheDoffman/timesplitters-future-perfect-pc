@@ -20,7 +20,11 @@ Windows launcher full build/tests pass, including 58 settings groups; the
 current-main integration also passes a fresh full Windows run (76.22s). Native Mac
 framework-dependent launcher validation passes chat settings and 87 shared UI
 groups; Linux self-contained launcher tests pass chat settings and 89 shared UI
-groups, with 90 groups passing after integration of current main. Linux's build receipt cannot resolve a Windows linked-worktree gitdir;
+groups, with 90 groups passing after integration of current main. The fresh
+physical Mac integration build passes chat settings and 88 UI groups with shared
+compilation disabled. Repository tracking, CI-scope and context tests pass140
+cases; the optional full historical patch-transition matrix was stopped before
+completion and is not claimed as passing. Linux's build receipt cannot resolve a Windows linked-worktree gitdir;
 the compiled application's tests ran separately and passed. Mac packaged-release
 validation is not established by the framework-dependent check.
 
