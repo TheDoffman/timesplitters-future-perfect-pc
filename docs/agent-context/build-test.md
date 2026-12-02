@@ -3,7 +3,7 @@
 [Throw](native-uplink.md); [Beams](native-projectiles.md).
 [Vietnam](network-performance.md).
 [Tools](developer-tools-integration.md).
-[Chat controls/tests](../development/multiplayer-chat.md#validation).
+[Chat](../development/multiplayer-chat.md#validation).
 
 [Startup](launcher-startup.md); [Logs](launcher.md).
 [Save tests](multiplayer-exit.md#validation).
@@ -1040,6 +1040,6 @@ Coronas: [tests](hud-sizing.md#world-light-coronas).
 
 [ARM64](build-test-continuation.md#linux-arm64).
 
-[Linux installer/CPU](linux-launcher-architecture.md).
+[Linux](linux-launcher-architecture.md).
 
-[Legacy update tests](launcher-deck.md).
+[Upgrades](launcher-deck.md).
