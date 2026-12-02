@@ -118,6 +118,7 @@ def game_release_path(path):
                 'tools/network/online_paths.py',
                 'tools/network/online-service.json',
                 'tools/network/online_transport.py',
+                'tools/network/online_chat.py',
                 'tools/network/online_arcade_client.py',
                 'tools/play-native-mac.py',
                 'tools/play.py',

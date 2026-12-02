@@ -141,6 +141,7 @@ int pc_online_menu_copy(const char *text){(void)text;CHECK(0);return 0;}
 int pc_online_menu_paste(char *text,size_t bytes){(void)text;(void)bytes;CHECK(0);return 0;}
 int pc_online_menu_publish(PcOnlineMatchInfo *info){(void)info;CHECK(0);return 0;}
 int pc_online_menu_publish_roster(struct PcOnlineRoster *info){CHECK(roster_fixture && info->count==1 && !strcmp(info->people[0].name,"Fixture player") && !strcmp(info->people[0].character_name,"Cortez") && info->people[0].portrait==528);roster_publications++;return 1;}
+int pc_online_menu_publish_chat_roster(PcChatRoster *info){(void)info;return 1;}
 PcOnlineMode pc_online_mode(void) { return native_retire_fixture?PC_ONLINE_ARCADE:PC_ONLINE_NONE; }
 /* This menu-only fixture does not link the desktop transport. */
 void pc_network_doors_context(unsigned role,uint32_t ip,uint32_t match)
@@ -198,6 +199,7 @@ TUTORIAL_STUB(sub_0001ED50) TUTORIAL_STUB(sub_0001ED60) TUTORIAL_STUB(sub_0001F0
 /* Mouse-menu behavior is exercised by menu_mouse.c. Keep its dependencies
  * linked here, but fail if this settings-only fixture enters those paths. */
 void pc_controls_text_mode(uint32_t owner) {(void)owner;CHECK(0);}
+void pc_controls_text_release(uint32_t owner) {(void)owner;}
 unsigned pc_controls_text_event(uint32_t owner) {(void)owner;CHECK(0);return 0;}
 void pc_settings_active_ports_reader(PcActiveInputPorts reader) {(void)reader;}
 static int controls_test_menu_active=1;
@@ -1425,7 +1427,17 @@ int main(int argc,char **argv)
     CHECK(controls_tab==2 && kb_page==KB_HOME && controls_test_saves==0);
     CHECK(built_ids[0]==CONTROLS_TABS_ID && kb_widget_id(0)==200);
     CHECK(kb_local_id(200)==0 && kb_local_id(205)==5);
-    CHECK(built_ids[built_row_count-1]==205); /* Restore defaults; no preset selector. */
+    CHECK(built_ids[built_row_count-1]==206); /* Restore defaults follows Communications. */
+    unsigned communications_pointer_valid=tab_pointer.valid;int communications_slider=slider_capture_enabled;
+    tab_pointer.valid=0;slider_capture_enabled=1;
+    call(KB_SELECT,205,0);CHECK(kb_page==KB_LIST && kb_group==4 && !kb_offset);
+    CHECK(pc_keyboard_groups[kb_group][0]==PC_CHAT_ALL_ACTION && pc_keyboard_groups[kb_group][1]==PC_CHAT_TEAM_ACTION);
+    for(unsigned i=0;i<built_row_count;i++)CHECK(built_ids[i]!=208); /* Both fit one page. */
+    call(KB_SELECT,200,0);CHECK(kb_page==KB_ACTION && kb_action==PC_CHAT_ALL_ACTION);
+    kb_back_action();call(KB_SELECT,201,0);CHECK(kb_page==KB_ACTION && kb_action==PC_CHAT_TEAM_ACTION);
+    kb_back_action();kb_back_action();CHECK(kb_page==KB_HOME && !controls_test_saves);
+    call(KB_SELECT,206,0);CHECK(kb_page==KB_RESET);kb_back_action();
+    tab_pointer.valid=communications_pointer_valid;slider_capture_enabled=communications_slider;
     kb_group=0;kb_refresh(KB_LIST,0);
     CHECK(separators==1 && built_ids[built_row_count-1]==208);
     CHECK(separator_positions[0]==built_row_count-2); /* Next below divider. */

@@ -1,3 +1,5 @@
+[Chat controls](../development/multiplayer-chat.md): Communications exposes All/Team primary/alternate slots with the existing capture, conflict, clear and save model. Shared UI tests verify edits/reload without duplicate rows.
+
 [Offline play](launcher-startup.md) and [appearance/setup](launcher-appearance.md): shared UI, readiness and preservation checks.
 
 [Release notes](../release/release-notes.md): `release_notes.py` requires versioned
@@ -968,12 +970,9 @@ change. See video-options.md for the shared live-window and rollback contract.
 
 ## Launcher 1.5.2 release preparation
 
-The shared version and numeric assembly/file attributes advance together to
-1.5.2 / 1.5.2.0. Publication still requires the existing Windows, Mac and Linux
-workflow checks and all fifteen verified assets. This version-only change
-retains update, installation, preservation and optional-texture contracts.
-Game 0.5.2 is prepared independently as a Windows/Linux draft, with native Mac
-game packaging deferred to the maintainer's Mac at the matching tag revision.
+Historical 1.5.2 / 1.5.2.0 preparation retained installation contracts and
+required Windows/Mac/Linux checks plus fifteen assets. Game 0.5.2 was a separate
+Windows/Linux draft; matching native Mac packaging remained deferred.
 
 Mac/Linux JsonAdapter writes JSON data with literal '+' axis tokens, matching
 the Framework writer. The compact runtime parser does not decode Unicode escapes;

@@ -10,9 +10,12 @@ unsigned pc_developer_lines(unsigned width,unsigned height,PcDeveloperLine *out,
     if(!out || !capacity || width<100 || height<100)return 0;
     const int migrating=InterlockedCompareExchange(&match_overlay_migrating,0,0)!=0;
     if(capacity>PC_DEVELOPER_MAX_DRAW)capacity=PC_DEVELOPER_MAX_DRAW;
-    if(!migrating)return developer_sidebar_lines(width,height,out,capacity);
+    unsigned chat=0;
+    if(!pc_developer_open())chat=multiplayer_chat_lines(width,height,out,capacity>(migrating?10u:0u)?capacity-(migrating?10u:0u):0);
+    out+=chat;capacity-=chat;
+    if(!migrating)return chat+developer_sidebar_lines(width,height,out,capacity);
     enum { CARD_LINES=10 };
-    if(capacity<CARD_LINES)return 0;
+    if(capacity<CARD_LINES)return chat;
     unsigned count=developer_sidebar_lines(width,height,out,capacity-CARD_LINES);
     PcDeveloperLine *card=out+count;memset(card,0,CARD_LINES*sizeof *card);
     const float scale=fminf(fminf(2.f,fmaxf(.75f,pc_controls_developer_ui_scale())),fminf(width/600.f,height/220.f));
@@ -40,5 +43,5 @@ unsigned pc_developer_lines(unsigned width,unsigned height,PcDeveloperLine *out,
     snprintf(card[4].text,sizeof card[4].text,"MIGRATING HOST...");
     snprintf(card[6].text,sizeof card[6].text,"PLEASE WAIT");
     snprintf(card[7].text,sizeof card[7].text,"YOUR MATCH WILL RESUME SHORTLY");
-    return count+CARD_LINES;
+    return chat+count+CARD_LINES;
 }

@@ -11,15 +11,17 @@ static const char *const pc_keyboard_action_labels[]={
 #define PC_WEAPON_SLOT(n,key) "Weapon slot " #n,
 #include "pc_weapon_slots.def"
 #undef PC_WEAPON_SLOT
-    "Developer Tools", "Toggle no-clip", "Toggle free-cam",
+    "Developer Tools", "Toggle no-clip", "Toggle free-cam", "All Chat", "Team Chat",
 };
-static const int pc_keyboard_groups[4][12]={
+static const int pc_keyboard_groups[][12]={
     {14,15,16,17,18,19,20,21,22,-1,-1,-1},
     {1,2,8,9,10,11,23,-1,-1,-1,-1,-1},
     {12,13,24,25,26,27,28,29,30,31,32,33},
-    {0,3,4,5,6,7,PC_DEVELOPER_ACTION,PC_NOCLIP_ACTION,PC_FREECAM_ACTION,-1,-1,-1}
+    {0,3,4,5,6,7,PC_DEVELOPER_ACTION,PC_NOCLIP_ACTION,PC_FREECAM_ACTION,-1,-1,-1},
+    {PC_CHAT_ALL_ACTION,PC_CHAT_TEAM_ACTION,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}
 };
-static const char *const pc_keyboard_group_names[]={"Movement and view","Combat","Weapons","Menu actions"};
+enum { PC_KEYBOARD_GROUP_COUNT=sizeof pc_keyboard_groups/sizeof pc_keyboard_groups[0] };
+static const char *const pc_keyboard_group_names[]={"Movement and view","Combat","Weapons","Menu actions","Communications"};
 static inline double pc_keyboard_sensitivity(unsigned step)
 { if(step>1000)step=1000;return .001*pow(10000.,(double)step/1000.); }
 static inline unsigned pc_keyboard_sensitivity_step(double value)

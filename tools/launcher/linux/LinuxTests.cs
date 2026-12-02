@@ -101,6 +101,17 @@ namespace TimeSplitters.Launcher
             string root=Path.Combine(Path.GetTempPath(),"tsfp-linux-launcher-"+Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(root);
             try {
+                int all=Array.IndexOf(GameSettings.Actions,"chat_all"),team=Array.IndexOf(GameSettings.Actions,"chat_team");
+                Need(all>=0 && team>=0 && GameSettings.Labels[all]=="All Chat" && GameSettings.Labels[team]=="Team Chat","Chat controls missing");
+                string chatRoot=Path.Combine(root,"chat-controls");Directory.CreateDirectory(Path.Combine(chatRoot,"Settings"));
+                var freshChat=GameSettings.Load(chatRoot,null);
+                Need(GameSettings.KeyCode(freshChat.Binding(all)[0])=='Y' && GameSettings.KeyCode(freshChat.Binding(team)[0])=='U',"Chat defaults differ");
+                File.WriteAllText(Path.Combine(chatRoot,"Settings/pc-controls.json"),"{\"future_option\":\"preserve\",\"controllers\":[{\"port\":1,\"device\":\"keyboard\",\"bindings\":{\"y\":\"key:Y\"}}]}");
+                var chat=GameSettings.Load(chatRoot,null);Need(GameSettings.KeyCode(chat.Binding(all)[0])=='T' && GameSettings.KeyCode(chat.Binding(3)[0])=='Y',"Saved Y action changed");
+                chat.Assign(all,0,'K',false);chat.Assign(team,0,'L',false);chat.Save();chat=GameSettings.Load(chatRoot,null);
+                Need(GameSettings.KeyCode(chat.Binding(all)[0])=='K' && GameSettings.KeyCode(chat.Binding(team)[0])=='L',"Chat remapping lost");
+                Need(File.ReadAllText(Path.Combine(chatRoot,"Settings/pc-controls.json")).Contains("future_option"),"Unrelated settings lost");
+                Console.WriteLine("PASS online chat keys share defaults, retain saved controls and round trip");
                 // /dev/shm is a separate filesystem on the Linux test hosts.
                 // A symlinked installation must query its target, not root's disk.
                 string mount=Environment.GetEnvironmentVariable("TSFP_TEST_SPACE_MOUNT")??"/dev/shm";

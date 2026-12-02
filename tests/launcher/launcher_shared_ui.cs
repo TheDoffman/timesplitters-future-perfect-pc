@@ -1007,6 +1007,25 @@ public static class LauncherSharedUiChecks
                 Click(Find<Button>(page.View,"ResetFovButton"));Need(fov.Value==55,"FOV reset differs");
                 fov.Value=75;Click(Find<Button>(page.View,"SettingsSaveButton"));Need(GameSettings.Load(root,null).VerticalFov==75,"Shared page did not save FOV");
             });
+            Test("communications exposes both chat bindings and saves edits",()=>{
+                string folder=Path.Combine(root,"communications-settings");Directory.CreateDirectory(folder);
+                var page=new SettingsPage(new ResourceDictionary(),folder,true);
+                var section=Find<Expander>(page.View,"SettingsCommunicationsSection");
+                Need(section.IsExpanded,"Chat bindings should be immediately visible");
+                var all=Find<Button>(section,"Binding_chat_all_0");var team=Find<Button>(section,"Binding_chat_team_0");
+                Find<Button>(section,"Binding_chat_all_1");Find<Button>(section,"Binding_chat_team_1");
+                var general=Find<Expander>(page.View,"SettingsKeybindingsSection");
+                Need(!All(general).OfType<Button>().Any(b=>(b.Name??"").StartsWith("Binding_chat_")),"Chat bindings appear twice");
+                Func<string,Button> action=label=>All(page.View).OfType<Button>().Single(b=>b.Name!="SettingsCancelButton"&&Convert.ToString(b.Content)==label);
+                Click(all);Need(Find<Border>(page.View,"BindingCaptureArea")!=null,"All Chat has no capture prompt");Click(action("Clear binding"));
+                Click(team);Click(action("Bind Escape"));Click(action("Move binding"));
+                Click(Find<Button>(page.View,"SettingsSaveButton"));
+                var saved=GameSettings.Load(folder,null);
+                Need(GameSettings.KeyCode(saved.Binding(Array.IndexOf(GameSettings.Actions,"chat_all"))[0])==0,"All Chat clear was not saved");
+                Need(GameSettings.KeyCode(saved.Binding(Array.IndexOf(GameSettings.Actions,"chat_team"))[0])==27,"Team Chat rebind was not saved");
+                page=new SettingsPage(new ResourceDictionary(),folder,true);
+                Need(Convert.ToString(Find<Button>(page.View,"Binding_chat_all_0").Content)=="Unbound" && Convert.ToString(Find<Button>(page.View,"Binding_chat_team_0").Content)=="Escape","Chat edits did not reload");
+            });
             Test("binding capture, conflict cancel, reassignment and clear",()=>{
                 var page=new SettingsPage(new ResourceDictionary(),root,true);
 

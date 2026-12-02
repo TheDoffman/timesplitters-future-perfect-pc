@@ -75,20 +75,20 @@ const char *const pc_action_labels[PC_ACTION_COUNT] = {
 #define PC_WEAPON_SLOT(n,key) "Weapon slot " #n,
 #include "pc_weapon_slots.def"
 #undef PC_WEAPON_SLOT
-    "Developer Tools", "Toggle no-clip", "Toggle free-cam",
+    "Developer Tools", "Toggle no-clip", "Toggle free-cam", "All Chat", "Team Chat",
 };
 
 void pc_settings_defaults(PcSettings *s)
 {
     static const int keys[PC_ACTION_COUNT][PC_BINDING_SLOTS] = {
-        {'E',VK_SPACE}, {'F',VK_MBUTTON}, {'R'}, {'Y'},
+        {'E',VK_SPACE}, {'F',VK_MBUTTON}, {'R'}, {'T'},
         {'X'}, {'Z'}, {VK_ESCAPE}, {VK_TAB}, {'G',VK_XBUTTON2}, {VK_LBUTTON},
         {VK_UP,VK_PRIOR}, {VK_DOWN,VK_NEXT}, {VK_LEFT,VK_F24}, {VK_RIGHT,VK_F23},
         {'W'}, {'S'}, {'A'}, {'D'}, {VK_CONTROL,'C'}, {0}, {0}, {0}, {0}, {VK_RBUTTON},
 #define PC_WEAPON_SLOT(n,key) {key},
 #include "pc_weapon_slots.def"
 #undef PC_WEAPON_SLOT
-        {VK_F1}, {0}, {0},
+        {VK_F1}, {0}, {0}, {'Y'}, {'U'},
     };
     memset(s, 0, sizeof *s);
     memcpy(s->keys, keys, sizeof keys);
@@ -692,6 +692,18 @@ static void pc_weapon_bindings_migrate(const char *text)
         for(int i=0;i<PC_DEVELOPER_ACTION;i++)for(int j=0;j<c->bind[i].count;j++)
             if(c->bind[i].src[j].kind==SRC_KEY && c->bind[i].src[j].arg==VK_F1)used=1;
         if(!used){binding->count=1;binding->src[0].kind=SRC_KEY;binding->src[0].arg=VK_F1;}
+    }
+    for(int channel=0;channel<2;channel++) {
+        const int action=PC_CHAT_ALL_ACTION+channel;
+        if(bindings && pc_member(bindings,CONTROLS[action].name,NULL))continue;
+        Binding *binding=&c->bind[action];memset(binding,0,sizeof *binding);
+        const int choices[3]={channel?'U':'Y',channel?0:'T',channel?0:13};
+        for(unsigned k=0;k<3 && !binding->count;k++)if(choices[k]) {
+            int used=0;
+            for(int a=0;a<CONTROL_COUNT;a++)for(int j=0;j<c->bind[a].count;j++)
+                if(c->bind[a].src[j].kind==SRC_KEY && c->bind[a].src[j].arg==choices[k])used=1;
+            if(!used){binding->count=1;binding->src[0].kind=SRC_KEY;binding->src[0].arg=(short)choices[k];}
+        }
     }
     if(!bindings || c->device!=DEV_KEYBOARD)return;
     if(!pc_member(bindings,"weapon_slot_1",NULL)) {

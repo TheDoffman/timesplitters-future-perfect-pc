@@ -36,7 +36,7 @@ int pc_settings_view_save(const PcViewSettings *value,char *error,size_t bytes) 
 const char *const pc_action_labels[PC_ACTION_COUNT]={
     "Fire","Action","3","4","5","6","7","8","9","10","11","12",
     "13","14","15","16","17","18","19","20","21","22","23","24",
-    "25","26","27","28","29","30","31","32","33","34","Developer Tools","Toggle no-clip","Toggle free-cam"};
+    "25","26","27","28","29","30","31","32","33","34","Developer Tools","Toggle no-clip","Toggle free-cam","All Chat","Team Chat"};
 int pc_controls_developer_keys(unsigned char out[256]) {memcpy(out,test_keys,256);return focus;}
 void pc_controls_developer_release(void) {}
 void pc_settings_capture_end(void) {}
@@ -44,9 +44,14 @@ int pc_settings_capture_blocked(void) {return 0;}
 int pc_settings_developer_enabled(void) {return dev_enabled;}
 int pc_settings_developer_save(int enabled,char *e,size_t n) {(void)e;(void)n;dev_enabled=enabled;return 1;}
 void pc_settings_developer_keys(int keys[PC_BINDING_SLOTS]) {keys[0]=dev_key;keys[1]=0;}
-void pc_settings_action_keys(int action,int keys[PC_BINDING_SLOTS]) {keys[0]=action==PC_NOCLIP_ACTION?'B':action==PC_FREECAM_ACTION?'N':dev_key;keys[1]=0;}
+void pc_settings_action_keys(int action,int keys[PC_BINDING_SLOTS]) {keys[0]=action==PC_NOCLIP_ACTION?'B':action==PC_FREECAM_ACTION?'N':action==PC_CHAT_ALL_ACTION?'Y':action==PC_CHAT_TEAM_ACTION?'U':dev_key;keys[1]=0;}
 
 void pc_controls_text_mode(uint32_t owner) {(void)owner;}
+void pc_controls_text_release(uint32_t owner) {(void)owner;}
+uint32_t pc_controls_text_owner(void) {return 0;}
+unsigned pc_controls_text_event(uint32_t owner) {(void)owner;return 0;}
+int pc_online_chat_read(PcChatState *out) {(void)out;return 0;}
+int pc_online_chat_send(uint32_t session,unsigned channel,const char *text) {(void)session;(void)channel;(void)text;return 0;}
 void pc_controls_menu_mode(int active) {menu_captured=active;}
 PcMenuPointer pc_controls_developer_pointer(void) {return pointer;}
 void pc_controls_developer_fullscreen(void) {fullscreen++;}

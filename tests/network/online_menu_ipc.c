@@ -17,6 +17,10 @@ static void publish(const PcOnlineMenuState *state){
     char path[4096];snprintf(path,sizeof path,"%s.state",ready_path);
     FILE *file=fopen(path,"wb");REQUIRE(file);REQUIRE(fwrite(state,1,sizeof *state,file)==sizeof *state);REQUIRE(!fclose(file));
 }
+static void publish_chat(const PcChatState *state){
+    char path[4096];snprintf(path,sizeof path,"%s.chat",ready_path);
+    FILE *file=fopen(path,"wb");REQUIRE(file);REQUIRE(fwrite(state,1,sizeof *state,file)==sizeof *state);REQUIRE(!fclose(file));
+}
 int main(int argc,char **argv){
     REQUIRE(argc==2);snprintf(ready_path,sizeof ready_path,"%s",argv[1]);
     online_menu_clear();online_menu_files_clear(ready_path);REQUIRE(pc_online_menu_start());
@@ -25,6 +29,15 @@ int main(int argc,char **argv){
     PcOnlineMenuState state={0};state.magic=PC_ONLINE_MENU_MAGIC;state.version=PC_ONLINE_MENU_VERSION;
     state.sequence=1;state.mode=PC_ONLINE_ARCADE;state.status=PC_OM_CONNECTED;strcpy(state.bridge,"fixture");
     publish(&state);REQUIRE(pc_online_menu_accept() && connected && active_mode==PC_ONLINE_ARCADE);
+    PcChatState chat={.magic=PC_CHAT_MAGIC,.version=1,.session=42},read_chat;
+    publish_chat(&chat);REQUIRE(pc_online_chat_read(&read_chat) && read_chat.session==42);
+    REQUIRE(!pc_online_chat_send(43,0,"stale session"));
+    REQUIRE(pc_online_chat_send(42,0,"hello"));REQUIRE(!pc_online_chat_send(42,0,"would overwrite unread request"));
+    chat.acknowledged=1;publish_chat(&chat);REQUIRE(pc_online_chat_send(42,0,"second message"));
+    chat.count=33;publish_chat(&chat);REQUIRE(!pc_online_chat_read(&read_chat));
+    chat.count=1;chat.rows[0].peer=2;memset(chat.rows[0].text,'x',128);publish_chat(&chat);REQUIRE(!pc_online_chat_read(&read_chat));
+    strcpy(chat.rows[0].text,"bad\ncontrol");publish_chat(&chat);REQUIRE(!pc_online_chat_read(&read_chat));
+    strcpy(chat.rows[0].text,"valid");publish_chat(&chat);REQUIRE(pc_online_chat_read(&read_chat));
     PcOnlineMatchInfo info={0};info.mode=PC_ONLINE_ARCADE;info.map_scene=48;
     REQUIRE(pc_online_menu_publish(&info) && info.version==PC_ONLINE_MENU_VERSION);
     PcOnlineRoster roster={0};REQUIRE(pc_online_menu_publish_roster(&roster) && roster.serial==1);

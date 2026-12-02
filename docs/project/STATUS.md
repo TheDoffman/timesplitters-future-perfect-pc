@@ -1,3 +1,108 @@
+## Communications controls in game and launcher (2026-12-01)
+
+Keyboard & Mouse now has a dedicated Communications category containing All
+Chat and Team Chat. Group count follows the table, every action remains reachable
+once, and Restore defaults/Back retain their own navigation IDs. The launcher
+Controls page has a separate expanded Communications card, using the existing
+primary/alternate capture, conflict, clear and save flow without duplicate rows.
+Existing bindings and the settings schema are unchanged.
+
+Windows menu/model regressions pass, including both chat destinations and reset
+navigation. Native Mac/Linux keyboard models pass. The full Windows launcher
+build/tests pass77.24s; native Mac framework-dependent model/UI checks pass89 UI
+groups, and Linux self-contained model/UI checks pass91. The new shared UI case
+checks both chat actions, conflict handling, clearing, save and reload. The actual
+WPF card was rendered and inspected. Native game package acceptance is separate.
+
+Source1bc02e7ee builds/links as Windows Release and is installed in the separate
+local chat preview with its matching verified executable/content identity and
+updated launcher. In a disposable Test Lab run, the real game navigates Settings
+> Controls > Keyboard & Mouse > Communications; the page and both action dialogs
+were visually inspected. Rebinding All to K and Team to L writes the correct
+isolated settings. The launcher then loads, saves and reloads those exact keys.
+The game remains running for the bounded180-second check before deliberate stop;
+normal saves/settings hashes remain unchanged. User preview bindings were not
+replaced by the test keys. No public release or main merge was performed.
+
+## Chat closes immediately: ownership regression (2026-12-01)
+
+Guest menu updates cleared the host text queue unconditionally, so the next
+ordinary lobby/gameplay tick could dismiss a newly opened chat. A regression
+using the real guest menu adapter fails before the fix. Cleanup now releases
+only the recorded guest keyboard owner; Windows and SDL adapters compare and
+release under their input lock. Chat cancellation follows the same contract.
+Regressions cover repeated ordinary ticks, real keyboard takeover, stale-owner
+cleanup and preservation of drafts. Windows scoped checks pass14 cases (five
+optional cases skipped); native shared menu/chat checks also pass on Mac and
+Linux. The separate FOV/settings callback and original supported-US keyboard
+checks each pass too. Source057dfb3d1 compiles/links as a Windows Release build
+and replaces the local chat preview with a matching sealed multiplayer identity.
+The installed executable/content verification passes. A fresh45-second startup
+check renders the menus, with captured frames inspected and normal saves/settings
+hashes unchanged; the process is deliberately stopped at the test limit. Existing
+preview settings/saves are retained. The specific chat persistence result comes
+from the menu/chat regression, rather than a claimed WAN match playtest.
+
+## Windows local chat preview build (2026-12-01)
+
+Built source cd91380df as a local Windows Release preview, with the original
+chat appearance restored after the requested backdrop experiment was reverted.
+The isolated pinned runtime accepts the full current patch stack (171 files
+updated); fresh generation reports zero failed functions. The complete game,
+Vulkan backend and shared interface compile/link successfully. Installed binary
+and game-content identity verification pass, as do portable companion imports.
+The launcher model saved All Chat T / Team Chat U while retaining existing Y.
+
+A disposable Test Lab profile rendered the game menus throughout a bounded
+45-second startup check, then the test deliberately stopped the process.
+Captured frames were inspected; hashes confirm the normal installation's saves
+and settings were unchanged. The local preview uses copied settings/saves and
+existing data/textures. No game/launcher release was published. This establishes
+Windows build/startup, not a completed match or live cross-host chat playtest;
+native game packages and WAN/team/migration acceptance remain pending.
+
+## Multiplayer text chat implementation (2026-12-01)
+
+The focused multiplayer-text-chat branch adds shared lobby/game chat for
+Community and Private Server on Windows, macOS and Linux. The lower-left feed
+uses compact translucent styling, All/Team colors, fading recent messages,
+expanded history and keyboard editing. Both actions appear in game and launcher
+bindings; new keyboard profiles use Y/U while migration preserves existing keys.
+Host-confirmed teams restrict Team delivery; unknown or stale membership fails
+closed. Original LAN-only sessions remain outside this companion-based feature.
+See [the chat contract](../development/multiplayer-chat.md).
+
+Windows protocol, private-connect, identity, IPC, roster, shared UI and relevant
+input regression scope passes 170 tests (six skipped, four deselected). The real
+patched input parser/settings/controller scope passes 56 tests (one skipped),
+using an isolated reconstructed runtime rather than changing another checkout's
+runtime. A text-owner takeover regression failed before the correction and now
+passes on all three hosts; chat cancellation preserves the new dialog's input. Physical Mac ARM64 and Linux/WSL each pass 35 protocol/roster tests and
+the compiled shared chat editing/layout fixture, including six display sizes.
+Windows launcher full build/tests pass, including 58 settings groups; the
+current-main integration also passes a fresh full Windows run (76.22s). Native Mac
+framework-dependent launcher validation passes chat settings and 87 shared UI
+groups; Linux self-contained launcher tests pass chat settings and 89 shared UI
+groups, with 90 groups passing after integration of current main. The fresh
+physical Mac integration build passes chat settings and 88 UI groups with shared
+compilation disabled. Repository tracking, CI-scope and context tests pass140
+cases; the optional full historical patch-transition matrix was stopped before
+completion and is not claimed as passing. Linux's build receipt cannot resolve a Windows linked-worktree gitdir;
+the compiled application's tests ran separately and passed. Mac packaged-release
+validation is not established by the framework-dependent check.
+
+The private dashboard's authenticated per-match live chat view is deployed. Its
+isolated service tests pass 92 cases on Windows and Mac, and browser fixtures
+cover five widths, literal message text, channel labels, keyed refresh, loading,
+stale state and focus retention. Production authentication/assets/navigation and
+mobile layout were checked read-only. No test rooms or chat traffic were added
+to production. Real chat awaits compatible updated game hosts.
+
+These are source/component and launcher checks, not complete game acceptance.
+No new game or launcher has been installed or published. Three-machine lobby
+and gameplay chat, native input/rendering, live team changes, WAN/migration and
+physical-phone acceptance remain pending with matching rebuilt participants.
+
 ## 2026-12-01 - Legacy Linux launcher upgrade compatibility (local)
 
 Branch `fix/linux-legacy-launcher-upgrade`, based on `badc785b3`. The published

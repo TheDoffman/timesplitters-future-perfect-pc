@@ -68,6 +68,22 @@ def decode_roster(data):
     return dict(scene=scene,tick=tick,generation=generation,serial=serial,people=people)
 
 
+CHAT_ROSTER_HEADER=struct.Struct('<7I')
+CHAT_PERSON=struct.Struct('<4I32s')
+
+def decode_chat_roster(data):
+    if len(data)!=796:raise ValueError('Invalid host chat roster size')
+    magic,version,scene,tick,count,serial,local_id=CHAT_ROSTER_HEADER.unpack_from(data)
+    if magic!=0x31524354 or version!=1 or scene>100 or count>16 or not serial or local_id>=16:raise ValueError('Invalid host chat roster')
+    rows=[];slots=set()
+    for i in range(count):
+        native,slot,team,peer,label=CHAT_PERSON.unpack_from(data,CHAT_ROSTER_HEADER.size+i*CHAT_PERSON.size)
+        name=text(label)
+        if native>=16 or slot>=16 or slot in slots or team>4 or peer>254 or any(ord(c)<32 or 127<=ord(c)<160 for c in name):raise ValueError('Invalid host chat identity')
+        rows.append(dict(native_id=native,slot=slot,team=team,peer=peer,name=name));slots.add(slot)
+    return dict(scene=scene,tick=tick,serial=serial,local_id=local_id,people=rows)
+
+
 def invitation_lan_addresses(values):
     if not isinstance(values,(list,tuple)) or len(values)>4 or any(not isinstance(v,str) or not lan_ipv4(v) for v in values):
         raise ValueError('Invalid private server local addresses')
@@ -305,6 +321,17 @@ class Controller:
                 native.roster_info=info
                 native.roster_at=native.bridge.clock()
 
+    def update_chat_roster(self,data):
+        info=decode_chat_roster(data)
+        with self.lock:
+            active=self.session
+            if not active or active.closed.is_set() or active.bridge.peer_id!=active.bridge.host_peer:return
+            native=getattr(active,'native',None);mapping={}
+            if native:
+                with native.lock:
+                    if native.status:mapping={p['native_peer']:p['peer_id'] for p in native.status.get('native_peers',[])}
+            active.bridge.chat.configure_roster(info,mapping)
+
     def snapshot(self):
         with self.lock:
             active=self.session
@@ -374,7 +401,8 @@ def run(args,parent):
     result=args.result.resolve()
     request_path=Path(str(result)+'.request');state_path=Path(str(result)+'.state')
     controller=Controller(args.compatibility,private_launcher(result,parent))
-    previous=previous_state=previous_players=None
+    previous=previous_state=previous_players=previous_chat=previous_chat_roster=None
+    chat_path=Path(str(result)+'.chat');chat_request=Path(str(result)+'.chat-request')
     try:
         while not parent.exited() and not result.with_suffix('.stop').exists():
             try:
@@ -391,6 +419,24 @@ def run(args,parent):
                 if players!=previous_players:
                     controller.update_players(players);previous_players=players
             except (OSError,ValueError):pass
+            try:
+                data=Path(str(result)+'.chat-roster').read_bytes()
+                if data!=previous_chat_roster:
+                    controller.update_chat_roster(data);previous_chat_roster=data
+            except (OSError,ValueError):pass
+            with controller.lock:
+                session=controller.session
+                chat=getattr(session.bridge,'chat',None) if session and not session.closed.is_set() else None
+            if chat:
+                try:chat.ipc_request(chat_request.read_bytes())
+                except OSError:pass
+                data=chat.snapshot()
+            else:data=bytes(24+32*172)
+            if data!=previous_chat:
+                temporary=Path(str(chat_path)+'.tmp');temporary.write_bytes(data)
+                try:temporary.replace(chat_path)
+                except PermissionError:pass
+                else:previous_chat=data
             data=controller.snapshot()
             if data!=previous_state:
                 temporary=Path(str(state_path)+'.tmp');temporary.write_bytes(data)
@@ -400,6 +446,6 @@ def run(args,parent):
             time.sleep(.05)
     finally:
         controller.close()
-        for path in (result,result.with_suffix('.stop'),request_path,state_path,Path(str(state_path)+'.tmp'),Path(str(result)+'.server'),Path(str(result)+'.match'),Path(str(result)+'.match.tmp'),Path(str(result)+'.players'),Path(str(result)+'.players.tmp')):
+        for path in (Path(str(result)+'.chat-roster'),Path(str(result)+'.chat-roster.tmp'),chat_path,chat_request,Path(str(chat_path)+'.tmp'),Path(str(chat_request)+'.tmp'),result,result.with_suffix('.stop'),request_path,state_path,Path(str(state_path)+'.tmp'),Path(str(result)+'.server'),Path(str(result)+'.match'),Path(str(result)+'.match.tmp'),Path(str(result)+'.players'),Path(str(result)+'.players.tmp')):
             path.unlink(missing_ok=True)
         parent.close()

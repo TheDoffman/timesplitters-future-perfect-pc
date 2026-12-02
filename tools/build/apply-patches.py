@@ -346,6 +346,12 @@ def patch_records(paths):
         paths.remove(rollback_controls)
         paths.append(rollback_controls)
 
+    # Host-only chat bindings extend the final shared control vocabulary.
+    chat_bindings = by_name.get('3070-multiplayer-chat-bindings.patch')
+    if chat_bindings:
+        paths.remove(chat_bindings)
+        paths.append(chat_bindings)
+
     # Offscreen CopyRects extends the final shared screen-copy/resolve path,
     # including the late-applied temporal map and MSAA synchronization patches.
     # Visibility queries follow the final shared renderer extensions.
