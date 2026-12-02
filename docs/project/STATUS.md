@@ -8,7 +8,14 @@ release under their input lock. Chat cancellation follows the same contract.
 Regressions cover repeated ordinary ticks, real keyboard takeover, stale-owner
 cleanup and preservation of drafts. Windows scoped checks pass14 cases (five
 optional cases skipped); native shared menu/chat checks also pass on Mac and
-Linux. Updated binary build and startup verification are being recorded below.
+Linux. The separate FOV/settings callback and original supported-US keyboard
+checks each pass too. Source057dfb3d1 compiles/links as a Windows Release build
+and replaces the local chat preview with a matching sealed multiplayer identity.
+The installed executable/content verification passes. A fresh45-second startup
+check renders the menus, with captured frames inspected and normal saves/settings
+hashes unchanged; the process is deliberately stopped at the test limit. Existing
+preview settings/saves are retained. The specific chat persistence result comes
+from the menu/chat regression, rather than a claimed WAN match playtest.
 
 ## Windows local chat preview build (2026-12-01)
 
