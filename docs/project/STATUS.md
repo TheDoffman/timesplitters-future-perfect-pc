@@ -1,3 +1,29 @@
+## Communications controls in game and launcher (2026-12-01)
+
+Keyboard & Mouse now has a dedicated Communications category containing All
+Chat and Team Chat. Group count follows the table, every action remains reachable
+once, and Restore defaults/Back retain their own navigation IDs. The launcher
+Controls page has a separate expanded Communications card, using the existing
+primary/alternate capture, conflict, clear and save flow without duplicate rows.
+Existing bindings and the settings schema are unchanged.
+
+Windows menu/model regressions pass, including both chat destinations and reset
+navigation. Native Mac/Linux keyboard models pass. The full Windows launcher
+build/tests pass77.24s; native Mac framework-dependent model/UI checks pass89 UI
+groups, and Linux self-contained model/UI checks pass91. The new shared UI case
+checks both chat actions, conflict handling, clearing, save and reload. The actual
+WPF card was rendered and inspected. Native game package acceptance is separate.
+
+Source1bc02e7ee builds/links as Windows Release and is installed in the separate
+local chat preview with its matching verified executable/content identity and
+updated launcher. In a disposable Test Lab run, the real game navigates Settings
+> Controls > Keyboard & Mouse > Communications; the page and both action dialogs
+were visually inspected. Rebinding All to K and Team to L writes the correct
+isolated settings. The launcher then loads, saves and reloads those exact keys.
+The game remains running for the bounded180-second check before deliberate stop;
+normal saves/settings hashes remain unchanged. User preview bindings were not
+replaced by the test keys. No public release or main merge was performed.
+
 ## Chat closes immediately: ownership regression (2026-12-01)
 
 Guest menu updates cleared the host text queue unconditionally, so the next

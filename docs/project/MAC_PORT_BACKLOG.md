@@ -3,7 +3,9 @@
 **Implemented; native component checks passed, gameplay acceptance pending.**
 The shared lobby/in-match canvas, text ownership, host-derived names/teams,
 reliable authenticated chat and configurable All/Team bindings support Windows,
-Mac and Linux. Windows and native launchers share the same action vocabulary,
+Mac and Linux. Communications is a dedicated keyboard category and launcher
+Controls card; native keyboard-model and launcher UI regressions cover both
+actions and saving. Windows and native launchers share the same action vocabulary,
 default seeding and conflict preservation. The Mac/SDL text-owner access and owner-scoped release use
 the existing input lock; ordinary guest cleanup preserves active chat. Native
 menu/chat regressions cover this alongside Windows. No new OS dialog is used.
