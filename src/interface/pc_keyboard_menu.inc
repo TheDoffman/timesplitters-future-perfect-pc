@@ -307,9 +307,9 @@ static void kb_build(void)
     } else if(kb_page==KB_HOME) {
         if(unified)guest_call(sub_00071B10,4,1u,bits(1.44f),1u,1u);
         kb_row(0,"Mouse options",0);
-        for(int i=0;i<4;i++)kb_row(i+1,pc_keyboard_group_names[i],0);
+        for(int i=0;i<PC_KEYBOARD_GROUP_COUNT;i++)kb_row(i+1,pc_keyboard_group_names[i],0);
         if(unified){guest_call(sub_00071B10,4,1u,bits(1.2f),1u,1u);guest_call(sub_00079710,1,0u);}
-        kb_row(5,"Restore defaults",0);if(!unified)kb_row(6,"Back",0);
+        kb_row(PC_KEYBOARD_GROUP_COUNT+1,"Restore defaults",0);if(!unified)kb_row(PC_KEYBOARD_GROUP_COUNT+2,"Back",0);
     } else if(kb_page==KB_MOUSE) {
         if(unified)guest_call(sub_00071B10,4,1u,bits(3.34f),1u,1u);
         kb_enabled_row=kb_row(0,"Mouse look",0);
@@ -420,8 +420,8 @@ static void kb_select(void)
     } else if(kb_page==KB_PLAYER_WAIT) {if(id==6)kb_back_action();
     } else if(kb_page==KB_HOME) {
         if(id==0)kb_refresh(KB_MOUSE,0);
-        else if(id>=1 && id<=4){kb_group=id-1;kb_offset=0;kb_refresh(KB_LIST,0);}
-        else if(id==5)kb_refresh(KB_RESET,0);else if(id==6)kb_leave();
+        else if(id>=1 && id<=PC_KEYBOARD_GROUP_COUNT){kb_group=id-1;kb_offset=0;kb_refresh(KB_LIST,0);}
+        else if(id==PC_KEYBOARD_GROUP_COUNT+1)kb_refresh(KB_RESET,0);else if(id==PC_KEYBOARD_GROUP_COUNT+2)kb_leave();
     } else if(kb_page==KB_LIST) {
         if(id>=0 && id<6 && pc_keyboard_groups[kb_group][kb_offset+id]>=0) {
             kb_action=pc_keyboard_groups[kb_group][kb_offset+id];kb_slot=0;

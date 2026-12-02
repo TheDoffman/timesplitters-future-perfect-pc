@@ -1,4 +1,4 @@
-[Chat controls](../development/multiplayer-chat.md): All/Team bindings use shared settings, preserve occupied/unbound keys, and have Windows/native save tests.
+[Chat controls](../development/multiplayer-chat.md): Communications exposes All/Team primary/alternate slots with the existing capture, conflict, clear and save model. Shared UI tests verify edits/reload without duplicate rows.
 
 [Offline play](launcher-startup.md) and [appearance/setup](launcher-appearance.md): shared UI, readiness and preservation checks.
 

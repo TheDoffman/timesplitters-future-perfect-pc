@@ -7,8 +7,9 @@ uses T. Existing bindings are preserved: a missing All Chat binding tries Y,
 T, then Enter, and a missing Team Chat binding tries U. An occupied choice is
 left alone, and an explicitly unbound chat action stays unbound.
 
-Both actions are configurable in the game's keyboard menu under Menu actions
-and in the launcher's Settings key bindings. Primary and alternate bindings,
+Both actions are configurable under Controls > Keyboard & Mouse > Communications
+in game and Settings > Controls > Communications in the launcher. Each action
+appears once in its dedicated section. Primary and alternate bindings,
 conflict confirmation, clear, reset, save and reload use the existing controls
 model. Controller button assignments remain unchanged. Chat needs a keyboard.
 

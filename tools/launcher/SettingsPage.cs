@@ -121,9 +121,15 @@ namespace TimeSplitters.Launcher
                 Name="Settings"+String.Concat(title.Where(Char.IsLetterOrDigit))+"Section"};
             AutomationProperties.SetName(expander,title);
             var card=PageTheme.Card(expander);card.Padding=new Thickness(12);card.VerticalAlignment=VerticalAlignment.Top;card.Margin=new Thickness(0,0,0,12);
-            if(title=="Key bindings")card.Tag="bindings";
+            if(title=="Key bindings" || title=="Communications")card.Tag="bindings";
             if(title=="Local multiplayer")card.Tag="local";
             parent.Children.Add(card);return body;
+        }
+        static void BindingHeader(Panel parent)
+        {
+            var bindingHead=new Grid { Margin=new Thickness(0,0,0,6) };bindingHead.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(200)});
+            var actionHeading=PageTheme.Text("ACTION",11,"#B4C7D8");actionHeading.Margin=new Thickness(4,6,0,6);bindingHead.Children.Add(actionHeading);
+            for(int slot=0;slot<GameSettings.BindingSlots;slot++){bindingHead.ColumnDefinitions.Add(new ColumnDefinition());var label=PageTheme.Text(slot==0?"PRIMARY":"ALTERNATE",11,"#B4C7D8");label.HorizontalAlignment=HorizontalAlignment.Center;Grid.SetColumn(label,slot+1);bindingHead.Children.Add(label);}parent.Children.Add(bindingHead);
         }
         static void Field(Panel parent, string label, UIElement input)
         {
@@ -211,10 +217,9 @@ namespace TimeSplitters.Launcher
                 }
             }
             var localCard=controls.Children[1];controls.Children.RemoveAt(1);controls.Children.Add(localCard);
-            var bindings=Section(controls,"Key bindings","Select a slot, then press a key or mouse button. All Chat and Team Chat work in online lobbies and matches. Mouse wheel is supported.");
-            var bindingHead=new Grid { Margin=new Thickness(0,0,0,6) };bindingHead.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(200)});
-            var actionHeading=PageTheme.Text("ACTION",11,"#B4C7D8");actionHeading.Margin=new Thickness(4,6,0,6);bindingHead.Children.Add(actionHeading);
-            for(int slot=0;slot<GameSettings.BindingSlots;slot++){bindingHead.ColumnDefinitions.Add(new ColumnDefinition());var label=PageTheme.Text("SLOT "+(slot+1),11,"#B4C7D8");label.HorizontalAlignment=HorizontalAlignment.Center;Grid.SetColumn(label,slot+1);bindingHead.Children.Add(label);}bindings.Children.Add(bindingHead);
+            var bindings=Section(controls,"Key bindings","Select a slot, then press a key or mouse button. Mouse wheel is supported. Chat shortcuts are in Communications.");
+            var communications=Section(controls,"Communications","Change All Chat and Team Chat for online lobbies and matches. Choose a primary or alternate slot, then press a key or mouse button.");
+            BindingHeader(bindings);BindingHeader(communications);
             for (int i=0;i<GameSettings.Actions.Length;i++)
             {
                 var row=new Grid { Margin=new Thickness(0,0,0,3), Background=i%2==0?PageTheme.Brush("#172B3F"):Brushes.Transparent };
@@ -223,10 +228,11 @@ namespace TimeSplitters.Launcher
                 for (int j=0;j<GameSettings.BindingSlots;j++)
                 {
                     row.ColumnDefinitions.Add(new ColumnDefinition());
-                    int action=i,slot=j;var button=Button("");button.FontSize=11;button.MinHeight=32;button.Padding=new Thickness(5,7,5,7);button.Margin=new Thickness(3);button.Background=PageTheme.Brush("#10243B");button.BorderBrush=PageTheme.Brush("#365069");Ui.Tip(button,GameSettings.Labels[i]+", binding "+(j+1));
+                    int action=i,slot=j;var button=Button("");button.Name="Binding_"+GameSettings.Actions[i]+"_"+j;AutomationProperties.SetName(button,GameSettings.Labels[i]+(j==0?" primary binding":" alternate binding"));button.FontSize=11;button.MinHeight=32;button.Padding=new Thickness(5,7,5,7);button.Margin=new Thickness(3);button.Background=PageTheme.Brush("#10243B");button.BorderBrush=PageTheme.Brush("#365069");Ui.Tip(button,GameSettings.Labels[i]+", binding "+(j+1));
                     button.Click+=(s,e)=>Capture(action,slot);Grid.SetColumn(button,j+1);row.Children.Add(button);bindingButtons[i,j]=button;
                 }
-                bindings.Children.Add(row);
+                bool chat=GameSettings.Actions[i]=="chat_all" || GameSettings.Actions[i]=="chat_team";
+                (chat?communications:bindings).Children.Add(row);
             }
             var reset=Button("Restore default controls");reset.Margin=new Thickness(0,16,0,0);reset.HorizontalAlignment=HorizontalAlignment.Left;
             reset.Click+=(s,e)=>Confirm("Restore default controls?","Replace Player 1 bindings and mouse settings with the defaults? Changes apply only when you save.","Restore defaults",()=> { model.ResetControls(); sensitivity.Text="0.10"; enabled.IsChecked=true; invert.IsChecked=false; device.SelectedIndex=0; RefreshBindings(); });

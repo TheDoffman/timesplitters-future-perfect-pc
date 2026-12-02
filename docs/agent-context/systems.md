@@ -1,4 +1,4 @@
-[Multiplayer chat](../development/multiplayer-chat.md): authenticated All/Team delivery, host roster, shared canvas/text ownership and configurable bindings. Owner-scoped release is atomic in Windows/SDL; guest cleanup cannot dismiss chat or clear its draft.
+[Multiplayer chat](../development/multiplayer-chat.md): authenticated All/Team delivery, host roster, shared canvas/text ownership and configurable bindings in Keyboard & Mouse > Communications. Owner-scoped release is atomic in Windows/SDL; guest cleanup cannot dismiss chat or clear its draft.
 
 [605](terminal-confirmation.md).
 [Bob](weapon-bob.md), [Exit](pause-settings.md), [Turn](controls-options.md).
