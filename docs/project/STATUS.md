@@ -1,3 +1,21 @@
+## Windows local chat preview build (2026-12-01)
+
+Built source cd91380df as a local Windows Release preview, with the original
+chat appearance restored after the requested backdrop experiment was reverted.
+The isolated pinned runtime accepts the full current patch stack (171 files
+updated); fresh generation reports zero failed functions. The complete game,
+Vulkan backend and shared interface compile/link successfully. Installed binary
+and game-content identity verification pass, as do portable companion imports.
+The launcher model saved All Chat T / Team Chat U while retaining existing Y.
+
+A disposable Test Lab profile rendered the game menus throughout a bounded
+45-second startup check, then the test deliberately stopped the process.
+Captured frames were inspected; hashes confirm the normal installation's saves
+and settings were unchanged. The local preview uses copied settings/saves and
+existing data/textures. No game/launcher release was published. This establishes
+Windows build/startup, not a completed match or live cross-host chat playtest;
+native game packages and WAN/team/migration acceptance remain pending.
+
 ## Multiplayer text chat implementation (2026-12-01)
 
 The focused multiplayer-text-chat branch adds shared lobby/game chat for

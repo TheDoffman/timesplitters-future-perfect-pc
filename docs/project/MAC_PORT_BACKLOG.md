@@ -13,8 +13,9 @@ Physical Mac ARM64 compiles/runs the shared chat input/layout and host-roster
 capture fixtures and socket checks. Native Mac launcher settings and87 shared
 UI groups pass using an isolated framework-dependent validation build. Linux
 x64/WSL and Windows have separate component/launcher evidence in STATUS.
-Updated matching game/launcher builds, real cross-host lobby/game chat, focus
-and controller acceptance, WAN/rejoin/migration playtests remain pending.
+Windows local game build and isolated menu startup now pass. Matching native
+game packages, real cross-host lobby/game chat, focus/controller acceptance and
+WAN/rejoin/migration playtests remain pending.
 Team delivery waits for confirmed active-game teams; native LAN-only chat needs
 its separate transport adapter. See [the contract](../development/multiplayer-chat.md).
 
