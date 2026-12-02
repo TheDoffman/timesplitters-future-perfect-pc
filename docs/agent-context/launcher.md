@@ -10,8 +10,8 @@ Tests: `test_launcher_release.py`, `test_publish_release.py`; no OS adapter chan
 [Cold startup network ordering and tests](launcher-startup.md). Both launcher
 hosts use shared TextureUpdateCheck.StartAfter; request ordering changes only.
 
-Launcher1.8.4 publishes the explicit offline session and Play offline action.
-Notes: `../release/notes/launcher-v1.8.4.md`. Use the four-platform workflow after
+Launcher1.8.5 packages the legacy Linux upgrade fix and Communications controls.
+Notes: `../release/notes/launcher-v1.8.5.md`. Use the four-platform workflow after
 main integration and verify22 assets; game releases/tracks stay independent.
 
 Renderer restart metadata and shared preference: [in-game flow](opengl-recovery.md#in-game-renderer-restart).

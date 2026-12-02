@@ -1,3 +1,13 @@
+## Launcher 1.8.5 release preparation (2026-12-02)
+
+The user authorized publication for the Steam Deck launcher update failure.
+PR642's legacy Linux package path repair and PR641's launcher Communications
+controls are on main. The shared version is1.8.5 with player-facing notes covering
+both changes. The prior legacy-upgrade validation used published Linux1.7.2 for
+install, corruption detection, helper repair, restart/render and preservation;
+physical Steam Deck acceptance remains pending. Release CI must validate all
+four platform packages before publication. Game releases/channels are unchanged.
+
 ## Communications controls in game and launcher (2026-12-01)
 
 Keyboard & Mouse now has a dedicated Communications category containing All
