@@ -14,6 +14,17 @@ completely into a writable folder and open **TimeSplitters Launcher.exe**.
 Keep the companion files in `Bin` and `Support` with it. Windows 10/11 x64 and
 .NET Framework 4.8 are required; no developer tools or GitHub login are needed.
 
+## Offline play (next launcher update)
+
+Install the game and import your supported Xbox data before going offline.
+Single-player play then uses those local files.
+
+If the launcher update check fails, choose **Try again** to retry the connection,
+or **Play offline** to open your installed launcher without update checks for
+that session. Home also shows **Play offline** when your installed game is ready.
+Normal launcher startup restores update checking. Downloads and online
+multiplayer need an internet connection; local play does not.
+
 ## Renderer choice (next version)
 
 Under **Settings > Graphics > Advanced > Renderer**, choose **Vulkan (Default)**

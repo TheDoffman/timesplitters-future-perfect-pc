@@ -1,6 +1,6 @@
 [Chat controls](../development/multiplayer-chat.md): All/Team bindings use shared settings, preserve occupied/unbound keys, and have Windows/native save tests.
 
-[Appearance and setup checks](launcher-appearance.md): shared palette, focus, package preservation, actual-runtime readiness and installed-version completion.
+[Offline play](launcher-startup.md) and [appearance/setup](launcher-appearance.md): shared UI, readiness and preservation checks.
 
 [Release notes](../release/release-notes.md): `release_notes.py` requires versioned
 Before/Now prose for game preparation and launcher dispatch/publication. All posts
@@ -10,11 +10,9 @@ Tests: `test_launcher_release.py`, `test_publish_release.py`; no OS adapter chan
 [Cold startup network ordering and tests](launcher-startup.md). Both launcher
 hosts use shared TextureUpdateCheck.StartAfter; request ordering changes only.
 
-Launcher1.8.3 adds installed-version setup copy and actual runtime rechecks.
-[Automatic game/Preview checks](release-auto-checks.md) and MapMaker controls remain.
-Notes: `../release/notes/launcher-v1.8.3.md`. Publish through the existing
-four-platform workflow after main integration and verify22 assets. Game releases
-and selected tracks stay independent.
+Launcher1.8.4 publishes the explicit offline session and Play offline action.
+Notes: `../release/notes/launcher-v1.8.4.md`. Use the four-platform workflow after
+main integration and verify22 assets; game releases/tracks stay independent.
 
 Renderer restart metadata and shared preference: [in-game flow](opengl-recovery.md#in-game-renderer-restart).
 
@@ -487,7 +485,7 @@ DPI and keyboard acceptance still require a native host.
 
 `SavesPage.cs` is shared WPF/Avalonia UI under `SavesHost`; both navigation adapters
 route Saves there and lock other operations while its cancellable work runs.
-`SavesPage` receives the native Mac windowÃ¢â‚¬â„¢s lifetime installation-lock ownership;
+`SavesPage` receives the native Mac window’s lifetime installation-lock ownership;
 its busy state serializes save work without reacquiring `mac.lock`. Standalone
 backup/restore callers still acquire the installation lock, as do Windows calls.
 `SaveBackups.cs` archives only `LauncherPlatform.Saves(root)` into `Backups/Saves`.
@@ -617,7 +615,7 @@ newer game is needed before saving. Opening settings never rewrites that file.
 
 ## Retired bundled character icons (#74)
 
-`Core.InstallPending` reads `BUILD.json` ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ `textures.retired`, emitted by the
+`Core.InstallPending` reads `BUILD.json` â†’ `textures.retired`, emitted by the
 shared pack auditor from `config/textures/texture-originals.json`. Each key records the
 previous bundled DDS and public JSON hashes. `AddRetiredTextures` preserves
 the entire pair if either existing member differs; absent members need no action.
@@ -903,7 +901,7 @@ guidance. Older games/launchers cannot consume non-default V2 graphics files.
 
 Local multiplayer: GameSettings.PlayerDevice/SetPlayerDevices expose all four
 profiles without discarding bindings or unknown fields. Shared SettingsPage
-adds Players 2Ã¢â‚¬â€œ4 beside the existing Player 1 selector. Validation rejects
+adds Players 2–4 beside the existing Player 1 selector. Validation rejects
 reused controllers and a disabled Player 1 before mutating the draft. Settings
 still use the existing transaction/concurrent-edit checks. Player 1 alone can
 use keyboard/mouse. Native launcher visual validation remains pending.

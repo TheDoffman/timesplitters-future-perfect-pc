@@ -34,6 +34,52 @@ No new game or launcher has been installed or published. Three-machine lobby
 and gameplay chat, native input/rendering, live team changes, WAN/migration and
 physical-phone acceptance remain pending with matching rebuilt participants.
 
+## 2026-12-01 - Launcher1.8.4 release preparation
+
+User-authorized launcher-only Stable1.8.4 follows published1.8.3. Source base is
+merged offline-session PR639/b2ec5874f. Its clean-host CI passes Windows x64,
+Mac ARM64, Linux x64/ARM64, combined package and PR validation. This closes the
+native Mac CI execution gap in the original local evidence below; physical Deck
+and full offline campaign acceptance are not claimed. Local Windows tests also
+passed74.10s; the inert process probe sends zero HTTP requests and preserves its
+save sentinel. The reviewed1.8.4 notes describe both the explicit update-window
+choice/session and Home's offline caption without advertising game changes.
+
+This revision changes shared launcher/assembly versions and publication notes;
+no game build/version/track changes or installed-user replacement. Release uses
+the existing four-platform builder/publisher,22 immutable assets and Latest
+aliases after its version PR reaches main. Publication is pending at preparation.
+All local task output/temp/cache paths remain on D:.
+
+## 2026-12-01 - Explicit offline launcher session (local)
+
+Uncommitted fix/launcher-offline-play, based on0adb08f71. Failed launcher update
+checks now wait for Try again or Play offline on Windows/Avalonia. The explicit
+offline choice opens the installed launcher and suppresses game/texture update
+requests for that process session. Home says Play offline for a ready install;
+network-query failures also suppress stale update priority. Normal startup or a
+successful check outside explicit offline mode restores normal presentation.
+Installed-runtime, supported-XBE/data, busy and per-installation process guards
+remain. No saved settings, release versions or installed-user files were changed.
+
+All new source work, outputs, temp/bytecode/NuGet caches and previews use D:.
+Windows x64/.NET Framework4.8 full -Test passes74.10s, including84 shared UI groups,
+explicit two-action startup recovery and offline Play state checks. Supplemental
+D:/CodexValidation/launcher-offline-play/offline-launch.log verifies the actual
+Play offline dispatch using a checksum-validated supported XBE plus an inert
+child process: zero injected HTTP-handler calls and a preserved save sentinel.
+This is launcher/process validation, not offline campaign gameplay; no game-data
+archive was duplicated and no personal saves/settings were used.
+
+Linux x64/WSL Ubuntu24.04, pinned .NET8/Avalonia11.3.22: build/test/package passes,
+90 shared UI groups pass, including native explicit choice/session guards;
+installer/repair/helper-restart and personal-file preservation checks pass.
+Mac ARM64 target compilation passes using the same source on WSL; native Mac
+execution/signing/package acceptance was not rerun. Physical Steam Deck is not
+tested. Render-only Windows normal/offline/compact/update-choice and1280x800
+SteamOS offline previews use synthetic ready-install state. Logs and images:
+D:/CodexValidation/launcher-offline-play. No push, main merge or release.
+
 ## Launcher1.8.3 publication preparation (2026-12-01)
 
 User requested a new launcher and replacement current MapMaker Preview for Windows/Mac/Linux. Launcher1.8.3 advances shared version/assembly metadata and includes the verified offline setup fixes. Player notes were written and checked against the launcher-v1.8.2 source range. The official22-asset four-platform workflow remains the publication route; preparation is not publication. Required checks will run on this exact versioned source. The Stable game remains0.7.2.

@@ -17,6 +17,28 @@ and controller acceptance, WAN/rejoin/migration playtests remain pending.
 Team delivery waits for confirmed active-game teams; native LAN-only chat needs
 its separate transport adapter. See [the contract](../development/multiplayer-chat.md).
 
+## Launcher1.8.4 release preparation (2026-12-01)
+
+**Shared version metadata; no new adapter work.** Offline-session PR639 passes
+native Mac CI build/UI/package repair/restart as well as Windows and Linux
+x64/ARM64; the earlier local Mac compile-only limit is superseded for that source.
+1.8.4 changes the common version and reviewed notes for the user's authorized
+launcher-only publication. Native signing remains ad-hoc, not notarized; physical
+input/display and campaign acceptance remain separate. Publish/verify all22
+assets through the common workflow after main integration. See STATUS.md.
+
+## Explicit offline launcher session (2026-12-01)
+
+**Implemented locally; Mac execution pending.** Native startup retains update
+failure with Try again/Play offline instead of automatically opening the launcher.
+Shared OfflineSession keeps the choice process-local and suppresses catalog and
+optional texture requests. WPF passes the mode to its application; Avalonia keeps
+it in-process. Shared PlayCaption labels ready installs Play offline. Existing
+Mac storage/readiness/renderer checks remain intact. Base0adb08f71, uncommitted;
+Windows full tests and Linux90 UI groups/package lifecycle pass; osx-arm64 target
+compiles on WSL. Native Mac signing/execution and physical Deck acceptance were
+not rerun. See STATUS.md and launcher-startup.md for evidence and limits.
+
 ## Launcher1.8.3 release preparation (2026-12-01)
 
 **Implemented; release validation pending.** The shared launcher version and numeric assembly versions advance to1.8.3. No platform adapter changes are introduced by the version preparation. Windows x64, Mac ARM64, Linux x64/ARM64 must build/test/package from one revision through the existing four-platform workflow; all22 assets must verify before publication. Reviewed notes: `../release/notes/launcher-v1.8.3.md`. Prior setup validation remains recorded below.

@@ -16,6 +16,7 @@ namespace TimeSplitters.Launcher
     public sealed class GameUpdateActionPage
     {
         public const string UpdateNow = "Update now";
+        public static string PlayCaption(bool offline){return offline?"Play offline":"Play";}
         public readonly Button PlayCurrent;
         public event Action PlayCurrentRequested;
         bool playable;

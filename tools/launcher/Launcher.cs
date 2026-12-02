@@ -36,7 +36,8 @@ namespace TimeSplitters.Launcher
                 bool audioPreview = args.Length == 2 && args[0] == "--render-settings-audio";
                 bool settingsPreview = audioPreview || discordPreview || graphicsPreview || (args.Length == 2 && args[0] == "--render-settings-preview");
                 bool preview = consolePreview || versionsPreview || newsPreview || repairPreview || diagnosticsPreview || settingsPreview || (args.Length == 2 && args[0] == "--render-preview");
-                bool fromBootstrap = args.Length == 2 && args[0] == "--from-bootstrap";
+                bool fromBootstrap = (args.Length == 2 || (args.Length == 3 && args[2] == "--offline")) && args[0] == "--from-bootstrap";
+                OfflineSession.Enabled=fromBootstrap&&args.Length==3;
                 if (args.Length == 0)
                 {
                     AntivirusErrors.Start(new ProcessStartInfo(Core.PathIn(root, Core.LauncherName)) { WorkingDirectory = root, UseShellExecute = true });
@@ -185,6 +186,7 @@ namespace TimeSplitters.Launcher
             : this(path,preview,new ReleaseClient()) { }
         internal LauncherWindow(string path,bool preview,ReleaseClient releases,ReleaseCheckSchedule checks=null)
         {
+            AppearanceOffline=OfflineSession.Enabled;
             root = path; previewMode = preview; client = releases;releaseChecks=checks??new ReleaseCheckSchedule();
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Launcher.xaml"))
                 Window = (Window)XamlReader.Load(stream);
@@ -797,6 +799,7 @@ namespace TimeSplitters.Launcher
         async Task Check() { await Check(false); }
         async Task Check(bool automatic)
         {
+            if(OfflineSession.Enabled){AppearanceOffline=true;if(!automatic&&!closed){SetStatus("Offline mode · installed games are available. Restart the launcher to check for updates.");Refresh();}return;}
             if (!releaseChecks.TryBegin(automatic,!previewMode && !closed && !busy && !checking &&
                 (!automatic || (!gameMonitoring && !Core.GameRunning())))) return;
             checking = true;
@@ -843,8 +846,8 @@ namespace TimeSplitters.Launcher
         void ReleaseCheckFailed(Exception error,bool automatic)
         {
             if(closed || lifetime.IsCancellationRequested)return;
-            if(automatic){Program.Log(root,"Automatic release check deferred: "+error.GetType().Name);return;}
             AppearanceOffline=true;
+            if(automatic){Program.Log(root,"Automatic release check deferred: "+error.GetType().Name);return;}
             if(error is OperationCanceledException) {
                 Text("ReleaseTitle", "Release check timed out.");
                 Text("ReleaseDescription", "Your installed game is available offline. Check again when connected.");
