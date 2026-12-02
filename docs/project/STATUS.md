@@ -7,6 +7,8 @@ both changes. The prior legacy-upgrade validation used published Linux1.7.2 for
 install, corruption detection, helper repair, restart/render and preservation;
 physical Steam Deck acceptance remains pending. Release CI must validate all
 four platform packages before publication. Game releases/channels are unchanged.
+Local preparation passes44 release-policy and2 Linux package-layout tests plus
+the repository context check. Native release checks remain required.
 
 ## Communications controls in game and launcher (2026-12-01)
 
