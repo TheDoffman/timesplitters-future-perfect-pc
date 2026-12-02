@@ -40,6 +40,8 @@ jobs:
         run: python tools/release/launcher-release.py plan
       - name: Test publication and recovery policy
         run: python -m unittest discover -s tests/launcher -p test_launcher_release.py -v
+      - name: Test legacy Linux launcher package layout
+        run: python -m unittest discover -s tests/launcher -p test_linux_launcher_package_layout.py -v
       - name: Test compatibility automation policy
         run: python -m unittest discover -s tests/launcher -p test_launcher_compatibility.py -v
       - name: Test shared launcher layout and theme propagation

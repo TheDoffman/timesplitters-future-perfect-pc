@@ -103,6 +103,28 @@ No new game or launcher has been installed or published. Three-machine lobby
 and gameplay chat, native input/rendering, live team changes, WAN/migration and
 physical-phone acceptance remain pending with matching rebuilt participants.
 
+## 2026-12-01 - Legacy Linux launcher upgrade compatibility (local)
+
+Branch `fix/linux-legacy-launcher-upgrade`, based on `badc785b3`. The published
+1.7.2 Linux executable rejects the newer 1.8.3 ZIP with `Unexpected launcher
+package file`: its updater accepts support text only beneath `Licenses/`, while
+the redesign added `Support/Launcher/SteamDeck.txt`. Moving the offline guide to
+`Support/Launcher/Licenses/SteamDeck-Guide.txt` preserves the legacy contract.
+Publication rejects the incompatible path on Linux x64/ARM64; installed 1.8.x
+repair allowances remain intact. Reused build output retires the former guide
+only when its previous generated manifest hash matches. No game, Windows or Mac
+payload changes, version bump or publication is included.
+
+Validation: 46 Python package/release tests pass; CI now includes guide staging
+regressions. Native Linux adapter contracts and 90 shared UI groups pass. The
+published 1.7.2 executable accepts the rebuilt 1.8.4 ZIP, installs it, rejects
+corruption, repairs through its copied helper and restarts/renders the new
+launcher while preserving saves and game metadata. All task checkout/build/
+cache/temp/evidence paths are on D:. Evidence is under
+`D:/CodexValidation/launcher-legacy-native-upgrade`; build output is under
+`D:/CodexBuilds/TSFP-launcher-legacy-native-upgrade`. Physical Steam Deck
+acceptance remains unverified; this fix is local and needs a future release.
+
 ## 2026-12-01 - Launcher1.8.4 release preparation
 
 User-authorized launcher-only Stable1.8.4 follows published1.8.3. Source base is
