@@ -1,3 +1,5 @@
+[Chat bindings](../development/multiplayer-chat.md): patch3070 follows2990; PC_ACTION_COUNT39 matches CONTROLS. Host shortcuts never reach Xbox pads. Historical fixtures omit3070.
+
 [GL gate](opengl-recovery.md).
 [Name fit](ultrawide-player-markers.md).
 [MP](native-multiplayer-menu.md).
@@ -318,7 +320,7 @@ shielded enemy in Something to Crow About uses 24-byte 20-vertex strips. Both
 have depth near 1 and already follow the widened camera, so the automatic 4:3
 HUD squeeze shifts them toward screen center. Ordinary HUD sprites at depth
 near .001 and explicitly placed overlays retain their placement. Validate
-with Monkeying Around Ã¢â€ â€™ Electro Chimp Discomatic and Something to Crow
+with Monkeying Around ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Electro Chimp Discomatic and Something to Crow
 About's shielded robot at a widescreen resolution.
 
 `0620-zero-base-indices.patch` follows the renderer/native stack. Pushed-array

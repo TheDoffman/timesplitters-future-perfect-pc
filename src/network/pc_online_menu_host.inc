@@ -1,5 +1,7 @@
 /* Shared file IPC. Platform adapters supply process lifetime and atomic rename. */
 #include "pc_online_roster.h"
+#include "pc_online_chat.h"
+#include "pc_chat_roster.h"
 int pc_online_menu_active(void){return online_menu_started && PC_ONLINE_MENU_RUNNING();}
 static int online_menu_write(const char *suffix,const void *data,size_t bytes)
 {
@@ -78,4 +80,38 @@ int pc_online_menu_publish_roster(struct PcOnlineRoster *info)
     if(!info || !pc_online_menu_active() || active_mode!=PC_ONLINE_ARCADE)return 0;
     info->serial=++serial;
     return online_menu_write(".players",info,sizeof *info);
+}
+int pc_online_chat_read(PcChatState *out)
+{
+    if(!out || !pc_online_menu_active())return 0;
+    char path[sizeof ready_path+16];snprintf(path,sizeof path,"%s.chat",ready_path);
+    FILE *file=fopen(path,"rb");if(!file)return 0;
+    PcChatState next;int ok=fread(&next,1,sizeof next,file)==sizeof next && fgetc(file)==EOF;fclose(file);
+    if(!ok || next.magic!=PC_CHAT_MAGIC || next.version!=1 || !next.session || next.count>32 || next.team>4)return 0;
+    for(unsigned i=0;i<next.count;i++) {
+        if(next.rows[i].peer>254 || next.rows[i].channel>1 || !memchr(next.rows[i].text,0,128) || !memchr(next.rows[i].name,0,32))return 0;
+        for(const unsigned char *p=(const unsigned char *)next.rows[i].name;*p;p++)
+            if(*p<32 || (*p>=127 && *p<160))return 0;
+        for(const unsigned char *p=(const unsigned char *)next.rows[i].text;*p;p++)
+            if(*p<32 || (*p>=127 && *p<160))return 0;
+    }
+    *out=next;return 1;
+}
+int pc_online_menu_publish_chat_roster(PcChatRoster *roster)
+{
+    static uint32_t serial;
+    if(!roster || !pc_online_menu_active() || active_mode!=PC_ONLINE_ARCADE)return 0;
+    roster->serial=++serial;return online_menu_write(".chat-roster",roster,sizeof *roster);
+}
+int pc_online_chat_send(uint32_t session,unsigned channel,const char *text)
+{
+    static uint32_t serial,last_session;
+    if(!session || channel>1 || !text || !*text || strlen(text)>120 || !pc_online_menu_active())return 0;
+    PcChatState current;
+    if(!pc_online_chat_read(&current) || current.session!=session || (channel && !current.team && text[0]!='/') ||
+       (last_session==session && current.acknowledged<serial))return 0;
+    PcChatRequest request={0};request.magic=PC_CHAT_MAGIC;request.session=session;
+    request.serial=++serial;request.command=channel+1;snprintf(request.text,sizeof request.text,"%s",text);
+    if(!online_menu_write(".chat-request",&request,sizeof request)){--serial;return 0;}
+    last_session=session;return 1;
 }

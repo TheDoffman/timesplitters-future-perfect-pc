@@ -211,7 +211,7 @@ namespace TimeSplitters.Launcher
                 }
             }
             var localCard=controls.Children[1];controls.Children.RemoveAt(1);controls.Children.Add(localCard);
-            var bindings=Section(controls,"Key bindings","Select a slot, then press a key or mouse button. Mouse wheel is supported.");
+            var bindings=Section(controls,"Key bindings","Select a slot, then press a key or mouse button. All Chat and Team Chat work in online lobbies and matches. Mouse wheel is supported.");
             var bindingHead=new Grid { Margin=new Thickness(0,0,0,6) };bindingHead.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(200)});
             var actionHeading=PageTheme.Text("ACTION",11,"#B4C7D8");actionHeading.Margin=new Thickness(4,6,0,6);bindingHead.Children.Add(actionHeading);
             for(int slot=0;slot<GameSettings.BindingSlots;slot++){bindingHead.ColumnDefinitions.Add(new ColumnDefinition());var label=PageTheme.Text("SLOT "+(slot+1),11,"#B4C7D8");label.HorizontalAlignment=HorizontalAlignment.Center;Grid.SetColumn(label,slot+1);bindingHead.Children.Add(label);}bindings.Children.Add(bindingHead);

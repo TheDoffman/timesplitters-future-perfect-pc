@@ -1,3 +1,22 @@
+## Online text chat and shared chat controls (2026-12-01)
+
+**Implemented; native component checks passed, gameplay acceptance pending.**
+The shared lobby/in-match canvas, text ownership, host-derived names/teams,
+reliable authenticated chat and configurable All/Team bindings support Windows,
+Mac and Linux. Windows and native launchers share the same action vocabulary,
+default seeding and conflict preservation. The Mac/SDL text-owner accessor uses
+the existing input lock; no new OS dialog or clipboard path is introduced.
+Source is on `feature/multiplayer-text-chat`, initially uncommitted.
+
+Physical Mac ARM64 compiles/runs the shared chat input/layout and host-roster
+capture fixtures and socket checks. Native Mac launcher settings and87 shared
+UI groups pass using an isolated framework-dependent validation build. Linux
+x64/WSL and Windows have separate component/launcher evidence in STATUS.
+Updated matching game/launcher builds, real cross-host lobby/game chat, focus
+and controller acceptance, WAN/rejoin/migration playtests remain pending.
+Team delivery waits for confirmed active-game teams; native LAN-only chat needs
+its separate transport adapter. See [the contract](../development/multiplayer-chat.md).
+
 ## Launcher1.8.3 release preparation (2026-12-01)
 
 **Implemented; release validation pending.** The shared launcher version and numeric assembly versions advance to1.8.3. No platform adapter changes are introduced by the version preparation. Windows x64, Mac ARM64, Linux x64/ARM64 must build/test/package from one revision through the existing four-platform workflow; all22 assets must verify before publication. Reviewed notes: `../release/notes/launcher-v1.8.3.md`. Prior setup validation remains recorded below.

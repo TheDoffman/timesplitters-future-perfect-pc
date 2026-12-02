@@ -73,6 +73,9 @@ unsigned pc_controls_text_event(uint32_t owner) {
     ReleaseSRWLockExclusive(&lock);
     return event;
 }
+uint32_t pc_controls_text_owner(void) {
+    AcquireSRWLockShared(&lock);uint32_t owner=text_input.owner;ReleaseSRWLockShared(&lock);return owner;
+}
 static int menu_wheel;
 static ULONGLONG menu_wheel_at;
 static int test_cursor_x=-1,test_cursor_y=-1;

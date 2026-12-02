@@ -3,6 +3,8 @@
 [V-Sync](video-options.md); [229](gladiator-selection.md). [Doors](network-doors.md).
 
 [GL/menu](opengl-recovery.md).
+[Online chat](../development/multiplayer-chat.md): shared lobby/match feed, host-fenced teams, named peer IDs, bounded retries and input ownership. All/Team bindings use the existing in-game and launcher settings model.
+
 [Pad](controller-deadzones.md), [Rollback](control-presets.md), [UI](main-menu-update.md).
 [Actors](network-actor-lifetime.md).
 [Tex](texture-preference.md); [arms](video-options.md).
@@ -745,7 +747,7 @@ variant filter `sub_001BAA70`, usability `sub_001BA410` and selection
 `sub_001BA130`, then refreshes the weapon HUD with `sub_00142820`. It deduplicates
 weapon groups, checks local input slot zero rather than network player ID, and
 never grants inventory. Empty slots do nothing. Settings expose exactly ten bindable
-slots, defaulting to 1ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“9/0. The separate 70-entry internal table bound covers
+slots, defaulting to 1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9/0. The separate 70-entry internal table bound covers
 weapon IDs and variants; it does not add settings rows.
 
 ## Themed live keyboard and mouse editor

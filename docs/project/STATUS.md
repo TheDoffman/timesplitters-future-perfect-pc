@@ -1,3 +1,39 @@
+## Multiplayer text chat implementation (2026-12-01)
+
+The focused multiplayer-text-chat branch adds shared lobby/game chat for
+Community and Private Server on Windows, macOS and Linux. The lower-left feed
+uses compact translucent styling, All/Team colors, fading recent messages,
+expanded history and keyboard editing. Both actions appear in game and launcher
+bindings; new keyboard profiles use Y/U while migration preserves existing keys.
+Host-confirmed teams restrict Team delivery; unknown or stale membership fails
+closed. Original LAN-only sessions remain outside this companion-based feature.
+See [the chat contract](../development/multiplayer-chat.md).
+
+Windows protocol, private-connect, identity, IPC, roster, shared UI and relevant
+input regression scope passes 170 tests (six skipped, four deselected). The real
+patched input parser/settings/controller scope passes 56 tests (one skipped),
+using an isolated reconstructed runtime rather than changing another checkout's
+runtime. Physical Mac ARM64 and Linux/WSL each pass 35 protocol/roster tests and
+the compiled shared chat editing/layout fixture, including six display sizes.
+Windows launcher full build/tests pass, including 58 settings groups. Native Mac
+framework-dependent launcher validation passes chat settings and 87 shared UI
+groups; Linux self-contained launcher tests pass chat settings and 89 shared UI
+groups. Linux's build receipt cannot resolve a Windows linked-worktree gitdir;
+the compiled application's tests ran separately and passed. Mac packaged-release
+validation is not established by the framework-dependent check.
+
+The private dashboard's authenticated per-match live chat view is deployed. Its
+isolated service tests pass 92 cases on Windows and Mac, and browser fixtures
+cover five widths, literal message text, channel labels, keyed refresh, loading,
+stale state and focus retention. Production authentication/assets/navigation and
+mobile layout were checked read-only. No test rooms or chat traffic were added
+to production. Real chat awaits compatible updated game hosts.
+
+These are source/component and launcher checks, not complete game acceptance.
+No new game or launcher has been installed or published. Three-machine lobby
+and gameplay chat, native input/rendering, live team changes, WAN/migration and
+physical-phone acceptance remain pending with matching rebuilt participants.
+
 ## Launcher1.8.3 publication preparation (2026-12-01)
 
 User requested a new launcher and replacement current MapMaker Preview for Windows/Mac/Linux. Launcher1.8.3 advances shared version/assembly metadata and includes the verified offline setup fixes. Player notes were written and checked against the launcher-v1.8.2 source range. The official22-asset four-platform workflow remains the publication route; preparation is not publication. Required checks will run on this exact versioned source. The Stable game remains0.7.2.

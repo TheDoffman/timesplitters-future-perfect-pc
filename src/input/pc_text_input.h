@@ -5,7 +5,7 @@
  * A new dialog/focus loss discards pending text, never replaying it elsewhere. */
 enum { PC_TEXT_BACKSPACE=0x100, PC_TEXT_ACCEPT, PC_TEXT_CANCEL,
        PC_TEXT_LEFT, PC_TEXT_RIGHT, PC_TEXT_HOME, PC_TEXT_END, PC_TEXT_DELETE,
-       PC_TEXT_SELECT_ALL };
+       PC_TEXT_SELECT_ALL, PC_TEXT_PAGE_UP, PC_TEXT_PAGE_DOWN };
 typedef struct PcTextInput {
     uint32_t owner;
     unsigned head,count;
@@ -50,11 +50,14 @@ static inline void pc_text_command(PcTextInput *s,unsigned key,int repeat,int co
     case 0x25:event=PC_TEXT_LEFT;break;case 0x27:event=PC_TEXT_RIGHT;break;
     case 0x24:event=PC_TEXT_HOME;break;case 0x23:event=PC_TEXT_END;break;
     case 0x2e:event=PC_TEXT_DELETE;break;
+    case 0x21:if(!repeat)event=PC_TEXT_PAGE_UP;break;
+    case 0x22:if(!repeat)event=PC_TEXT_PAGE_DOWN;break;
     case 'A':if(control && !repeat)event=PC_TEXT_SELECT_ALL;break;
     }
     if(event)pc_text_put(s,event);
 }
 /* Implemented by the Windows/SDL adapter, used only by the guest menu thread. */
 void pc_controls_text_mode(uint32_t owner);
+uint32_t pc_controls_text_owner(void);
 unsigned pc_controls_text_event(uint32_t owner);
 #endif

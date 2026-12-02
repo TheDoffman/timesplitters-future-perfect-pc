@@ -23,8 +23,8 @@ namespace TimeSplitters.Launcher
             return Map(profile["bindings"]).Keys.Where(k=>k.StartsWith("weapon_slot_",StringComparison.Ordinal))
                 .OrderBy(k=>Int32.Parse(k.Substring(12),CultureInfo.InvariantCulture)).ToArray();
         }
-        public static readonly string[] Actions=PadActions.Concat(WeaponActions()).Concat(new[]{"developer_tools","developer_noclip","developer_freecam"}).ToArray();
-        public static readonly string[] Labels=PadLabels.Concat(WeaponActions().Select(k=>"Weapon slot "+k.Substring(12))).Concat(new[]{"Developer Tools","Toggle no-clip","Toggle free-cam"}).ToArray();
+        public static readonly string[] Actions=PadActions.Concat(WeaponActions()).Concat(new[]{"developer_tools","developer_noclip","developer_freecam","chat_all","chat_team"}).ToArray();
+        public static readonly string[] Labels=PadLabels.Concat(WeaponActions().Select(k=>"Weapon slot "+k.Substring(12))).Concat(new[]{"Developer Tools","Toggle no-clip","Toggle free-cam","All Chat","Team Chat"}).ToArray();
         readonly string root;
         readonly Dictionary<string, byte[]> originals = new Dictionary<string, byte[]>();
         Dictionary<string, object> document, controller, bindings;
@@ -366,6 +366,12 @@ namespace TimeSplitters.Launcher
         }
         void MigrateWeaponSlots()
         {
+            for(int channel=0;channel<2;channel++) {
+                int action=Array.IndexOf(Actions,channel==0?"chat_all":"chat_team");
+                if(bindings.ContainsKey(Actions[action]))continue;
+                int key=new[]{channel==0?'Y':'U',channel==0?'T':0,channel==0?13:0}.FirstOrDefault(k=>k!=0&&Conflict(action,k)<0);
+                bindings[Actions[action]]=key!=0?"key:#"+key:"none";
+            }
             if(Device!="keyboard")return;
             if(!bindings.ContainsKey("weapon_slot_1")) {
                 foreach(int action in new[]{4,5}) {

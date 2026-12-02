@@ -97,6 +97,9 @@ unsigned pc_controls_text_event(uint32_t owner) {
     pthread_mutex_unlock(&camera_lock);
     return event;
 }
+uint32_t pc_controls_text_owner(void) {
+    pthread_mutex_lock(&camera_lock);uint32_t owner=text_input.owner;pthread_mutex_unlock(&camera_lock);return owner;
+}
 
 int pc_controls_in_menu(void) {return atomic_load(&menu_active);}
 

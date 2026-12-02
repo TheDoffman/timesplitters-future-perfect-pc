@@ -1,0 +1,10 @@
+--- a/src/input/input_bindings.c
++++ b/src/input/input_bindings.c
+@@ -97,5 +97,7 @@
+     { "developer_noclip", K_DIGITAL, 0, 0 },
+     { "developer_freecam", K_DIGITAL, 0, 0 },
++    { "chat_all", K_DIGITAL, 0, 0 },
++    { "chat_team", K_DIGITAL, 0, 0 },
+ #endif
+ };
+ #define CONTROL_COUNT ((int)(sizeof CONTROLS / sizeof CONTROLS[0]))

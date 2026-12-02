@@ -1,3 +1,5 @@
+[Chat controls](../development/multiplayer-chat.md): All/Team bindings use shared settings, preserve occupied/unbound keys, and have Windows/native save tests.
+
 [Appearance and setup checks](launcher-appearance.md): shared palette, focus, package preservation, actual-runtime readiness and installed-version completion.
 
 [Release notes](../release/release-notes.md): `release_notes.py` requires versioned
@@ -485,7 +487,7 @@ DPI and keyboard acceptance still require a native host.
 
 `SavesPage.cs` is shared WPF/Avalonia UI under `SavesHost`; both navigation adapters
 route Saves there and lock other operations while its cancellable work runs.
-`SavesPage` receives the native Mac window’s lifetime installation-lock ownership;
+`SavesPage` receives the native Mac windowÃ¢â‚¬â„¢s lifetime installation-lock ownership;
 its busy state serializes save work without reacquiring `mac.lock`. Standalone
 backup/restore callers still acquire the installation lock, as do Windows calls.
 `SaveBackups.cs` archives only `LauncherPlatform.Saves(root)` into `Backups/Saves`.
@@ -615,7 +617,7 @@ newer game is needed before saving. Opening settings never rewrites that file.
 
 ## Retired bundled character icons (#74)
 
-`Core.InstallPending` reads `BUILD.json` â†’ `textures.retired`, emitted by the
+`Core.InstallPending` reads `BUILD.json` ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ `textures.retired`, emitted by the
 shared pack auditor from `config/textures/texture-originals.json`. Each key records the
 previous bundled DDS and public JSON hashes. `AddRetiredTextures` preserves
 the entire pair if either existing member differs; absent members need no action.
@@ -901,7 +903,7 @@ guidance. Older games/launchers cannot consume non-default V2 graphics files.
 
 Local multiplayer: GameSettings.PlayerDevice/SetPlayerDevices expose all four
 profiles without discarding bindings or unknown fields. Shared SettingsPage
-adds Players 2–4 beside the existing Player 1 selector. Validation rejects
+adds Players 2Ã¢â‚¬â€œ4 beside the existing Player 1 selector. Validation rejects
 reused controllers and a disabled Player 1 before mutating the draft. Settings
 still use the existing transaction/concurrent-edit checks. Player 1 alone can
 use keyboard/mouse. Native launcher visual validation remains pending.
@@ -969,12 +971,9 @@ change. See video-options.md for the shared live-window and rollback contract.
 
 ## Launcher 1.5.2 release preparation
 
-The shared version and numeric assembly/file attributes advance together to
-1.5.2 / 1.5.2.0. Publication still requires the existing Windows, Mac and Linux
-workflow checks and all fifteen verified assets. This version-only change
-retains update, installation, preservation and optional-texture contracts.
-Game 0.5.2 is prepared independently as a Windows/Linux draft, with native Mac
-game packaging deferred to the maintainer's Mac at the matching tag revision.
+Historical 1.5.2 / 1.5.2.0 preparation retained installation contracts and
+required Windows/Mac/Linux checks plus fifteen assets. Game 0.5.2 was a separate
+Windows/Linux draft; matching native Mac packaging remained deferred.
 
 Mac/Linux JsonAdapter writes JSON data with literal '+' axis tokens, matching
 the Framework writer. The compact runtime parser does not decode Unicode escapes;
