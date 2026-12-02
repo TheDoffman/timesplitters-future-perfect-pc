@@ -27,6 +27,7 @@ int pc_settings_capture_blocked(void){return captured;}
 int pc_online_chat_read(PcChatState *out){*out=incoming;return connected;}
 int pc_online_chat_send(uint32_t session,unsigned channel,const char *text){assert(session==incoming.session);sent_channel=(int)channel;snprintf(sent,sizeof sent,"%s",text);sends++;return 1;}
 void pc_controls_text_mode(uint32_t owner){pc_text_session(&input,owner);}
+void pc_controls_text_release(uint32_t owner){pc_text_release(&input,owner);}
 uint32_t pc_controls_text_owner(void){return input.owner;}
 unsigned pc_controls_text_event(uint32_t owner){assert(owner==input.owner);return pc_text_get(&input);}
 void pc_controls_developer_release(void){}
@@ -73,7 +74,12 @@ int main(void)
     pc_text_put(&input,PC_TEXT_ACCEPT);frame();assert(chat_typing && sends==1 && strstr(chat_feedback,"Team chat unavailable"));
     incoming.team=1;frame();pc_text_put(&input,PC_TEXT_ACCEPT);frame();assert(!chat_typing && sends==2 && sent_channel==1 && !strcmp(sent,"team message"));keys['U']=0;frame();
     all_key='K';keys['Y']=1;frame();assert(!chat_typing);keys['K']=1;frame();assert(chat_typing && chat_channel==0);
-    type("replace me");pc_text_put(&input,PC_TEXT_SELECT_ALL);frame();assert(chat_selected && !strcmp(chat_draft,"replace me"));
+    type("replace me");
+    for(unsigned tick=0;tick<120;tick++) {
+        pc_controls_text_release(0);pc_controls_text_release(0x2000);frame();
+        assert(chat_typing && !strcmp(chat_draft,"replace me"));
+    }
+    pc_text_put(&input,PC_TEXT_SELECT_ALL);frame();assert(chat_selected && !strcmp(chat_draft,"replace me"));
     type("new");assert(!chat_selected && !strcmp(chat_draft,"new"));
     pc_text_put(&input,PC_TEXT_PAGE_UP);frame();assert(chat_scroll==6);
     pc_text_put(&input,PC_TEXT_PAGE_DOWN);frame();assert(chat_scroll==0);

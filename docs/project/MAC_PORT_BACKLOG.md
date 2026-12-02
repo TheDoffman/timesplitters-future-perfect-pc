@@ -4,8 +4,9 @@
 The shared lobby/in-match canvas, text ownership, host-derived names/teams,
 reliable authenticated chat and configurable All/Team bindings support Windows,
 Mac and Linux. Windows and native launchers share the same action vocabulary,
-default seeding and conflict preservation. The Mac/SDL text-owner accessor uses
-the existing input lock; no new OS dialog or clipboard path is introduced.
+default seeding and conflict preservation. The Mac/SDL text-owner access and owner-scoped release use
+the existing input lock; ordinary guest cleanup preserves active chat. Native
+menu/chat regressions cover this alongside Windows. No new OS dialog is used.
 Source is on `feature/multiplayer-text-chat`, draft PR641 (initial implementation
 940625d72, integrated with current main in1362ab974).
 

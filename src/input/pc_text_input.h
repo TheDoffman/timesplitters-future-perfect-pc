@@ -17,6 +17,10 @@ static inline int pc_text_key(unsigned key) {
 static inline void pc_text_session(PcTextInput *s,uint32_t owner) {
     if(s->owner!=owner) { s->owner=owner;s->head=s->count=0; }
 }
+static inline int pc_text_release(PcTextInput *s,uint32_t owner) {
+    if(!owner || s->owner!=owner)return 0;
+    pc_text_session(s,0);return 1;
+}
 static inline void pc_text_put(PcTextInput *s,unsigned event) {
     if(s->owner && s->count<64) s->events[(s->head+s->count++)%64]=event;
 }
@@ -58,6 +62,7 @@ static inline void pc_text_command(PcTextInput *s,unsigned key,int repeat,int co
 }
 /* Implemented by the Windows/SDL adapter, used only by the guest menu thread. */
 void pc_controls_text_mode(uint32_t owner);
+void pc_controls_text_release(uint32_t owner);
 uint32_t pc_controls_text_owner(void);
 unsigned pc_controls_text_event(uint32_t owner);
 #endif

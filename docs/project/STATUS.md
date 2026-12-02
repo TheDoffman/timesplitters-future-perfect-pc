@@ -1,3 +1,15 @@
+## Chat closes immediately: ownership regression (2026-12-01)
+
+Guest menu updates cleared the host text queue unconditionally, so the next
+ordinary lobby/gameplay tick could dismiss a newly opened chat. A regression
+using the real guest menu adapter fails before the fix. Cleanup now releases
+only the recorded guest keyboard owner; Windows and SDL adapters compare and
+release under their input lock. Chat cancellation follows the same contract.
+Regressions cover repeated ordinary ticks, real keyboard takeover, stale-owner
+cleanup and preservation of drafts. Windows scoped checks pass14 cases (five
+optional cases skipped); native shared menu/chat checks also pass on Mac and
+Linux. Updated binary build and startup verification are being recorded below.
+
 ## Windows local chat preview build (2026-12-01)
 
 Built source cd91380df as a local Windows Release preview, with the original

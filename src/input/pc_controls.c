@@ -73,6 +73,12 @@ unsigned pc_controls_text_event(uint32_t owner) {
     ReleaseSRWLockExclusive(&lock);
     return event;
 }
+void pc_controls_text_release(uint32_t owner) {
+    AcquireSRWLockExclusive(&lock);
+    if(pc_text_release(&text_input,owner))
+        for(unsigned i=8;i<256;i++)if(pc_text_key(i))input.keys[i]=0;
+    ReleaseSRWLockExclusive(&lock);
+}
 uint32_t pc_controls_text_owner(void) {
     AcquireSRWLockShared(&lock);uint32_t owner=text_input.owner;ReleaseSRWLockShared(&lock);return owner;
 }

@@ -47,6 +47,7 @@ void pc_settings_developer_keys(int keys[PC_BINDING_SLOTS]) {keys[0]=dev_key;key
 void pc_settings_action_keys(int action,int keys[PC_BINDING_SLOTS]) {keys[0]=action==PC_NOCLIP_ACTION?'B':action==PC_FREECAM_ACTION?'N':action==PC_CHAT_ALL_ACTION?'Y':action==PC_CHAT_TEAM_ACTION?'U':dev_key;keys[1]=0;}
 
 void pc_controls_text_mode(uint32_t owner) {(void)owner;}
+void pc_controls_text_release(uint32_t owner) {(void)owner;}
 uint32_t pc_controls_text_owner(void) {return 0;}
 unsigned pc_controls_text_event(uint32_t owner) {(void)owner;return 0;}
 int pc_online_chat_read(PcChatState *out) {(void)out;return 0;}

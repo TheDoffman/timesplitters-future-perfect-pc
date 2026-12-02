@@ -100,6 +100,12 @@ unsigned pc_controls_text_event(uint32_t owner) {
 uint32_t pc_controls_text_owner(void) {
     pthread_mutex_lock(&camera_lock);uint32_t owner=text_input.owner;pthread_mutex_unlock(&camera_lock);return owner;
 }
+void pc_controls_text_release(uint32_t owner) {
+    pthread_mutex_lock(&camera_lock);
+    if(pc_text_release(&text_input,owner))
+        for(unsigned i=8;i<256;i++)if(pc_text_key(i))atomic_store(&keys[i],0);
+    pthread_mutex_unlock(&camera_lock);
+}
 
 int pc_controls_in_menu(void) {return atomic_load(&menu_active);}
 

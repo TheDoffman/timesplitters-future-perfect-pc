@@ -56,7 +56,10 @@ Local IPC files follow the existing owned-session startup/exit cleanup.
 on Windows, macOS and Linux. Message wrapping is cached by content and size.
 Typing owns the existing text queue and blocks local gameplay input. Losing
 focus or changing sessions cancels the draft; another text dialog retains its
-input ownership. This UI runs independently of Developer Tools being enabled.
+input ownership. Guest menu cleanup and chat cancellation release only their
+own text session, atomically under the input adapter's lock. Ordinary lobby and
+gameplay menu ticks cannot dismiss the chat editor or discard its draft.
+This UI runs independently of Developer Tools being enabled.
 
 Patch `3070-multiplayer-chat-bindings.patch` extends the final runtime control
 vocabulary after the control-preset rollback. The new host shortcuts are skipped
