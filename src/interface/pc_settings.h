@@ -7,6 +7,7 @@ typedef void *HWND;
 #endif
 #include <stddef.h>
 #include "pc_weapon_slots.h"
+#include "pc_chat_settings.h"
 #define PC_PAD_ACTION_COUNT 24
 #define PC_DEVELOPER_ACTION (PC_PAD_ACTION_COUNT + PC_WEAPON_SLOT_COUNT)
 #define PC_NOCLIP_ACTION (PC_DEVELOPER_ACTION + 1)
@@ -28,6 +29,8 @@ typedef struct PcViewSettings {
     int hide_hud, hide_watermark, hide_viewmodel;
 } PcViewSettings;
 void pc_settings_view_read(PcViewSettings *settings);
+void pc_settings_chat_read(PcChatSettings *settings);
+int pc_settings_chat_save(const PcChatSettings *settings,char *error,size_t bytes);
 int pc_settings_renderer_read(int fallback);
 int pc_settings_renderer_save(int opengl,char *error,size_t bytes);
 int pc_settings_view_save(const PcViewSettings *settings,char *error,size_t bytes);

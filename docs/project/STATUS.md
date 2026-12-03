@@ -1,3 +1,18 @@
+## Chat usability (2026-12-03)
+
+Chat now fades each message independently, supports Tab All/Team switching
+without losing the draft, and offers text size, backdrop opacity and duration
+under Communications > Chat appearance in game and launcher. Defaults retain
+the original appearance. Unknown teams cannot silently switch to Team or send
+to All. Existing bindings, unknown configuration members and history are kept.
+
+Windows shared input/settings checks pass26 cases; the guest menu fixture
+passes appearance persistence, restore and failed-save rollback. Physical Mac
+ARM64 chat/keyboard and35 socket/roster cases pass. Windows launcher build and
+settings/UI checks pass82.89s, including appearance save/reload/custom size and
+restore. Native launcher and playable-preview validation are in progress.
+No public release or merge of this change has been performed.
+
 ## Communications controls in game and launcher (2026-12-01)
 
 Keyboard & Mouse now has a dedicated Communications category containing All

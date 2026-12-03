@@ -41,6 +41,7 @@ int pc_controls_developer_keys(unsigned char out[256]) {memcpy(out,test_keys,256
 void pc_controls_developer_release(void) {}
 void pc_settings_capture_end(void) {}
 int pc_settings_capture_blocked(void) {return 0;}
+void pc_settings_chat_read(PcChatSettings *out){*out=pc_chat_defaults();}
 int pc_settings_developer_enabled(void) {return dev_enabled;}
 int pc_settings_developer_save(int enabled,char *e,size_t n) {(void)e;(void)n;dev_enabled=enabled;return 1;}
 void pc_settings_developer_keys(int keys[PC_BINDING_SLOTS]) {keys[0]=dev_key;keys[1]=0;}

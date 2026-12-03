@@ -125,6 +125,16 @@ namespace TimeSplitters.Launcher
             if(title=="Local multiplayer")card.Tag="local";
             parent.Children.Add(card);return body;
         }
+        static ComboBox ChatChoices(int[] choices,int current,Func<int,string> label)
+        {
+            var combo=new ComboBox();
+            foreach(int value in choices.Concat(new[]{current}).Distinct().OrderBy(v=>v)) {
+                var item=new ComboBoxItem {Content=label(value),Tag=value};combo.Items.Add(item);
+                if(value==current)combo.SelectedItem=item;
+            }
+            return combo;
+        }
+        static int ChatValue(ComboBox choice){return (int)((ComboBoxItem)choice.SelectedItem).Tag;}
         static void BindingHeader(Panel parent)
         {
             var bindingHead=new Grid { Margin=new Thickness(0,0,0,6) };bindingHead.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(200)});
@@ -234,6 +244,19 @@ namespace TimeSplitters.Launcher
                 bool chat=GameSettings.Actions[i]=="chat_all" || GameSettings.Actions[i]=="chat_team";
                 (chat?communications:bindings).Children.Add(row);
             }
+            var chatAppearance=new StackPanel();
+            chatTextSize=ChatChoices(GameSettings.ChatTextSizes,model.ChatTextSize,v=>v+"%");chatTextSize.Name="ChatTextSize";
+            chatOpacity=ChatChoices(GameSettings.ChatBackgroundOpacities,model.ChatBackgroundOpacity,v=>((v*100+127)/255)+"%");chatOpacity.Name="ChatBackgroundOpacity";
+            chatDuration=ChatChoices(GameSettings.ChatMessageDurations,model.ChatMessageDuration,v=>v+" seconds");chatDuration.Name="ChatMessageDuration";
+            Field(chatAppearance,"Text size",chatTextSize);Field(chatAppearance,"Background opacity",chatOpacity);Field(chatAppearance,"Message duration",chatDuration);
+            var resetChat=Button("Restore chat appearance");resetChat.Name="ResetChatAppearance";
+            resetChat.Click+=(s,e)=> {
+                foreach(var choice in new[]{chatTextSize,chatOpacity,chatDuration}) {
+                    int value=choice==chatTextSize?100:choice==chatOpacity?185:10;
+                    choice.SelectedItem=choice.Items.Cast<ComboBoxItem>().Single(i=>(int)i.Tag==value);
+                }
+            };
+            PageTheme.Details(communications,"Chat appearance",chatAppearance,resetChat,Text("Recent messages fade individually. Opening chat shows history. Tab switches All/Team while typing.",12)).Name="ChatAppearanceDetails";
             var reset=Button("Restore default controls");reset.Margin=new Thickness(0,16,0,0);reset.HorizontalAlignment=HorizontalAlignment.Left;
             reset.Click+=(s,e)=>Confirm("Restore default controls?","Replace Player 1 bindings and mouse settings with the defaults? Changes apply only when you save.","Restore defaults",()=> { model.ResetControls(); sensitivity.Text="0.10"; enabled.IsChecked=true; invert.IsChecked=false; device.SelectedIndex=0; RefreshBindings(); });
             bindings.Children.Add(reset);tabs.Items.Add(new TabItem { Header="Controls",Content=Scroll(controls) });
@@ -469,10 +492,11 @@ namespace TimeSplitters.Launcher
             foreach(var cards in new[]{controls,graphics,viewHud,general,discord,audioPanel})cards.Reflow();
             foreach(var entry in new[]{sensitivity,width,height,discordId})Ui.TextChanged(entry,RefreshSaveState);
             foreach(var check in new[]{mapMakerLimits,mapMakerOverlap,mapMakerStackItems,enabled,invert,fullscreen,vrr,vsync,fps,skipSplashes,developerTools,discordEnabled,enhancedTextures,enhancedAudio,spatialAudio,extendedGunfire,environmentalAudio,ambientAudio,dialogueFocus,ambientOcclusion,shaderCache})Ui.CheckedChanged(check,RefreshSaveState);
-            foreach(var choice in new[]{mapMakerAlive,device,scale,filtering,frameRate,languagePack,msaa,edgeSmoothing,supersampling,impactRange,renderer})choice.SelectionChanged+=(s,e)=>RefreshSaveState();
+            foreach(var choice in new[]{mapMakerAlive,device,scale,filtering,frameRate,languagePack,msaa,edgeSmoothing,supersampling,impactRange,renderer,chatTextSize,chatOpacity,chatDuration})choice.SelectionChanged+=(s,e)=>RefreshSaveState();
             Ui.ValueChanged(fov,RefreshSaveState);
             Ui.ValueChanged(crosshairSize,RefreshSaveState);
         }
+        ComboBox chatTextSize,chatOpacity,chatDuration;
         readonly ComboBox[] localDevices=new ComboBox[3];
         readonly Slider[] controllerDeadzones=new Slider[8];
         string Draft()
@@ -482,7 +506,7 @@ namespace TimeSplitters.Launcher
                 skipSplashes.IsChecked,developerTools.IsChecked,discordEnabled.IsChecked,enhancedTextures.IsChecked,enhancedAudio.IsChecked,
                 spatialAudio.IsChecked,extendedGunfire.IsChecked,environmentalAudio.IsChecked,ambientAudio.IsChecked,
                 audioVolumes.Select(slider=>(int)Math.Round(slider.Value)).ToArray(),
-                dialogueFocus.IsChecked,impactRange.SelectedIndex,renderer.SelectedIndex,
+                dialogueFocus.IsChecked,impactRange.SelectedIndex,renderer.SelectedIndex,ChatValue(chatTextSize),ChatValue(chatOpacity),ChatValue(chatDuration),
                 mapMakerLimits.IsChecked,mapMakerOverlap.IsChecked,mapMakerStackItems.IsChecked,mapMakerAlive.SelectedIndex,
                 controllerDeadzones.Select(x=>(int)Math.Round(x.Value)).ToArray(),device.SelectedIndex,localDevices.Select(x=>x.SelectedIndex).ToArray(),scale.SelectedIndex,filtering.SelectedIndex,frameRate.SelectedIndex,languagePack.SelectedIndex,msaa.SelectedIndex,edgeSmoothing.SelectedIndex,supersampling.SelectedIndex,
                 (int)Math.Round(fov.Value),(int)Math.Round(crosshairSize.Value),Enumerable.Range(0,GameSettings.Actions.Length).Select(i=>model.Binding(i)).ToArray()});
@@ -632,6 +656,7 @@ namespace TimeSplitters.Launcher
                 double number; int w=0,h=0;
                 Core.Require(Double.TryParse(sensitivity.Text,NumberStyles.Float,CultureInfo.InvariantCulture,out number),"Enter a numeric sensitivity, using a decimal point.");
                 Core.Require(Int32.TryParse(width.Text,out w) && Int32.TryParse(height.Text,out h),"Enter a whole-number width and height (0 × 0 keeps the console resolution).");
+                model.ChatTextSize=ChatValue(chatTextSize);model.ChatBackgroundOpacity=ChatValue(chatOpacity);model.ChatMessageDuration=ChatValue(chatDuration);
                 model.Sensitivity=number; model.MouseEnabled=enabled.IsChecked==true; model.InvertY=invert.IsChecked==true;
                 model.SetPlayerDevices(new[]{Devices[device.SelectedIndex]}.Concat(localDevices.Select(x=>Devices[x.SelectedIndex+1])).ToArray());
                 model.VerticalFov=(int)Math.Round(fov.Value);

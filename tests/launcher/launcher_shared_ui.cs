@@ -1026,6 +1026,24 @@ public static class LauncherSharedUiChecks
                 page=new SettingsPage(new ResourceDictionary(),folder,true);
                 Need(Convert.ToString(Find<Button>(page.View,"Binding_chat_all_0").Content)=="Unbound" && Convert.ToString(Find<Button>(page.View,"Binding_chat_team_0").Content)=="Escape","Chat edits did not reload");
             });
+            Test("chat appearance saves, reloads and restores without changing bindings",()=>{
+                string folder=Path.Combine(root,"chat-appearance");Directory.CreateDirectory(folder);
+                var initial=GameSettings.Load(folder,null);initial.ChatTextSize=137;initial.Save();
+                var page=new SettingsPage(new ResourceDictionary(),folder,true);
+                Func<string,ComboBox> choice=name=>Find<ComboBox>(page.View,name);
+                var size=choice("ChatTextSize");var opacity=choice("ChatBackgroundOpacity");var duration=choice("ChatMessageDuration");
+                Need((int)((ComboBoxItem)size.SelectedItem).Tag==137,"Custom text size was lost");
+                size.SelectedItem=size.Items.Cast<ComboBoxItem>().Single(i=>(int)i.Tag==150);
+                opacity.SelectedItem=opacity.Items.Cast<ComboBoxItem>().Single(i=>(int)i.Tag==0);
+                duration.SelectedItem=duration.Items.Cast<ComboBoxItem>().Single(i=>(int)i.Tag==30);
+                Need(Find<Button>(page.View,"SettingsSaveButton").IsEnabled,"Appearance did not mark draft dirty");
+                Click(Find<Button>(page.View,"SettingsSaveButton"));var saved=GameSettings.Load(folder,null);
+                Need(saved.ChatTextSize==150 && saved.ChatBackgroundOpacity==0 && saved.ChatMessageDuration==30,"Appearance did not persist");
+                Need(saved.Binding(Array.IndexOf(GameSettings.Actions,"chat_all")).SequenceEqual(initial.Binding(Array.IndexOf(GameSettings.Actions,"chat_all"))),"Appearance changed bindings");
+                page=new SettingsPage(new ResourceDictionary(),folder,true);Click(Find<Button>(page.View,"ResetChatAppearance"));
+                Click(Find<Button>(page.View,"SettingsSaveButton"));saved=GameSettings.Load(folder,null);
+                Need(saved.ChatTextSize==100 && saved.ChatBackgroundOpacity==185 && saved.ChatMessageDuration==10,"Restore did not keep original appearance");
+            });
             Test("binding capture, conflict cancel, reassignment and clear",()=>{
                 var page=new SettingsPage(new ResourceDictionary(),root,true);
 

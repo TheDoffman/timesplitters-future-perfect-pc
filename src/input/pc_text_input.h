@@ -5,7 +5,8 @@
  * A new dialog/focus loss discards pending text, never replaying it elsewhere. */
 enum { PC_TEXT_BACKSPACE=0x100, PC_TEXT_ACCEPT, PC_TEXT_CANCEL,
        PC_TEXT_LEFT, PC_TEXT_RIGHT, PC_TEXT_HOME, PC_TEXT_END, PC_TEXT_DELETE,
-       PC_TEXT_SELECT_ALL, PC_TEXT_PAGE_UP, PC_TEXT_PAGE_DOWN };
+       PC_TEXT_SELECT_ALL, PC_TEXT_PAGE_UP, PC_TEXT_PAGE_DOWN, PC_TEXT_SWITCH_CHANNEL };
+#define PC_TEXT_CHAT_OWNER 0x54414843u
 typedef struct PcTextInput {
     uint32_t owner;
     unsigned head,count;
@@ -49,6 +50,7 @@ static inline void pc_text_command(PcTextInput *s,unsigned key,int repeat,int co
     unsigned event=0;
     switch(key) {
     case 8:event=PC_TEXT_BACKSPACE;break;
+    case 9:if(!repeat && s->owner==PC_TEXT_CHAT_OWNER)event=PC_TEXT_SWITCH_CHANNEL;break;
     case 13:if(!repeat)event=PC_TEXT_ACCEPT;break;
     case 27:if(!repeat)event=PC_TEXT_CANCEL;break;
     case 0x25:event=PC_TEXT_LEFT;break;case 0x27:event=PC_TEXT_RIGHT;break;

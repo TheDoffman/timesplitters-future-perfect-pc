@@ -42,6 +42,13 @@ static int developer_hud_visible=1;
 static PcViewSettings view_preferences;
 static int view_save_ok=1;
 void pc_settings_view_read(PcViewSettings *out){*out=view_preferences;}
+static PcChatSettings chat_preferences={100,185,10};
+static int chat_save_ok=1,chat_saves;
+void pc_settings_chat_read(PcChatSettings *out){*out=chat_preferences;}
+int pc_settings_chat_save(const PcChatSettings *value,char *error,size_t bytes){
+    if(!chat_save_ok){snprintf(error,bytes,"Test chat save failed");return 0;}
+    if(!pc_chat_valid(value))return 0;chat_preferences=*value;chat_saves++;return 1;
+}
 int pc_settings_view_save(const PcViewSettings *value,char *error,size_t bytes){
     if(!view_save_ok){snprintf(error,bytes,"Could not save view settings.");return 0;}
     view_preferences=*value;return 1;
@@ -1435,7 +1442,14 @@ int main(int argc,char **argv)
     for(unsigned i=0;i<built_row_count;i++)CHECK(built_ids[i]!=208); /* Both fit one page. */
     call(KB_SELECT,200,0);CHECK(kb_page==KB_ACTION && kb_action==PC_CHAT_ALL_ACTION);
     kb_back_action();call(KB_SELECT,201,0);CHECK(kb_page==KB_ACTION && kb_action==PC_CHAT_TEAM_ACTION);
-    kb_back_action();kb_back_action();CHECK(kb_page==KB_HOME && !controls_test_saves);
+    kb_back_action();call(KB_SELECT,202,0);CHECK(kb_page==KB_CHAT && !chat_saves);
+    WORD_AT(kb_chat_rows[0]+0xc8)=2;call(0x2eab30,kb_widget_id(0),0);
+    CHECK(chat_preferences.text_size==125 && chat_saves==1);
+    call(0x2eab30,kb_widget_id(0),0);CHECK(chat_saves==1);
+    chat_save_ok=0;WORD_AT(kb_chat_rows[0]+0xc8)=3;call(0x2eab30,kb_widget_id(0),0);
+    CHECK(kb_chat.text_size==125 && chat_preferences.text_size==125 && chat_saves==1);
+    chat_save_ok=1;call(KB_SELECT,kb_widget_id(3),0);CHECK(chat_preferences.text_size==100 && chat_saves==2);
+    kb_back_action();CHECK(kb_page==KB_LIST);kb_back_action();CHECK(kb_page==KB_HOME && !controls_test_saves);
     call(KB_SELECT,206,0);CHECK(kb_page==KB_RESET);kb_back_action();
     tab_pointer.valid=communications_pointer_valid;slider_capture_enabled=communications_slider;
     kb_group=0;kb_refresh(KB_LIST,0);

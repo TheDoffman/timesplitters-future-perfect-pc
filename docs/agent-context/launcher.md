@@ -1,4 +1,4 @@
-[Chat controls](../development/multiplayer-chat.md): Communications exposes All/Team primary/alternate slots with the existing capture, conflict, clear and save model. Shared UI tests verify edits/reload without duplicate rows.
+[Chat controls](../development/multiplayer-chat.md): Communications exposes All/Team slots and Chat appearance. Model/UI checks cover custom size, opacity, duration, save/reload and restore without binding changes.
 
 [Offline play](launcher-startup.md) and [appearance/setup](launcher-appearance.md): shared UI, readiness and preservation checks.
 

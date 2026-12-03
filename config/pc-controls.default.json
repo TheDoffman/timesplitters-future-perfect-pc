@@ -1,5 +1,6 @@
 {
   "developer_tools_enabled": false,
+  "chat": { "text_size": 100, "background_opacity": 185, "message_duration": 10 },
   "mouse": { "enabled": true, "sensitivity": 0.10, "invert_y": false },
   "debug": { "show_fps": false, "show_frame_time": false, "show_issues": false, "log_performance": false },
   "controllers": [

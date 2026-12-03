@@ -1,3 +1,13 @@
+## Chat appearance and channel switching (2026-12-03)
+
+Shared chat adds per-message fading, chat-owned Tab switching with draft/caret
+preservation, and cached appearance settings (size, backdrop, duration). The
+game and launcher use the same root `chat` JSON contract and original defaults.
+Physical Mac ARM64 chat/keyboard fixtures and35 socket/roster cases pass for
+this revision. Native launcher validation is in progress. Full native game
+package, physical keyboard/focus and cross-host gameplay acceptance remain
+separate; no native package is published by this change.
+
 ## Online text chat and shared chat controls (2026-12-01)
 
 **Implemented; native component checks passed, gameplay acceptance pending.**
