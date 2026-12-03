@@ -407,6 +407,13 @@ static void kb_refresh(int page,int selected)
         if(kb_enabled_row)guest_call(sub_00075430,2,kb_enabled_row,(uint32_t)kb_settings.enabled);
         if(kb_invert_row)guest_call(sub_00075430,2,kb_invert_row,(uint32_t)kb_settings.invert_y);
     }
+    /* The native rebuild restores old selection indices after KB_BUILD.
+     * Reapply the new page's values, as Mouse options already does. */
+    if(page==KB_CHAT)for(unsigned i=0;i<PC_CHAT_OPTIONS;i++) {
+        for(unsigned j=0;j<kb_chat_counts[i];j++)if(kb_chat_choices[i][j]==pc_chat_value(&kb_chat,i)) {
+            guest_call(sub_00075430,2,kb_chat_rows[i],j);break;
+        }
+    }
     uint32_t item=WORD_AT(kb_menu+0x178),index=0,chosen=0;
     for(unsigned n=0;item && n<64 && guest_writable(item,0x10c);n++,item=WORD_AT(item+4)) {
         if(WORD_AT(item+0x14)==kb_widget_id(selected)){chosen=index;break;}

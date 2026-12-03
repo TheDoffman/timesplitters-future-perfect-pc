@@ -1449,6 +1449,8 @@ int main(int argc,char **argv)
     chat_save_ok=0;WORD_AT(kb_chat_rows[0]+0xc8)=3;call(0x2eab30,kb_widget_id(0),0);
     CHECK(kb_chat.text_size==125 && chat_preferences.text_size==125 && chat_saves==1);
     chat_save_ok=1;call(KB_SELECT,kb_widget_id(3),0);CHECK(chat_preferences.text_size==100 && chat_saves==2);
+    call(0x2eab30,kb_widget_id(3),0);CHECK(chat_preferences.text_size==100 && chat_saves==2);
+    for(unsigned i=0;i<PC_CHAT_OPTIONS;i++)CHECK(kb_chat_choices[i][WORD_AT(kb_chat_rows[i]+0xc8)]==pc_chat_value(&chat_preferences,i));
     kb_back_action();CHECK(kb_page==KB_LIST);kb_back_action();CHECK(kb_page==KB_HOME && !controls_test_saves);
     call(KB_SELECT,206,0);CHECK(kb_page==KB_RESET);kb_back_action();
     tab_pointer.valid=communications_pointer_valid;slider_capture_enabled=communications_slider;
