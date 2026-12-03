@@ -1,5 +1,10 @@
 ## Chat appearance and channel switching (2026-12-03)
 
+Follow-up: size/opacity are sliders in the shared menu and launcher; duration
+remains a dropdown. Native pointer routing and90 launcher UI groups pass on the physical Mac.
+Sliders retain the existing JSON ranges/defaults; full native gameplay
+acceptance remains pending.
+
 Shared chat adds per-message fading, chat-owned Tab switching with draft/caret
 preservation, and cached appearance settings (size, backdrop, duration). The
 game and launcher use the same root `chat` JSON contract and original defaults.

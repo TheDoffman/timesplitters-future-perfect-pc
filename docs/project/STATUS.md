@@ -1,3 +1,17 @@
+## Chat size and opacity sliders (2026-12-03)
+
+Text size and background opacity now use sliders in game and launcher, with
+percentage readouts. Duration stays a dropdown. Native sliders use existing
+mouse capture and left/right input; saves are debounced until release, Back
+flushes pending edits and failures restore prior values. Existing configuration
+values and defaults are unchanged. Six Windows guest-menu/pointer checks pass;
+Windows launcher build/tests pass88.21s and Linux launcher checks pass92 UI
+groups. Physical Mac pointer/chat fixtures and90 native launcher UI groups pass;
+Linux pointer checks pass. The rebuilt Windows Chat Preview is installed with unchanged personal
+settings/saves. Actual isolated game dragging saves134%/155-byte opacity (61%);
+keyboard adjustment saves101%/184 bytes. Restore and reopen retain100%/185/10s.
+Game and launcher slider pages were visually inspected. No release/main merge.
+
 ## Chat usability (2026-12-03)
 
 Chat now fades each message independently, supports Tab All/Team switching
