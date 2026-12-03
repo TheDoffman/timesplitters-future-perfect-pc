@@ -1,4 +1,4 @@
-[Multiplayer chat](../development/multiplayer-chat.md): authenticated All/Team delivery, host roster, shared canvas/text ownership and configurable bindings in Keyboard & Mouse > Communications. Owner-scoped release is atomic in Windows/SDL; guest cleanup cannot dismiss chat or clear its draft.
+[Multiplayer chat](../development/multiplayer-chat.md): Communications size/opacity sliders share native pointer capture; debounce/release saves, Back flush and rollback preserve root `chat` values. Duration stays a dropdown. Session/serial expiry and atomic Windows/SDL text ownership remain unchanged.
 
 [605](terminal-confirmation.md).
 [Bob](weapon-bob.md), [Exit](pause-settings.md), [Turn](controls-options.md).

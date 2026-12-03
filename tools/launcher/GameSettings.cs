@@ -80,6 +80,16 @@ namespace TimeSplitters.Launcher
         public const int FovDefault = 55, FovMin = 40, FovMax = 100;
         public int VerticalFov = FovDefault;
         public int CrosshairSize = 100;
+        public int ChatTextSize=100,ChatBackgroundOpacity=185,ChatMessageDuration=10;
+        public static readonly int[] ChatTextSizes={75,100,125,150};
+        public static readonly int[] ChatBackgroundOpacities={0,64,128,185,224,255};
+        public static readonly int[] ChatMessageDurations={5,10,15,20,30};
+        static int ChatInteger(Dictionary<string,object> chat,string key,int fallback,int minimum,int maximum)
+        {
+            object value;if(!chat.TryGetValue(key,out value))return fallback;
+            Core.Require((value is int || value is long) && Convert.ToInt64(value)>=minimum && Convert.ToInt64(value)<=maximum,"Chat appearance settings are invalid. No settings were changed.");
+            return Convert.ToInt32(value,CultureInfo.InvariantCulture);
+        }
         public int WeaponFovDegrees; // V5: zero retains exact legacy aperture.
         public int WeaponFov = 100; // Preserve the in-game weapon aperture preference.
         // Zero selects the original clock; 60 is not the experimental native-60 path.
@@ -218,6 +228,13 @@ namespace TimeSplitters.Launcher
                 model.DiscordApplicationId = presence.Groups[2].Value == "0" ? "" : presence.Groups[2].Value;
             }
             object value;
+            if(model.document.TryGetValue("chat",out value)) {
+                Core.Require(value is Dictionary<string,object>,"Chat appearance settings are invalid. No settings were changed.");
+                var chat=Map(value);
+                model.ChatTextSize=ChatInteger(chat,"text_size",100,75,150);
+                model.ChatBackgroundOpacity=ChatInteger(chat,"background_opacity",185,0,255);
+                model.ChatMessageDuration=ChatInteger(chat,"message_duration",10,3,30);
+            }
             if(model.document.TryGetValue("developer_tools_enabled",out value)) {
                 Core.Require(value is bool,"Developer Tools enabled must be true or false. No settings were changed.");
                 model.DeveloperToolsEnabled=(bool)value;
@@ -477,6 +494,7 @@ namespace TimeSplitters.Launcher
         { string v; int n; if (!values.TryGetValue(key, out v)) return fallback; if (Int32.TryParse(v, out n)) return n; if (v == "true" || v == "on" || v == "yes") return 1; if (v == "false" || v == "off" || v == "no") return 0; throw new InvalidDataException("Invalid runtime setting: " + key); }
         public void Validate(bool loading=false)
         {
+            Core.Require(ChatTextSize>=75 && ChatTextSize<=150 && ChatBackgroundOpacity>=0 && ChatBackgroundOpacity<=255 && ChatMessageDuration>=3 && ChatMessageDuration<=30,"Chat appearance settings are outside the supported range.");
             Core.Require(Renderers.Contains(Renderer), "Choose Vulkan or OpenGL.");
             Core.Require(LanguagePacks.Contains(LanguagePack), "Choose a supported game language pack.");
             Core.Require(loading || LanguagePack == "en" || CanSelectLanguagePack, "Update the game to a release with language-pack support before selecting another language.");
@@ -588,6 +606,9 @@ namespace TimeSplitters.Launcher
             var mouse = Map(value); mouse["sensitivity"] = Sensitivity; mouse["enabled"] = MouseEnabled; mouse["invert_y"] = InvertY;
             if (!document.TryGetValue("launcher", out value)) document["launcher"] = value = new Dictionary<string, object>();
             Map(value)["skip_startup_splashes"] = SkipStartupSplashes;
+            object chatValue;
+            if(!document.TryGetValue("chat",out chatValue))document["chat"]=chatValue=new Dictionary<string,object>();
+            var chat=Map(chatValue);chat["text_size"]=ChatTextSize;chat["background_opacity"]=ChatBackgroundOpacity;chat["message_duration"]=ChatMessageDuration;
             Map(value)["renderer"] = Renderer;
             Map(value)["enhanced_textures"] = EnhancedTextures;
             Map(value)["mapmaker_limits"] = MapMakerLimits;

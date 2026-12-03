@@ -3,7 +3,7 @@
 [Throw](native-uplink.md); [Beams](native-projectiles.md).
 [Vietnam](network-performance.md).
 [Tools](developer-tools-integration.md).
-[Chat](../development/multiplayer-chat.md#validation).
+[Sliders](../development/multiplayer-chat.md#validation).
 
 [Startup](launcher-startup.md); [Logs](launcher.md).
 [Save tests](multiplayer-exit.md#validation).

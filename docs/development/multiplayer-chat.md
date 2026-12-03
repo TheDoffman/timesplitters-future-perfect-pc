@@ -15,13 +15,25 @@ model. Controller button assignments remain unchanged. Chat needs a keyboard.
 
 The compact translucent feed sits at the lower left. All/Team labels, colored
 names and authenticated player numbers distinguish senders. Recent lines fade
-after ten seconds; opening chat shows more history. Page Up/Down scroll the
+individually after ten seconds; opening chat shows more history. Tab switches
+All/Team without losing the draft or caret; unconfirmed teams keep All selected
+and show feedback. Page Up/Down scroll the
 latest 32 messages. Ctrl+A selects the draft for replacement. Messages support
 up to 120 printable Latin-1 characters, matching the existing game text input.
 Use `/mute N`, `/unmute N` and `/clear` for local display controls, where N is
 the number shown beside a sender. A muted player's messages remain available
 to the server operator. Sent All and Team messages can appear in a compatible
 service's authenticated live operator view.
+
+**Chat appearance** under Communications in game and launcher controls text
+size (75–150%), background opacity (0–100%) and message duration (3–30 seconds).
+Text size and opacity use draggable sliders with percentage readouts and
+left/right adjustment in game; duration remains a dropdown. Valid custom
+values are retained. Game slider saves wait for release and 250ms inactivity;
+leaving the page flushes pending changes, and failed saves restore prior values.
+Restore chat
+appearance selects the original 100% text, 185/255 backdrop and ten-second
+duration; it leaves bindings alone. Launcher edits apply when saved.
 
 Team destinations and optional profile names come from the host's read-only
 game roster. Team chat becomes available when the host confirms the current
@@ -62,6 +74,17 @@ own text session, atomically under the input adapter's lock. Ordinary lobby and
 gameplay menu ticks cannot dismiss the chat editor or discard its draft.
 This UI runs independently of Developer Tools being enabled.
 
+`pc_chat_settings.h` defines appearance ranges/defaults shared by the native
+settings writer and guest menu. The optional root `chat` object in
+`pc-controls.json` stores integer `text_size`, `background_opacity` (0–255), and
+`message_duration` (seconds). Existing files need no migration. Saving uses the
+existing atomic backup writer and retains unknown members and bindings. The
+launcher model uses the same contract. Cached settings reads avoid disk I/O in
+the render loop. Message arrival timestamps follow session/serial identities
+through snapshot refreshes and row shifts; the final two seconds fade each
+message independently. Opening history reveals expired rows without changing
+their timestamps. Wrapping is cached by content, width and selected font size.
+
 Patch `3070-multiplayer-chat-bindings.patch` extends the final runtime control
 vocabulary after the control-preset rollback. The new host shortcuts are skipped
 by the Xbox pad sampler. The bundled companion, release file list and network
@@ -79,9 +102,17 @@ private per [the client/server boundary](../agent-context/online-client-boundary
 forged packets, authoritative team routing, stale/changed teams, migration,
 reconnects and negotiated observer reports. `test_chat_roster.py` compiles the
 capture and checks its Python ABI. `test_multiplayer_chat.py` compiles the shared
-input/layout fixture; `test_chat_bindings.py` uses the patched runtime parser
+input/layout fixture, including staggered expiry, history, Tab ownership,
+draft preservation and scaled layouts; `test_chat_bindings.py` uses the patched runtime parser
 and settings writer. Launcher model/UI checks cover both native and Windows
-hosts. `chat_preview.c` optionally renders the production layout/font offline.
+hosts, including appearance save/reload, custom values and restore. The guest
+menu fixture checks save failure rollback. `chat_preview.c` optionally renders
+the production layout/font offline.
+
+The native guest menu rebuild restores prior dropdown indices by row ID after
+the page build callback. `kb_refresh` reapplies appearance choices afterward,
+including restore-default and failed-save rebuilds; the regression checks the
+following tick to catch an accidental write-back from old rows.
 
 These checks are separate from three-machine gameplay, WAN acceptance and a
 published game/launcher update. See [STATUS](../project/STATUS.md) for measured

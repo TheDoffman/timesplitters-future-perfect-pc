@@ -43,7 +43,7 @@ typedef struct MenuSliderTrack {
     unsigned sw,sh;
     uint64_t time;
 } MenuSliderTrack;
-enum { MENU_MUSIC, MENU_SOUND, MENU_SENSITIVITY, MENU_FOV, MENU_KEYBOARD_SENSITIVITY, MENU_WEAPON_FOV, MENU_CROSSHAIR_SIZE, MENU_AUDIO_MIX, MENU_SLIDER_COUNT=MENU_AUDIO_MIX+6 };
+enum { MENU_MUSIC, MENU_SOUND, MENU_SENSITIVITY, MENU_FOV, MENU_KEYBOARD_SENSITIVITY, MENU_WEAPON_FOV, MENU_CROSSHAIR_SIZE, MENU_AUDIO_MIX, MENU_CHAT_SIZE=MENU_AUDIO_MIX+6, MENU_CHAT_OPACITY, MENU_SLIDER_COUNT };
 static MenuSliderTrack menu_slider_tracks[MENU_SLIDER_COUNT];
 static uint32_t menu_slider_drag;
 static MenuSliderTrack menu_slider_owner;
@@ -129,9 +129,12 @@ static void menu_slider_weapon_fov_pointer(float x,float left,float width);
 static void menu_slider_crosshair_pointer(float x,float left,float width);
 static void menu_slider_keyboard_pointer(float x,float left,float width);
 static void menu_slider_audio_mix_pointer(unsigned index,float x,float left,float width);
+static void menu_slider_chat_pointer(unsigned option,float x,float left,float width);
 static void menu_slider_set(const MenuSliderTrack *track,unsigned kind,float x)
 {
-    if(kind>=MENU_AUDIO_MIX && kind<MENU_AUDIO_MIX+6) {
+    if(kind==MENU_CHAT_SIZE || kind==MENU_CHAT_OPACITY) {
+        menu_slider_chat_pointer(kind-MENU_CHAT_SIZE,x,track->x,track->w);
+    } else if(kind>=MENU_AUDIO_MIX && kind<MENU_AUDIO_MIX+6) {
         menu_slider_audio_mix_pointer(kind-MENU_AUDIO_MIX,x,track->x,track->w);
     } else if(kind==MENU_KEYBOARD_SENSITIVITY) {
         menu_slider_keyboard_pointer(x,track->x,track->w);

@@ -22,6 +22,8 @@ static char sent[128];
 static PcTextInput input;
 static int all_key='Y',team_key='U';
 static unsigned measure_calls;
+static PcChatSettings appearance={100,185,10};
+void pc_settings_chat_read(PcChatSettings *out){*out=appearance;}
 int pc_developer_open(void){return opened;}
 int pc_settings_capture_blocked(void){return captured;}
 int pc_online_chat_read(PcChatState *out){*out=incoming;return connected;}
@@ -86,6 +88,36 @@ int main(void)
     pc_text_put(&input,PC_TEXT_CANCEL);frame();
     keys['K']=0;frame();keys['K']=1;frame();assert(chat_typing);
     pc_controls_text_mode(123);frame();assert(!chat_typing && input.owner==123);pc_controls_text_mode(0);
+    /* Tab is chat-owned, edge-triggered, and keeps the draft/caret/selection. */
+    pc_text_command(&input,9,0,0);assert(!input.count);
+    keys['K']=0;frame();keys['K']=1;frame();type("draft");
+    pc_text_put(&input,PC_TEXT_LEFT);frame();unsigned caret=chat_caret;
+    pc_text_command(&input,9,0,0);frame();assert(chat_channel==1 && chat_caret==caret && !strcmp(chat_draft,"draft"));
+    pc_text_command(&input,9,1,0);frame();assert(chat_channel==1);
+    pc_text_command(&input,9,0,0);frame();assert(!chat_channel);
+    incoming.team=0;frame();pc_text_command(&input,9,0,0);frame();assert(!chat_channel && strstr(chat_feedback,"unavailable"));
+    pc_text_put(&input,PC_TEXT_CANCEL);frame();
+    /* Snapshot updates and shifts cannot refresh old messages. Opening shows history. */
+    memset(&incoming,0,sizeof incoming);incoming.session=99;incoming.count=1;
+    incoming.rows[0].serial=1;snprintf(incoming.rows[0].text,sizeof incoming.rows[0].text,"first");frame();ULONGLONG first=fixture_time;
+    fixture_time+=9000;frame();assert(chat_arrived[0]==first && chat_message_alpha(0,fixture_time,10)<255);
+    incoming.count=2;incoming.rows[1].serial=2;snprintf(incoming.rows[1].text,sizeof incoming.rows[1].text,"second");frame();
+    assert(chat_arrived[0]==first && chat_arrived[1]==fixture_time);
+    fixture_time+=1200;frame();assert(!chat_message_alpha(0,fixture_time,10) && chat_message_alpha(1,fixture_time,10)==255);
+    unsigned n=multiplayer_chat_lines(1280,720,lines,64),found=0;
+    for(unsigned i=0;i<n;i++){assert(!strstr(lines[i].text,"first"));if(strstr(lines[i].text,"second"))found++;}assert(found);
+    keys['K']=0;frame();keys['K']=1;frame();n=multiplayer_chat_lines(1280,720,lines,64);found=0;
+    for(unsigned i=0;i<n;i++)if(strstr(lines[i].text,"first"))found++;
+    assert(found);
+    ULONGLONG second=chat_arrived[1];incoming.rows[0]=incoming.rows[1];incoming.count=1;frame();assert(chat_arrived[0]==second);
+    for(unsigned size=75;size<=150;size+=25)for(unsigned s=0;s<sizeof sizes/sizeof sizes[0];s++) {
+        appearance.text_size=(int)size;appearance.background_opacity=0;
+        n=multiplayer_chat_lines(sizes[s][0],sizes[s][1],lines,64);assert(n && !(lines[0].color&255));
+        for(unsigned i=0;i<n;i++)assert(lines[i].y>=0 && lines[i].y+lines[i].height<=sizes[s][1]+1);
+    }
+    appearance=pc_chat_defaults();pc_text_put(&input,PC_TEXT_CANCEL);frame();fixture_time+=31000;frame();
+    assert(!multiplayer_chat_lines(1280,720,lines,64));
+    incoming.session++;frame();assert(chat_message_alpha(0,fixture_time,10)==255);
     char utf[16];chat_utf8(utf,sizeof utf,"Caf\xe9");assert(!strcmp(utf,"Caf\xc3\xa9"));
     puts("Chat editing, cancellation, focus, session reset, bounds and six layouts passed");return 0;
 }
