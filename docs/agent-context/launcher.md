@@ -1,4 +1,4 @@
-[Chat controls](../development/multiplayer-chat.md): Communications exposes All/Team slots and Chat appearance. Model/UI checks cover custom size, opacity, duration, save/reload and restore without binding changes.
+[Chat controls](../development/multiplayer-chat.md): Communications size/opacity sliders show percentages; duration stays a dropdown. UI checks cover limits, custom values, save/reload and restore.
 
 [Offline play](launcher-startup.md) and [appearance/setup](launcher-appearance.md): shared UI, readiness and preservation checks.
 

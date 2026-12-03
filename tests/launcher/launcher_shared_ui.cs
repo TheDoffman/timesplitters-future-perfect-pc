@@ -1031,10 +1031,11 @@ public static class LauncherSharedUiChecks
                 var initial=GameSettings.Load(folder,null);initial.ChatTextSize=137;initial.Save();
                 var page=new SettingsPage(new ResourceDictionary(),folder,true);
                 Func<string,ComboBox> choice=name=>Find<ComboBox>(page.View,name);
-                var size=choice("ChatTextSize");var opacity=choice("ChatBackgroundOpacity");var duration=choice("ChatMessageDuration");
-                Need((int)((ComboBoxItem)size.SelectedItem).Tag==137,"Custom text size was lost");
-                size.SelectedItem=size.Items.Cast<ComboBoxItem>().Single(i=>(int)i.Tag==150);
-                opacity.SelectedItem=opacity.Items.Cast<ComboBoxItem>().Single(i=>(int)i.Tag==0);
+                var size=Find<Slider>(page.View,"ChatTextSize");var opacity=Find<Slider>(page.View,"ChatBackgroundOpacity");var duration=choice("ChatMessageDuration");
+                Need(size.Value==137,"Custom text size was lost");
+                Need(size.Minimum==75 && size.Maximum==150 && opacity.Minimum==0 && opacity.Maximum==255,"Slider limits changed");
+                size.Value=150;
+                opacity.Value=0;
                 duration.SelectedItem=duration.Items.Cast<ComboBoxItem>().Single(i=>(int)i.Tag==30);
                 Need(Find<Button>(page.View,"SettingsSaveButton").IsEnabled,"Appearance did not mark draft dirty");
                 Click(Find<Button>(page.View,"SettingsSaveButton"));var saved=GameSettings.Load(folder,null);

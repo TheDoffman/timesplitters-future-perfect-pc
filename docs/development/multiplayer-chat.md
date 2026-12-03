@@ -27,7 +27,11 @@ service's authenticated live operator view.
 
 **Chat appearance** under Communications in game and launcher controls text
 size (75–150%), background opacity (0–100%) and message duration (3–30 seconds).
-The pickers offer common values and retain valid custom values. Restore chat
+Text size and opacity use draggable sliders with percentage readouts and
+left/right adjustment in game; duration remains a dropdown. Valid custom
+values are retained. Game slider saves wait for release and 250ms inactivity;
+leaving the page flushes pending changes, and failed saves restore prior values.
+Restore chat
 appearance selects the original 100% text, 185/255 backdrop and ten-second
 duration; it leaves bindings alone. Launcher edits apply when saved.
 

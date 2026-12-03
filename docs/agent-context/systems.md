@@ -1,4 +1,4 @@
-[Multiplayer chat](../development/multiplayer-chat.md): All/Team delivery, roster, canvas/text ownership and Communications bindings/appearance. Cached root `chat` settings preserve unknown keys. Per-message expiry uses session/serial arrival times; Tab keeps the draft. Windows/SDL owner-scoped release remains atomic.
+[Multiplayer chat](../development/multiplayer-chat.md): Communications size/opacity sliders share native pointer capture; debounce/release saves, Back flush and rollback preserve root `chat` values. Duration stays a dropdown. Session/serial expiry and atomic Windows/SDL text ownership remain unchanged.
 
 [605](terminal-confirmation.md).
 [Bob](weapon-bob.md), [Exit](pause-settings.md), [Turn](controls-options.md).

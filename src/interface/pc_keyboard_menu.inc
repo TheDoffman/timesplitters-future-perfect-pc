@@ -23,10 +23,23 @@ static uint64_t kb_player_deadline;
 static uint64_t kb_mouse_changed;
 static char kb_status[192];
 static PcChatSettings kb_chat;
+static PcChatSettings kb_chat_saved;
+static uint64_t kb_chat_changed;
 static uint32_t kb_chat_rows[PC_CHAT_OPTIONS];
 static int kb_chat_choices[PC_CHAT_OPTIONS][8];
 static unsigned kb_chat_counts[PC_CHAT_OPTIONS];
 static void kb_refresh(int page,int selected);
+static uint32_t kb_text(unsigned slot,const char *format,...);
+static int kb_chat_save(void) {
+    if(!kb_chat_changed)return 1;
+    kb_chat_changed=0;
+    if(pc_settings_chat_save(&kb_chat,kb_status,sizeof kb_status)){kb_chat_saved=kb_chat;*kb_status=0;return 1;}
+    kb_chat=kb_chat_saved;return 0;
+}
+static void kb_chat_caption(unsigned option) {
+    int value=pc_chat_value(&kb_chat,option);
+    kb_text(1+option,"\vs%d%s: %d%%\vs100",controls_font_menu(kb_menu)?100:80,option?"BACKGROUND OPACITY":"TEXT SIZE",option?(value*100+127)/255:value);
+}
 /* Native Start-to-join assigns players to ports in press order, which may
  * differ from persisted port order. Keep the remaining rows a full permutation. */
 static void kb_players_read(void)
@@ -132,6 +145,7 @@ static void kb_leave(void)
 }
 static void kb_back_action(void)
 {
+    if(kb_page==KB_CHAT)kb_chat_save();
     kb_capture_pending=0;pc_settings_capture_end();kb_flush_mouse();
     switch(kb_page) {
     case KB_PLAYERS:controls_players_back();break;
@@ -155,6 +169,14 @@ static void menu_slider_keyboard_pointer(float x,float left,float width)
     unsigned step=pc_menu_slider_value(x,left,width,1000);
     double value=pc_keyboard_sensitivity(step);
     if(fabs(value-kb_settings.sensitivity)>1e-8) {kb_settings.sensitivity=value;kb_mouse_preview();}
+}
+static void menu_slider_chat_pointer(unsigned option,float x,float left,float width)
+{
+    if(kb_page!=KB_CHAT || option>1)return;
+    int value=pc_chat_min(option)+(int)pc_menu_slider_value(x,left,width,(unsigned)(pc_chat_max(option)-pc_chat_min(option)));
+    if(value!=pc_chat_value(&kb_chat,option)) {
+        pc_chat_set(&kb_chat,option,value);kb_chat_changed=GetTickCount64();kb_chat_caption(option);
+    }
 }
 extern void sub_00071B60(void),sub_00041DC0(void);
 static uint32_t kb_label_measure;
@@ -268,6 +290,15 @@ static void kb_draw(void)
         int x=(int)(b[2]-112.f),y=(int)((b[1]+b[3]-8.f)*.5f);
         uint32_t dark=guest_call(sub_00154FE0,2,0x11193c7fu,WORD_AT(menu+0xf4));
         uint32_t light=guest_call(sub_00154FE0,2,0x69737f7fu,WORD_AT(menu+0xf4));
+        if(kb_page==KB_CHAT) {
+            int option=kb_local_id(WORD_AT(WORD_AT(g_esp+8)+0x14));
+            if(option>=0 && option<2) {
+                menu_slider_capture(MENU_CHAT_SIZE+(unsigned)option,menu,WORD_AT(g_esp+8),(float)x,(float)y,110.f,8.f);
+                float value=(float)(pc_chat_value(&kb_chat,(unsigned)option)-pc_chat_min((unsigned)option))/(pc_chat_max((unsigned)option)-pc_chat_min((unsigned)option));
+                guest_call(sub_000814B0,9,bits(value),(uint32_t)x,(uint32_t)y,110u,8u,dark,dark,light,0u);
+            }
+            restore_registers(&r);g_esp+=4;return;
+        }
         menu_slider_capture(MENU_KEYBOARD_SENSITIVITY,menu,WORD_AT(g_esp+8),(float)x,(float)y,110.f,8.f);
         guest_call(sub_000814B0,9,bits(pc_keyboard_sensitivity_step(kb_settings.sensitivity)/1000.f),
             (uint32_t)x,(uint32_t)y,110u,8u,dark,dark,light,0u);
@@ -332,6 +363,12 @@ static void kb_build(void)
         kb_row(3,"Reset mouse options",0);if(!unified)kb_row(6,"Back",0);
     } else if(kb_page==KB_CHAT) {
         for(unsigned option=0;option<PC_CHAT_OPTIONS;option++) {
+            if(option<2) {
+                kb_chat_caption(option);
+                kb_chat_rows[option]=guest_call(sub_00079D60_gen,6,KB_TEXT(1+option),kb_widget_id((int)option),0x400u,0u,0u,KB_DRAW);
+                if(guest_writable(kb_chat_rows[option],0x2c))WORD_AT(kb_chat_rows[option]+0x28)&=~0x2000u;
+                continue;
+            }
             kb_chat_rows[option]=kb_row((int)option,pc_chat_label(option),0);
             guest_call(sub_0007D480,2,0x8400u,0u);
             unsigned count=0,selected=0;int current=pc_chat_value(&kb_chat,option),found=0;
@@ -409,7 +446,7 @@ static void kb_refresh(int page,int selected)
     }
     /* The native rebuild restores old selection indices after KB_BUILD.
      * Reapply the new page's values, as Mouse options already does. */
-    if(page==KB_CHAT)for(unsigned i=0;i<PC_CHAT_OPTIONS;i++) {
+    if(page==KB_CHAT)for(unsigned i=2;i<PC_CHAT_OPTIONS;i++) {
         for(unsigned j=0;j<kb_chat_counts[i];j++)if(kb_chat_choices[i][j]==pc_chat_value(&kb_chat,i)) {
             guest_call(sub_00075430,2,kb_chat_rows[i],j);break;
         }
@@ -466,12 +503,13 @@ static void kb_select(void)
     } else if(kb_page==KB_CHAT) {
         if(id==3) {
             PcChatSettings defaults=pc_chat_defaults();
-            if(pc_settings_chat_save(&defaults,kb_status,sizeof kb_status)) {kb_chat=defaults;*kb_status=0;}
+            kb_chat_changed=0;
+            if(pc_settings_chat_save(&defaults,kb_status,sizeof kb_status)) {kb_chat=kb_chat_saved=defaults;*kb_status=0;}
             kb_refresh(KB_CHAT,3);
         } else if(id==6)kb_back_action();
     } else if(kb_page==KB_LIST) {
         if(kb_group==PC_KEYBOARD_GROUP_COUNT-1 && id==2) {
-            pc_settings_chat_read(&kb_chat);*kb_status=0;kb_refresh(KB_CHAT,0);
+            pc_settings_chat_read(&kb_chat);kb_chat_saved=kb_chat;kb_chat_changed=0;*kb_status=0;kb_refresh(KB_CHAT,0);
         } else if(id>=0 && id<6 && pc_keyboard_groups[kb_group][kb_offset+id]>=0) {
             kb_action=pc_keyboard_groups[kb_group][kb_offset+id];kb_slot=0;
             uint32_t item=WORD_AT(menu+0x198);PcMenuPointer pointer=pc_controls_menu_hover_pointer();
@@ -531,13 +569,26 @@ static void kb_tick(void)
         }
     } else if(kb_page==KB_CHAT) {
         PcChatSettings next=kb_chat;
-        for(unsigned i=0;i<PC_CHAT_OPTIONS;i++)if(guest_writable(kb_chat_rows[i],0xcc)) {
+        for(unsigned i=2;i<PC_CHAT_OPTIONS;i++)if(guest_writable(kb_chat_rows[i],0xcc)) {
             unsigned choice=WORD_AT(kb_chat_rows[i]+0xc8);
             if(choice<kb_chat_counts[i])pc_chat_set(&next,i,kb_chat_choices[i][choice]);
         }
+        if(guest_writable(menu,0x190)) {
+            int option=kb_local_id(WORD_AT(menu+0x18c));unsigned buttons=WORD_AT(menu+0xc4);
+            if(option>=0 && option<2) {
+                guest_call(sub_00074910,3,menu,0u,1u);
+                int value=pc_chat_value(&next,(unsigned)option);
+                if(buttons&0x40000u)value--;else if(buttons&0x80000u)value++;
+                if(value<pc_chat_min((unsigned)option))value=pc_chat_min((unsigned)option);
+                if(value>pc_chat_max((unsigned)option))value=pc_chat_max((unsigned)option);
+                pc_chat_set(&next,(unsigned)option,value);
+            }
+        }
         if(memcmp(&next,&kb_chat,sizeof next)) {
-            if(pc_settings_chat_save(&next,kb_status,sizeof kb_status)){kb_chat=next;*kb_status=0;}
-            else kb_refresh(KB_CHAT,0);
+            kb_chat=next;kb_chat_changed=GetTickCount64();kb_chat_caption(0);kb_chat_caption(1);
+        }
+        if(kb_chat_changed && GetTickCount64()-kb_chat_changed>=250 && !pc_controls_menu_hover_pointer().left) {
+            if(!kb_chat_save())kb_refresh(KB_CHAT,0);
         }
     } else if(kb_page==KB_MOUSE) {
         int changed=0;
