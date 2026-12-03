@@ -107,7 +107,8 @@ int main(void)
     unsigned n=multiplayer_chat_lines(1280,720,lines,64),found=0;
     for(unsigned i=0;i<n;i++){assert(!strstr(lines[i].text,"first"));if(strstr(lines[i].text,"second"))found++;}assert(found);
     keys['K']=0;frame();keys['K']=1;frame();n=multiplayer_chat_lines(1280,720,lines,64);found=0;
-    for(unsigned i=0;i<n;i++)if(strstr(lines[i].text,"first"))found++;assert(found);
+    for(unsigned i=0;i<n;i++)if(strstr(lines[i].text,"first"))found++;
+    assert(found);
     ULONGLONG second=chat_arrived[1];incoming.rows[0]=incoming.rows[1];incoming.count=1;frame();assert(chat_arrived[0]==second);
     for(unsigned size=75;size<=150;size+=25)for(unsigned s=0;s<sizeof sizes/sizeof sizes[0];s++) {
         appearance.text_size=(int)size;appearance.background_opacity=0;

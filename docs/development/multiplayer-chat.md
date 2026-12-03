@@ -105,6 +105,11 @@ hosts, including appearance save/reload, custom values and restore. The guest
 menu fixture checks save failure rollback. `chat_preview.c` optionally renders
 the production layout/font offline.
 
+The native guest menu rebuild restores prior dropdown indices by row ID after
+the page build callback. `kb_refresh` reapplies appearance choices afterward,
+including restore-default and failed-save rebuilds; the regression checks the
+following tick to catch an accidental write-back from old rows.
+
 These checks are separate from three-machine gameplay, WAN acceptance and a
 published game/launcher update. See [STATUS](../project/STATUS.md) for measured
 host results and remaining acceptance work.

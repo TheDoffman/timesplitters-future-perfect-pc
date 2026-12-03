@@ -47,7 +47,8 @@ static int chat_save_ok=1,chat_saves;
 void pc_settings_chat_read(PcChatSettings *out){*out=chat_preferences;}
 int pc_settings_chat_save(const PcChatSettings *value,char *error,size_t bytes){
     if(!chat_save_ok){snprintf(error,bytes,"Test chat save failed");return 0;}
-    if(!pc_chat_valid(value))return 0;chat_preferences=*value;chat_saves++;return 1;
+    if(!pc_chat_valid(value))return 0;
+    chat_preferences=*value;chat_saves++;return 1;
 }
 int pc_settings_view_save(const PcViewSettings *value,char *error,size_t bytes){
     if(!view_save_ok){snprintf(error,bytes,"Could not save view settings.");return 0;}

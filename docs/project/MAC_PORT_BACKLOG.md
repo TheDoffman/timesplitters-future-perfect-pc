@@ -4,7 +4,8 @@ Shared chat adds per-message fading, chat-owned Tab switching with draft/caret
 preservation, and cached appearance settings (size, backdrop, duration). The
 game and launcher use the same root `chat` JSON contract and original defaults.
 Physical Mac ARM64 chat/keyboard fixtures and35 socket/roster cases pass for
-this revision. Native launcher validation is in progress. Full native game
+this revision. Mac launcher model/UI checks pass90 groups and the native menu
+pointer fixture passes the shared appearance path. Full native game
 package, physical keyboard/focus and cross-host gameplay acceptance remain
 separate; no native package is published by this change.
 

@@ -10,7 +10,17 @@ Windows shared input/settings checks pass26 cases; the guest menu fixture
 passes appearance persistence, restore and failed-save rollback. Physical Mac
 ARM64 chat/keyboard and35 socket/roster cases pass. Windows launcher build and
 settings/UI checks pass82.89s, including appearance save/reload/custom size and
-restore. Native launcher and playable-preview validation are in progress.
+restore. Mac ARM64 launcher model/UI checks pass90 groups; Linux launcher
+model/UI checks pass92. Shared Linux chat/keyboard fixtures pass. The live
+Windows menu exposed native rebuild restoring old dropdown indices; Chat now
+reapplies its values after that restoration, with a subsequent-tick regression.
+The corrected Release build is installed in the separate Chat Preview with
+verified executable/content identity and unchanged settings/saves. In a real
+isolated Windows Test Lab run, 137%/25%/15s custom values load unchanged;
+125%/88%/15s edits save and load/save/reload through the launcher. Restore returns
+100%/73%/10s and survives leaving/reopening the page. The production font/layout
+was rendered offline and the actual game/launcher pages visually inspected.
+Native package gameplay, physical focus/input and WAN acceptance remain pending.
 No public release or merge of this change has been performed.
 
 ## Communications controls in game and launcher (2026-12-01)
