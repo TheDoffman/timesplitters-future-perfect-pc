@@ -1,3 +1,13 @@
+## Launcher 1.8.5 preparation (2026-12-02)
+
+The user authorized a new launcher release for the Steam Deck update failure.
+Use the next unused Stable version, 1.8.5, with the legacy Linux package fix
+from PR642 and the launcher Communications controls from PR641. Reviewed notes:
+`notes/launcher-v1.8.5.md`. Publish from merged main through the four-platform
+workflow and verify all22 assets and Latest download aliases. Published1.8.4
+is immutable. This supersedes earlier next-version selections below; game
+versions/channels remain independent. Physical Deck acceptance is still pending.
+
 ## Launcher1.8.4 preparation (2026-12-01)
 
 The user selected1.8.4 for the explicit offline session merged in PR639. Stable
