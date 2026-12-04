@@ -1,3 +1,5 @@
+[MapMaker UI reports](controls-options.md#mapmaker-reported-ui-repairs-2026-12-01).
+
 [Preview hook2640](mapmaker-canvas.md) wraps32DBA0; regenerate after applying.
 
 MapMaker: [shortcut panel](controls-options.md#mapmaker-action-hints).
@@ -9,9 +11,10 @@ MapMaker: [shortcut panel](controls-options.md#mapmaker-action-hints).
 [Bob](weapon-bob.md);[Uplink](native-uplink.md).
 [UI](controls-options.md); [feed](../development/arcade-kill-feed.md).
 [Sun/query scopes3064](fidelity-comparison.md); [Aim](hud-sizing.md).
+[FP3065](build-test-continuation.md#native-release-validation-readiness-and-precision).
 [Depth](native-effect-depth.md).
 [Imported music](custom-music.md): `media/0059-custom-music-voice.patch` (slot 273,
-`RECOMP_AUDIO_SLOT_MUSIC`); `media/2160-custom-music-codec.patch` (last in
+`RECOMP_AUDIO_SLOT_MUSIC`); `media/2160-custom-music-codec.patch` (before3065 in
 `patch_records`) adds the MP3 adapter `pc_music_codec.c`. 0056: [audio](audio-buffers.md).
 [Linux](linux-game.md); [MSAA](smaa.md).
 [MP hooks](multiplayer-exit.md)

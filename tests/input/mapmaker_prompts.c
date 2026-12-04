@@ -14,9 +14,14 @@ static uint32_t g_esp=0x4000;
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d: %s\n",__LINE__,#x);exit(1);}}while(0)
 static int guest_writable(uint32_t a,size_t n){return a>=0x1000 && a<sizeof memory && n<=sizeof memory-a;}
 static int keyboard=1,fallback,draws,alloc_fail;
+static uint32_t active_menu=0x2000,hint_menu=0x2000;
+static int desktop_mouse=1;
+static void pc_controls_get_mouse(double *s,int *enabled,int *inverted)
+{*s=1.;*enabled=desktop_mouse;*inverted=0;}
 static unsigned font=7,token;
 static char binding[180]="E",painted[512],rows[16][512];
-static float panel_x,panel_right,panel_bottom_seen;static unsigned rectangles;
+static uint32_t row_colours[16];
+static float panel_top,panel_x,panel_right,panel_bottom_seen;static unsigned rectangles;
 static unsigned panel_tokens[4],panel_token_count;
 static float painted_x,painted_y;
 static int pc_prompts_keyboard_active(void){return keyboard;}
@@ -32,19 +37,23 @@ static float settings_row_text_top(uint32_t text){(void)text;return -12.f;}
 void sub_0003FA10(void){} void sub_0003F8D0(void){} void sub_0003FCF0(void){}
 void sub_00041DC0(void){} void sub_00022FF0(void){}
 void sub_0003D7B0(void){} void sub_0001A2E0(void){}
+void sub_000774B0(void){}
+void sub_00077470(void){}
 static uint32_t guest_call(void (*fn)(void),unsigned n,...)
 {
     uint32_t args[5]={0};va_list ap;va_start(ap,n);
     CHECK(n<=5);for(unsigned i=0;i<n;i++)args[i]=va_arg(ap,uint32_t);va_end(ap);
+    if(fn==sub_000774B0){CHECK(n==0);return hint_menu;}
+    if(fn==sub_00077470){CHECK(n==1 && args[0]==WORD_AT(0x7ba26c));return active_menu;}
     if(fn==sub_0003D7B0)CHECK(0); /* footer captions are pointers, never IDs */
-    if(fn==sub_0001A2E0){if(args[4]==0x14142170u){memcpy(&panel_x,&args[0],4);memcpy(&panel_right,&args[2],4);memcpy(&panel_bottom_seen,&args[3],4);}rectangles++;}
+    if(fn==sub_0001A2E0){if(args[4]==0x14142170u){memcpy(&panel_x,&args[0],4);memcpy(&panel_top,&args[1],4);memcpy(&panel_right,&args[2],4);memcpy(&panel_bottom_seen,&args[3],4);}rectangles++;}
     if(fn==sub_0003FA10){unsigned old=font;font=args[0];return old;}
     if(fn==sub_0003FCF0){FLOAT_AT(args[0])=(float)strlen((char *)memory+args[2])*9;FLOAT_AT(args[1])=18;}
     if(fn==sub_00041DC0){
         draws++;memcpy(&painted_x,&args[0],4);memcpy(&painted_y,&args[1],4);
         CHECK(font==18 && WORD_AT(0x7e7260)==0);CHECK(FLOAT_AT(0x7e7270)<=1);
         snprintf(painted,sizeof painted,"%s",(char *)memory+args[2]);
-        CHECK(draws<=16);strcpy(rows[draws-1],painted);
+        CHECK(draws<=16);strcpy(rows[draws-1],painted);row_colours[draws-1]=args[3];
     }
     return 0;
 }
@@ -105,7 +114,8 @@ int main(void)
     for(unsigned i=0;i<4;i++){run(i,1);CHECK(token=='1'+i && draws==(int)i+1 && !fallback);}
     CHECK(!strcmp(painted,"[E]") && painted_x>=420 && painted_x<=444 && isfinite(painted_y));
     strcpy(binding,"Page Down");run(1,1);CHECK(!strcmp(painted,"[Page Down]"));
-    for(unsigned i=0;i<4;i++)run(i,0);CHECK(draws==5 && !fallback);
+    for(unsigned i=0;i<4;i++)run(i,0);
+    CHECK(draws==5 && !fallback);
     keyboard=0;run(1,1);run(0,0);CHECK(fallback+controller_draws==2 && draws==5);
     keyboard=1;run(1,1);CHECK(draws==6 && fallback+controller_draws==2); /* switch back immediately */
     WORD_AT(0x79094c)=100;run(1,1);CHECK(fallback+controller_draws==3);WORD_AT(0x79094c)=102;
@@ -116,6 +126,7 @@ int main(void)
      * in rows, and uses canvas bounds instead of native button coordinates. */
     alloc_fail=0;strcpy(binding,"E");draws=0;
     const unsigned menu=0x2000;
+    WORD_AT(0x7ba26c)=menu;
     WORD_AT(0x7844a8)=0x3000;WORD_AT(0x3238)=0xa00;
     WORD_AT(0x4e8cf0)=640;
     for(unsigned i=0;i<4;i++) {
@@ -135,23 +146,66 @@ int main(void)
     CHECK(WORD_AT(0x3238)==0x800); /* no stale controller-help hover */
     CHECK(panel_x==404 && panel_right==628 && panel_bottom_seen==448.f && painted_y<448.f && g_esp==0x4004 && font==7);
     CHECK(WORD_AT(0x7e7260)==2 && FLOAT_AT(0x7e7270)==1);
+    /* The native no-argument painter resolves its owner through774B0. Wheel
+     * ticks may leave any value in the caller's first local stack word. */
+    draws=0;WORD_AT(0x4004)=0xffffffffu;g_esp=0x4000;
+    pc_display_mapmaker_shortcuts(original);
+    CHECK(draws==9 && WORD_AT(0x4004)==0xffffffffu);
+    WORD_AT(0x4004)=menu;
     /* Wide canvas: anchor to its real edge; right-side menu: move left. */
     draws=0;WORD_AT(0x4e8cf0)=1280;g_esp=0x4000;pc_display_mapmaker_shortcuts(original);
     CHECK(panel_x==1044 && panel_right==1268);
+    float enabled_top=panel_top;
     WORD_AT(menu+0x128+8)=1;draws=0;g_esp=0x4000;
     pc_display_mapmaker_shortcuts(original);
-    CHECK(draws==7 && !strcmp(rows[1],"Right drag: Pan map") && !strcmp(rows[2],"Wheel: Zoom"));
+    CHECK(draws==9 && panel_top==enabled_top);
+    CHECK(!strcmp(rows[1],"Left click: Action 0") && !strcmp(rows[5],"[E]  Action 0"));
+    CHECK(row_colours[1]==0x5f5f5f3fu && row_colours[5]==0x5f5f5f3fu);
+    CHECK(row_colours[2]==0x7f7f7f7fu && row_colours[6]==0x7f7f7f7fu);
+    CHECK(WORD_AT(menu+0x128+8)==1); /* painting must not enable native input */
     WORD_AT(menu+0x128+8)=0;
+    /* Actual native zoom invalidates Select's action ID, keeping its caption. */
+    WORD_AT(menu+0x128)=UINT32_MAX;draws=0;g_esp=0x4000;
+    pc_display_mapmaker_shortcuts(original);
+    CHECK(draws==9 && panel_top==enabled_top);
+    CHECK(!strcmp(rows[1],"Left click: Action 0") && !strcmp(rows[5],"[E]  Action 0"));
+    CHECK(row_colours[1]==0x5f5f5f3fu && row_colours[5]==0x5f5f5f3fu);
+    CHECK(WORD_AT(menu+0x128)==UINT32_MAX);
+    WORD_AT(menu+0x178)=0x9000;draws=0;g_esp=0x4000;
+    pc_display_mapmaker_shortcuts(original);CHECK(draws==6); /* submenu cannot borrow Select */
+    WORD_AT(menu+0x178)=0;WORD_AT(menu+0x128)=0;
     WORD_AT(0x325c)=0x02000000;draws=0;g_esp=0x4000;
     pc_display_mapmaker_shortcuts(original);
     CHECK(draws==5 && !strcmp(rows[0],"KEYBOARD") && !strcmp(rows[1],"[E]  Action 0"));
     WORD_AT(0x325c)=0;
+    WORD_AT(menu+0x178)=0x9000;
     FLOAT_AT(menu+0xa8)=1000;FLOAT_AT(menu+0xb0)=280;FLOAT_AT(menu+0xac)=65;FLOAT_AT(menu+0xb4)=350;
     WORD_AT(menu+0x148+8)=2;draws=0;g_esp=0x4000;pc_display_mapmaker_shortcuts(original);
     CHECK(draws==7 && panel_x==12 && !strcmp(rows[6],"[E]  Action 3"));
     CHECK(!strcmp(rows[2],"Right click: Back"));
     FLOAT_AT(menu+0xb4)=100;FLOAT_AT(menu+0xac)=100;
     draws=0;g_esp=0x4000;pc_display_mapmaker_shortcuts(original);CHECK(panel_x==1044);
+    /* A short sky dropdown remains a menu, and its parent can obstruct both
+     * corners even if the leaf lies above the help panel. */
+    WORD_AT(menu+0x2c)=0xa000;WORD_AT(0xa170)=menu;
+    FLOAT_AT(0xa0a8)=0;FLOAT_AT(0xa0b0)=1280;
+    FLOAT_AT(0xa0ac)=60;FLOAT_AT(0xa0b4)=400;
+    FLOAT_AT(menu+0xb4)=40;draws=0;g_esp=0x4000;
+    pc_display_mapmaker_shortcuts(original);CHECK(draws==0 && g_esp==0x4004);
+    WORD_AT(menu+0x2c)=0;
+    /* Type0 leaf has its own actions/rectangle;774B0 would return its type1
+     * parent. Scrolling must not switch the help owner back to that parent. */
+    active_menu=0xb000;hint_menu=menu;WORD_AT(menu+0x170)=active_menu;
+    WORD_AT(active_menu+0x2c)=menu;WORD_AT(active_menu+0x178)=0x9000;
+    memcpy(memory+active_menu+0x128,memory+menu+0x128,64);
+    WORD_AT(active_menu+0x12c)=0xb800;strcpy((char *)memory+0xb800,"Sky Select");
+    FLOAT_AT(active_menu+0xa8)=1000;FLOAT_AT(active_menu+0xb0)=280;
+    FLOAT_AT(active_menu+0xac)=350;FLOAT_AT(active_menu+0xb4)=40;
+    draws=0;g_esp=0x4000;WORD_AT(g_esp+4)=0xffffffffu;
+    pc_display_mapmaker_shortcuts(original);
+    CHECK(draws==7 && panel_x==12 && !strcmp(rows[1],"Left click: Sky Select"));
+    CHECK(!strcmp(rows[2],"Right click: Back"));
+    active_menu=menu;WORD_AT(menu+0x170)=0;WORD_AT(g_esp)=0;
     keyboard=0;g_esp=0x4000;pc_display_mapmaker_shortcuts(original);CHECK(fallback+controller_draws==7);
     keyboard=1;WORD_AT(0x79094c)=100;g_esp=0x4000;pc_display_mapmaker_shortcuts(original);CHECK(fallback+controller_draws==8);
     WORD_AT(0x79094c)=102;WORD_AT(menu+0x218)=0x10;
@@ -202,5 +256,22 @@ int main(void)
     pc_display_mapmaker_help(help_original);CHECK(help_rect[1]==400);
     WORD_AT(0x3228)=0;WORD_AT(0x4000)=0x1234;g_esp=0x4000;
     pc_display_mapmaker_help(help_original);CHECK(help_rect[1]==400);
+    /* Only the two console-pointer sprites disappear: controller input,
+     * disabled desktop mouse, other scenes and other sprite callers survive. */
+    WORD_AT(0x79094c)=102;keyboard=1;desktop_mouse=1;
+    int before_cursor=fallback;
+    for(unsigned i=0;i<2;i++) {
+        g_esp=0x4000;WORD_AT(g_esp)=i?0x30d079:0x30d033;
+        pc_display_mapmaker_cursor_sprite(original);
+        CHECK(g_esp==0x4004 && fallback==before_cursor);
+    }
+    keyboard=0;g_esp=0x4000;pc_display_mapmaker_cursor_sprite(original);
+    CHECK(fallback==++before_cursor);
+    keyboard=1;desktop_mouse=0;g_esp=0x4000;pc_display_mapmaker_cursor_sprite(original);
+    CHECK(fallback==++before_cursor);
+    desktop_mouse=1;WORD_AT(0x79094c)=100;g_esp=0x4000;pc_display_mapmaker_cursor_sprite(original);
+    CHECK(fallback==++before_cursor);
+    WORD_AT(0x79094c)=102;g_esp=0x4000;WORD_AT(g_esp)=0x1234;
+    pc_display_mapmaker_cursor_sprite(original);CHECK(fallback==++before_cursor);
     puts("MapMaker keyboard/controller prompt routing passed");return 0;
 }

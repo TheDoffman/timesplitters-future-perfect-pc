@@ -165,7 +165,17 @@ int main(void)
     /* Bad tables: nothing. */
     relink(CAM,2,cam_ids);
     WORD_AT(0x007B4FACu)=5000u;mapmaker_bossroom_view(VIEW0);
-    WORD_AT(0x007B4FACu)=30u;WORD_AT(0x0072F5E8u)=0x03FFF000u;mapmaker_bossroom_view(VIEW0);   /* past guest RAM */
+    {
+        /* Invalid table base, but every candidate read stays in host memory.
+         * The old out-of-array pointer made the missing-guard mutation depend
+         * on undefined behavior instead of a rejected table's observable state. */
+        uint32_t invalid=0x0FFCu,p=invalid+NROOMS*BSR_PROP;
+        WORD_AT(0x007B4FACu)=30u;WORD_AT(0x0072F5E8u)=invalid;
+        memcpy((void *)(g_xbox_mem_offset+p),(const void *)(g_xbox_mem_offset+trophy),BSR_PROP);
+        CHECK(!guest_writable(invalid,30u*BSR_PROP));
+        mapmaker_bossroom_view(VIEW0);
+        CHECK(WORD_AT(0x008CD040u+CAM*4u)==POOL+CAM*32u && WORD_AT(0x008CC000u+CAM*4u)==2u);
+    }
     WORD_AT(0x0072F5E8u)=PROPS;
     {
         unsigned long long views=bsr.views,no_room=bsr.no_room;

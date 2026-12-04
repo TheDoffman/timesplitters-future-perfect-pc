@@ -419,3 +419,46 @@ four active/dimmed buttons, token mapping, missing art fallback, corner
 anchoring across640/853/913/1280 logical widths, compact bypass and state
 restoration. Shared import/glyph fixtures cover the actual image painter.
 Host and live acceptance are recorded in STATUS.
+
+## MapMaker reported UI repairs (2026-12-01)
+
+30B480 has no menu argument: keyboard help resolves the actual leaf with77470 from the player menu root; controller hints retain774B0's nearest type1 owner. Guest registers are restored. Type0 pickers/dropdowns must not borrow their parent's actions or bounds. Caller stack locals must not identify the owner. A root editor has neither rows nor a child; short dropdowns are menus too. Corner placement checks the live parent chain (+2C, validated by parent+170); if both corners intersect dialogs, help stays hidden until space returns. Tests poison caller locals and cover a small dropdown over a larger pause menu.
+
+2655 wraps81C60 and suppresses only console-pointer sprites from30D033/30D079 while keyboard/mouse owns prompts and desktop mouse is enabled. Controller, disabled mouse, other scenes/callers and30CF60 coordinate readout remain native. Type6 numeric spinner arrows through72690 keep their centres/interaction rectangles and cap oversized art to12x12 in scene102; other row types/scenes/callers retain native sizing. Existing prompt and menu-mouse fixtures cover these policies on production source. The Windows FOV/settings fixture supplies fail-on-use doubles for the three MapMaker-only mouse/menu lookup dependencies; its settings paths must not invoke them. Windows D3D11 actual-window checks cover the picker, root preview, fullscreen/window resizing, pause and nested Sky dropdown, and compact numeric art. Shadow renderer dumps may omit surrounding2D preview content; use actual-window captures. Native numeric increment/decrement is accepted with respawning enabled. Physical controller switching and Mac/Linux live visuals remain unverified.
+
+Strict native fixture warnings remain enabled. Anchor min/max and prompt-loop statements are split for unambiguous indentation, with unchanged policy.
+
+
+### Portable mutation and route fixtures (2026-12-01)
+
+MapMaker test repairs preserve runtime assertions and the recorded route hashes.
+The route graph fixture evaluates its three RNG coordinates explicitly in the
+recorded right-to-left order; C does not specify argument evaluation order.
+The boss-name mutation replaces the complete conditional expression so it remains
+a valid C string argument. The scope-range mutation explicitly discards its
+now-unused locals while removing the guard; fatal warnings stay enabled. The
+icon edge fixture reads its image table in the cache exercise rather than using it only for sizeof. The container meter assertion reads
+float representation through memcpy rather than an incompatible integer lvalue.
+The bossroom invalid-table case uses a rejected guest base with host-readable
+candidate records, so guard removal causes a deterministic list mutation instead
+of relying on an out-of-bounds C read. Whole fixture families, including their
+positive and broken variants, must be rerun on the native hosts; compile failure
+is not evidence that a behavioral mutation was caught.
+
+
+### Native MapMaker numeric interaction (2026-12-01)
+
+Type6 numeric rows remain outside the type1 choice-arrow mouse cache. The native
+7FD20 handler hit-tests its authored arrow rectangles and invokes756A0/755D0
+through the original Confirm path, retaining value bounds and formatting.
+Using a type1 Previous/Next repeat edge here would bypass that handler. The
+spinner fixture checks that compact painting does not register that route.
+Live checks must select Spawn & Attack (or another spawning AI type): Stationary
+AI intentionally disables Spawn Maximum and Spawn Delay (row flag1). An
+isolated test confirmed native values changing from1 to2 and from0 to1 with
+respawning enabled; disabled values stayed unchanged. No numeric input policy
+or disabled-state behavior is replaced by the artwork repair.
+
+Root zoom help stability: native wheel zoom invalidates the first Select action ID (FFFFFFFF), retaining its caption; +8 can also mark an unavailable entry. The desktop help panel keeps root action rows in place and uses the native5F/3F disabled tint for their mouse/key captions and icons. It never alters native eligibility. Non-root menus still omit unavailable actions. This avoids the two-row height jump captured in actual-window wheel frames. The production prompt fixture checks identical enabled/disabled geometry, both caption tints, unchanged guest flags, and separate submenu filtering.
+
+Final root wheel acceptance (2026-12-01):48 actual-window frames across native wheel events90/92/94/100 seconds show Select dimming in place, retaining both rows and identical panel geometry. The owned D3D11 run used1280x720 rendering on a3440x1440 display with pillarboxing; no profile changes occurred. This supersedes the earlier capture-disconnection limitation for the final suspended-ID fix.

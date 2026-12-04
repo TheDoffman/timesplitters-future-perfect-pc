@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 import pytest
 from native_compiler import native_compiler
@@ -16,6 +17,8 @@ GAME = Path(os.environ.get('TSFP_TEST_GAME_DIR', ROOT / 'private/game'))
 MOVIES = GAME / 'xmv'
 
 
+@pytest.mark.skipif(sys.platform=='darwin',
+                    reason='MAC-009: native Mac has no XMV FFmpeg loader; production skips these movies')
 @pytest.mark.skipif(not MOVIES.exists(),
                     reason='Requires local XMV data')
 @pytest.mark.parametrize('live_clock', [False, True], ids=['controlled-clock', 'windows-timers'])

@@ -1,4 +1,4 @@
-[MapMaker prompts](controls-options.md#mapmaker-action-hints): shared display policy; pc_display_menu.c includes pc_mapmaker_prompts.inc after keycaps.2630/30B480 adds the keyboard panel;2620/81980 is fallback.
+[UI repairs](controls-options.md#mapmaker-reported-ui-repairs-2026-12-01). [Portable fixtures](mapmaker-report-fixture.md). [Picker viewport](mapmaker-canvas.md#tile-picker-viewport-repair-2026-12-01).
 
 # MapMaker extensions from TimeSplitters 3 Limitless
 

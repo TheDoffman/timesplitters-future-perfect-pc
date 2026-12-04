@@ -5,6 +5,20 @@ static void query_scope_destroy(void *h,void *q){(void)h;rhi_occlusion_destroy(q
 static int query_scope_begin(void *h,void *q){(void)h;return rhi_occlusion_begin(q);}
 static int query_scope_end(void *h,void *q){(void)h;return rhi_occlusion_end(q);}
 static int query_scope_result(void *h,void *q,uint64_t *n){(void)h;return rhi_occlusion_result(q,n);}
+/* Query results are asynchronous, even after a synchronous image readback.
+ * Keep the GPU's exact pixel-count assertions and bound host-side polling. */
+static int wait_visibility_query(TsfpVisibilityDrawScope *scope,void *query,uint64_t *samples) {
+    for(unsigned retry=0;retry<1000;retry++) {
+        int status=scope?tsfp_visibility_draw_result(scope,query,samples):rhi_occlusion_result(query,samples);
+        if(status!=0)return status;
+#ifdef _WIN32
+        Sleep(1);
+#else
+        SDL_Delay(1);
+#endif
+    }
+    return 0;
+}
 static void test_visibility_queries(void) {
     RhiShader *vs=shader(RHI_STAGE_VERTEX,
         "float4 main(uint id:SV_VertexID):SV_POSITION {return float4(id==2?3.0:-1.0,id==1?3.0:-1.0,.5,1);}","vs_5_0");
@@ -48,7 +62,7 @@ static void test_visibility_queries(void) {
             if(samples>1)CHECK(rhi_image_resolve_subresource(color,0,read,0)==0);
             unsigned char pixels[64*64*4];
             CHECK(rhi_image_readback(samples>1?read:color,0,pixels,64*4)==0);
-            CHECK(rhi_occlusion_result(q,&result)==1);
+            CHECK(wait_visibility_query(NULL,q,&result)==1);
             CHECK(result==(uint64_t)(mode==0?0:mode==2?2048:mode==3?8192:4096)*samples);
         }
         /* Real host-generated fullscreen work must not contribute to a title's
@@ -67,7 +81,7 @@ static void test_visibility_queries(void) {
         if(samples>1)CHECK(rhi_image_resolve_subresource(color,0,read,0)==0);
         unsigned char scope_pixels[64*64*4];
         CHECK(rhi_image_readback(samples>1?read:color,0,scope_pixels,64*4)==0);
-        CHECK(tsfp_visibility_draw_result(&scope,compound,&result)==1);
+        CHECK(wait_visibility_query(&scope,compound,&result)==1);
         CHECK(result==(uint64_t)4096*samples);
         tsfp_visibility_draw_destroy(&scope,compound);
         rhi_occlusion_destroy(q);rhi_set_render_target(NULL,NULL);

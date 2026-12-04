@@ -1,0 +1,12 @@
+--- a/titles/futureperfect/CMakeLists.txt
++++ b/titles/futureperfect/CMakeLists.txt
+@@ -93,3 +93,9 @@
+ # Link against the xboxrecomp umbrella target (all 6 runtime libraries)
+ target_link_libraries(${PROJECT_NAME} PRIVATE xboxrecomp)
++
++# Match the guest's separate floating-point operations on every native CPU.
++# Fused multiply-add otherwise gives ARM64 catch-up calls different rounding.
++if(TSFP_NATIVE_DIR AND NOT MSVC)
++    target_compile_options(${PROJECT_NAME} PRIVATE -ffp-contract=off)
++endif()
+ 

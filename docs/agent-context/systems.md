@@ -1,3 +1,5 @@
+[UI/test contracts](controls-options.md#portable-mutation-and-route-fixtures-2026-12-01).
+
 [Maps](mapmaker-multiplayer.md).
 [Tile preview](mapmaker-canvas.md).
 
@@ -15,7 +17,7 @@
 [Uplink](native-uplink.md#throw-impulse); [IDs](online-player-identities.md). [Solo](native-multiplayer-menu.md#one-player-arcade-lobbies).
 [Network config/dispatch and eligibility](network-performance.md).
 [Labels](ultrawide-player-markers.md).
-[Sun](fidelity-comparison.md): normal settings.
+[Sun/query readiness](fidelity-comparison.md#native-query-readiness-2026-12-01): normal settings.
 
 [Tools/Video](developer-tools-integration.md#settings).
 

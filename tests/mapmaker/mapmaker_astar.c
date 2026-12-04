@@ -95,7 +95,15 @@ static void build_graph(uint32_t seed,uint32_t side)
     for(gz=0;gz<side;gz++) for(gx=0;gx<side;gx++) {
         uint32_t g=add_group(1u+next_rand()%3u),n=2u+next_rand()%3u;
         first[gz][gx]=pads_n;count[gz][gx]=n;
-        for(k=0;k<n;k++) add_pad(g,(float)gx*10.0f+frand(-3,3),frand(0,2),(float)gz*10.0f+frand(-3,3));
+        for(k=0;k<n;k++) {
+            /* Preserve the recorded right-to-left argument evaluation order.
+             * C leaves function argument order unspecified; sharing rng across
+             * three arguments otherwise produces a different graph on ARM. */
+            float z=(float)gz*10.0f+frand(-3,3);
+            float y=frand(0,2);
+            float x=(float)gx*10.0f+frand(-3,3);
+            add_pad(g,x,y,z);
+        }
     }
     for(k=0;k<2;k++) { uint32_t g=add_group(1);add_pad(g,500.0f+(float)k,0,0);add_pad(g,501.0f+(float)k,0,1); }
     for(gz=0;gz<side;gz++) for(gx=0;gx<side;gx++) {

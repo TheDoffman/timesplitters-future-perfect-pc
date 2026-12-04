@@ -563,6 +563,7 @@ void pc_display_keycap_glyph(void (*original)(void));
 void pc_display_mapmaker_prompt(void (*original)(void));
 void pc_display_mapmaker_shortcuts(void (*original)(void));
 void pc_display_mapmaker_help(void (*original)(void));
+void pc_display_mapmaker_cursor_sprite(void (*original)(void));
 void pc_mapmaker_network_frame(int after);
 void pc_display_perspective_projection(void (*original)(void));
 void pc_story_failure_trace(void (*original)(void),uint32_t address);

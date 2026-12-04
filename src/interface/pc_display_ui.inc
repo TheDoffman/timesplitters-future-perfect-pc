@@ -47,6 +47,12 @@ void pc_mapmaker_tile_preview(void (*original)(void))
 {
 #ifdef TSFP_MAPMAKER_CANVAS
     uint32_t saved[8],view=mapmaker_canvas_preview_rect(g_esp,saved);
+    /*316B30(menu) tail-jumps here without removing its real menu argument.
+     * Unlike30B480, this path therefore has a verified menu at frame+4.
+     * The descriptor guard rejects other callers;774B0 would return the
+     * type1 parent instead of this type0 picker. */
+    if(!view && mapmaker_canvas_draw_active() && guest_writable(g_esp,8))
+        view=mapmaker_canvas_picker_rect(WORD_AT(g_esp+4u),saved);
     if(!view) {original();return;}
     int placement=ui_placement;uint32_t tag=ui_tag;
     ++mapmaker_canvas_preview_depth;ui_place(1,0x0032DBA0u);

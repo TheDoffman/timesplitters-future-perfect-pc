@@ -23,7 +23,7 @@ def test_visibility_draw_scope_controls(tmp_path, mutation):
         '#include "graphics/visibility_rhi_device.inc"',adapter)
     compile_and_run(tmp_path,source,fails=mutation!='none')
 
-@pytest.mark.parametrize('fixture', ['visibility_queries.c', 'visibility_queue.c', 'visibility_gl.c', 'visibility_draw_scope.c'])
+@pytest.mark.parametrize('fixture', ['visibility_queries.c', 'visibility_queue.c', 'visibility_gl.c', 'visibility_draw_scope.c', 'visibility_vulkan.c'])
 def test_visibility_adapters(tmp_path, fixture):
     compiler, env = native_compiler(tmp_path)
     source = ROOT / 'tests/graphics' / fixture

@@ -4,6 +4,11 @@
  * item catalogue and category maxima, and the play-time pad, link and group
  * tables; each case checks the report text, and every case checks that guest
  * memory is unchanged by the call. */
+/* glibc exposes putenv through its default/XSI feature set, even when the
+ * fixture compiler explicitly requests POSIX.2008 declarations. */
+#if defined(__linux__) && !defined(_DEFAULT_SOURCE)
+#define _DEFAULT_SOURCE 1
+#endif
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>

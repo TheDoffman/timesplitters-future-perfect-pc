@@ -1,4 +1,4 @@
-[605](terminal-confirmation.md). [Color/UI](launcher-appearance.md) [GPU](uplink-color.md). [Frame](../development/renderer-frame-pacing-focused.md). [Net](multiplayer-exit.md#backend). [Notes](../release/release-notes.md). [Scope](ultrawide-player-markers.md). [GL](opengl-recovery.md#publication-ci). [Sync](network-sync-telemetry.md). [Map/music tests](mapmaker-multiplayer.md). [IDs](online-player-identities.md). [UI](native-multiplayer-menu.md#one-player-arcade-lobbies). [Actors](network-actor-lifetime.md). [Undo](control-presets.md); [Tex](texture-preference.md). [JIP](arcade-join-in-progress.md); [Routes](online-client-boundary.md). [Doors](network-doors.md).
+[605](terminal-confirmation.md). [Setup/UI](launcher-appearance.md) [GPU](uplink-color.md). [Frame](../development/renderer-frame-pacing-focused.md). [Net](multiplayer-exit.md#backend). [Notes](../release/release-notes.md). [Scope](ultrawide-player-markers.md). [GL](opengl-recovery.md#publication-ci). [Sync](network-sync-telemetry.md). [MapMaker UI](controls-options.md). [IDs](online-player-identities.md). [UI](native-multiplayer-menu.md#one-player-arcade-lobbies). [Actors](network-actor-lifetime.md). [Undo](control-presets.md); [Tex](texture-preference.md). [JIP](arcade-join-in-progress.md); [Routes](online-client-boundary.md). [Doors](network-doors.md).
 
 [Throw](native-uplink.md); [Beams](native-projectiles.md).
 [Vietnam](network-performance.md).
@@ -44,7 +44,7 @@ Exit: `test_online_menu.py`, `test_quit_menu.py`, `test_fov_settings.py`;
 native `--test`/`--online-self-test`. Clang Story fixtures use the Windows guest
 adapter with the real host trap; hexadecimal additions need token boundaries.
 
-[Release and native test isolation](build-test-continuation.md#native-build-isolation-and-replay).
+[Native release checks](build-test-continuation.md#native-release-validation-readiness-and-precision).
 Game gates: clean source, native/package/preservation, matching multiplayer IDs,9 hashes.
 SPIRV-Cross covers package CLI imports; hardware/full-campaign acceptance is separate.
 The Mac packager derives ZIP names, member roots and BUILD sidecars from the
@@ -1037,4 +1037,4 @@ Coronas: [tests](hud-sizing.md#world-light-coronas).
 
 [Linux installer and CPU selection](linux-launcher-architecture.md).
 
-[Package/MapMaker fixtures](build-test-details.md#mapmaker-release-fixtures).
+[MapMaker fixture portability](mapmaker-report-fixture.md).

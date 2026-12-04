@@ -16,7 +16,7 @@ conversion cache: neither represents native connected-player admission.
 
 All maps require guest consent. Standard and expanded maps send used+4 bytes
 (up to 0x7FFE0) using `pc_network_maps.inc` and `pc_map_transfer.h`: session key,
-unique request generation, 1024-byte chunks, 64-part send window, selective
+unique request generation, 1024-byte chunks, 64-part send window aligned to acknowledgement blocks, selective
 acknowledgments, retry and 30-second progress timeout. The outer compatibility
 and Online token checks execute before extension dispatch; extensions are
 consumed before the title's small receive-buffer limit. Host offers come only
@@ -63,7 +63,7 @@ Online bridge, two maximum-sized revisions, one-byte title receive buffer and
 no host address-cache entry), and `test_mapmaker_network.py` (native handoff,
 ready-peer flags, session retirement, changed snapshot, full validator and
 atomic install). Windows/macOS runtime collection discovers these tests; the
-explicit Linux UDP CI step includes them. Platform execution and live service
+explicit Linux UDP CI step includes them. The two-process fixture retains per-peer logs and reports transfer progress on failure, so a deadline is distinguishable from a rejected offer or failed installation. Platform execution and live service
 acceptance are recorded in STATUS, separately from implementation.
 
 ## Optional music bundles (2026-11-29, local uncommitted)
@@ -110,3 +110,5 @@ launcher_shared_ui.cs switches between musical and standard maps to assert it.
 Windows temporary streams use GetTempPathW + CREATE_NEW + DELETE_ON_CLOSE,
 avoiding MSVC tmpfile's root-directory permission requirement; POSIX uses tmpfile.
 custom_music.c verifies Windows delete-on-close and session replay/cleanup.
+
+The receiver acknowledges its first incomplete64-part block. Sender packets stay within that block until its holes are acknowledged, including a short final block. Sending beyond it left received chunks unacknowledged and could phase-lock retries onto periodic packet loss. The codec regression seeds the captured hole213/outstanding256..276 state, drops every11th DATA packet, and requires commit within12 seconds of simulated time. It fails on the old sender and passes with aligned blocks. The Online fixture retains per-peer logs and a per-packet relay trace on failure, and emits complete peer diagnostics rather than a truncated tuple. Wire format, consent, native installation validation and retry/timeout settings are unchanged.

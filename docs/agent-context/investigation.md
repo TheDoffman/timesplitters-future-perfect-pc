@@ -1,4 +1,6 @@
 [604 renderer investigation](uplink-color.md).
+Patch3065 is required after the complete stack. The existing110-entry native
+ordering assertion stays unchanged; no existing patch is retired or reordered.
 Named-marker patch2815 extends the final Developer Tools outlined-label wrapper
 and RHI viewport, so the loader places it last. The repository-context order
 assertion checks that dependency explicitly. Keep patch bytes LF before index

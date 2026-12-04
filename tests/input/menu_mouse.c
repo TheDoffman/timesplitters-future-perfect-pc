@@ -553,6 +553,29 @@ static void custom_choice_painter(void)
     }
     g_esp=frame+4;
 }
+static float spinner_rect[4];
+static void spinner_arrow_draw(void)
+{for(unsigned i=0;i<4;i++)spinner_rect[i]=FLOAT_AT(g_esp+4+i*4);g_esp+=4;}
+static void mapmaker_spinner_tests(void)
+{
+    const unsigned item=0x3000,menu=0x2000;
+    WORD_AT(item+0x88)=menu;g_esi=item;
+    memset(menu_choice_arrows,0,sizeof menu_choice_arrows);
+    for(unsigned scenario=0;scenario<4;scenario++)for(unsigned direction=0;direction<2;direction++) {
+        WORD_AT(0x79094c)=scenario==1?100:102;WORD_AT(item+0xb4)=scenario==2?1:6;
+        g_esp=0x1800;WORD_AT(g_esp)=scenario==3?0x1234:direction?0x72728:0x72706;
+        FLOAT_AT(g_esp+4)=100;FLOAT_AT(g_esp+8)=100;
+        FLOAT_AT(g_esp+12)=164;FLOAT_AT(g_esp+16)=112;
+        pc_display_menu_choice_arrow(spinner_arrow_draw,direction?8:4);
+        CHECK(g_esp==0x1804 && FLOAT_AT(0x1804)==100 && FLOAT_AT(0x180c)==164);
+        CHECK(spinner_rect[0]==(scenario?100.f:126.f));
+        CHECK(spinner_rect[2]==(scenario?164.f:138.f));
+        CHECK(spinner_rect[1]==100 && spinner_rect[3]==112);
+        /* Numeric rows use native7FD20 and756A0/755D0, not the type1
+         * Previous/Next repeat mask. Painting must not register that route. */
+        for(unsigned i=0;i<512;i++)CHECK(!menu_choice_arrows[i].item);
+    }
+}
 static void choice_tests(void)
 {
     const uint32_t m=0x2000,item=0x3000;
@@ -934,6 +957,11 @@ static void mapmaker_back_tests(void)
 
 int main(void)
 {
+    /* Rendering scopes are exercised by mapmaker_canvas.c; this fixture
+     * includes their shared adapter only to validate menu input behavior. */
+    (void)mapmaker_canvas_preview_frame;
+    (void)mapmaker_canvas_preview_rect;
+    (void)mapmaker_canvas_picker_rect;
     const uint32_t m=0x2000,item=0x3000,v=0x4000;
     float x,y;
     CHECK(mapmaker_canvas_placement(0)==0);
@@ -1203,6 +1231,7 @@ int main(void)
     music_slider_tests();
     setting_slider_tests();
     choice_tests();
+    mapmaker_spinner_tests();
     team_tests();
     character_tests();
     map_browser_tests();

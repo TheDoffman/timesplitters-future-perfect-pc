@@ -1,3 +1,27 @@
+# Native release validation: readiness and precision
+
+Patch3065 adds `-ffp-contract=off` to the shared native title target, matching the
+separate floating-point operations expected by the guest fixtures. Apple Clang
+otherwise fused operations and changed two bounce tilt fields by1.86265e-8:
+six single updates differed from two three-tick updates. Disabling contraction
+passes the original exact state and sound assertions; tolerances are not widened.
+The original-code fixture compiler uses the same flag. Both native build receipts
+record `guest_float_contract: off`; confirm the actual guest compile commands.
+
+The POSIX crash fixture faults at its own undefined instruction on ARM64/x64,
+keeps compile objects until Mac dSYM generation, and waits for completed report
+metadata before advancing to a second watchdog event. Fixed sleep durations and
+Darwin `raise()` sampled libc rather than the fixture site. Report counts,
+symbols, register/context data, bounds and personal-file guards remain required.
+
+The local real-XMV cadence fixture supports Windows/Linux decoder adapters.
+Mac production currently skips XMV when verified FFmpeg headers are absent and
+has no dylib loader; merely finding Homebrew headers or private movies does not
+enable decoding. That fixture reports the MAC-009 capability skip on Darwin.
+Do not infer movie playback from native menu boot or apply this skip to working
+Windows/Linux cases. See the backlog for the adapter and movie acceptance work.
+See [native isolation and replay](#native-build-isolation-and-replay).
+
 # Build-Test guide continuation
 
 [Main guide](build-test.md).

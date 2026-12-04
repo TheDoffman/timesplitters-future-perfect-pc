@@ -12,7 +12,7 @@ static RhiOcclusion *v_visibility_active;
 static RhiOcclusion *v_occlusion_create(void) {
     if(!V.dev || !V.feat_occlusion_precise)return NULL;
     RhiOcclusion *q=calloc(1,sizeof(*q));if(!q)return NULL;
-    VkQueryPoolCreateInfo info={VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO};
+    VkQueryPoolCreateInfo info={0};info.sType=VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO;
     info.queryType=VK_QUERY_TYPE_OCCLUSION;info.queryCount=VISIBILITY_SEGMENTS;
     if(vkCreateQueryPool(V.dev,&info,NULL,&q->pool)!=VK_SUCCESS){free(q);return NULL;}
     return q;
@@ -48,8 +48,14 @@ static int v_occlusion_result(RhiOcclusion *q,uint64_t *samples) {
     if(vkGetSemaphoreCounterValue(V.dev,V.timeline,&completed)!=VK_SUCCESS)return -1;
     if(completed>V.completed)V.completed=completed;
     if(completed<q->serial)return 0;
-    if(q->count && vkGetQueryPoolResults(V.dev,q->pool,0,q->count,
-        q->count*sizeof(uint64_t),counts,sizeof(uint64_t),VK_QUERY_RESULT_64_BIT)!=VK_SUCCESS)return -1;
+    if(q->count) {
+        VkResult status=vkGetQueryPoolResults(V.dev,q->pool,0,q->count,
+            q->count*sizeof(uint64_t),counts,sizeof(uint64_t),VK_QUERY_RESULT_64_BIT);
+        /* Host query availability can lag the timeline (including on Metal).
+         * Keep polling without changing the caller's last valid sample count. */
+        if(status==VK_NOT_READY)return 0;
+        if(status!=VK_SUCCESS)return -1;
+    }
     for(uint32_t i=0;i<q->count;i++) {
         if(UINT64_MAX-total<counts[i])return -1;
         total+=counts[i];

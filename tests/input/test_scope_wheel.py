@@ -23,7 +23,7 @@ MUTATIONS = {
     # Iron sights / plain aim (no scope flag 0x40) must keep weapon switching.
     'iron-sight-zooms': ('if ((*(const uint32_t *)(p + 0xc) & 0x60) != 0x60) return 0;',
                          'if ((*(const uint32_t *)(p + 0xc) & 0x20) != 0x20) return 0;'),
-    'no-zoom-range': ('return isfinite(minimum) && isfinite(maximum) && minimum < maximum;', 'return 1;'),
+    'no-zoom-range': ('return isfinite(minimum) && isfinite(maximum) && minimum < maximum;', '(void)minimum; (void)maximum; return 1;'),
     'any-local-player': ('if (*(const int32_t *)(p + 4) != 0) return -1;', ''),
     'zooms-and-switches': ('w->until = now + PC_SCOPE_WHEEL_MAX_MS;\n    return 0;',
                            'w->until = now + PC_SCOPE_WHEEL_MAX_MS;\n    return steps;'),

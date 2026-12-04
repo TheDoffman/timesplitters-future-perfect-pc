@@ -40,6 +40,30 @@ static void mapmaker_canvas_preview_frame(uint32_t frame)
     if(height<8 || height>b)return;
     WORD_AT(frame+8)=(uint32_t)(b-height);
 }
+/* Tile picker tick316920 authors a180-unit model in the right half and draw
+ *316B30 tail-calls32DBA0. Its cached X values are logical canvas coordinates;
+ * the world viewport still consumes640-wide coordinates. Recompute the native
+ * right-half centre on resize, preserving the authored model size/clip height. */
+static uint32_t mapmaker_canvas_picker_rect(uint32_t menu,uint32_t saved[8])
+{
+    if(!mapmaker_canvas_draw_active() || !guest_writable(menu,0x23c) ||
+       WORD_AT(menu+4u)!=0x0052DDFCu)return 0;
+    uint32_t view=WORD_AT(0x00778D34u),width=mapmaker_canvas.width;
+    if(width<640u || width>5120u || !guest_writable(view,0x24) ||
+       !WORD_AT(view) || !guest_writable(0x0055FA40u,64))return 0;
+    int32_t cy=(int32_t)WORD_AT(view+8u),clip_y=(int32_t)WORD_AT(view+0x18u);
+    int32_t clip_h=(int32_t)WORD_AT(view+0x20u);
+    if(cy<0 || cy>480 || clip_y<0 || clip_y>480 || clip_h<8 || clip_h>480)return 0;
+    float k=640.f/(float)width;
+    int32_t center=(int32_t)width-((int32_t)width/2-1)/2+3;
+    int32_t rh=135,rw=180;
+    if(rh>clip_h){rh=clip_h;rw=(int32_t)(rh*(4.f/3.f));}
+    for(unsigned i=0;i<8;i++)saved[i]=WORD_AT(view+4u+i*4u);
+    WORD_AT(view+4u)=WORD_AT(view+0x14u)=(uint32_t)floorf(center*k+.5f);
+    WORD_AT(view+0xcu)=(uint32_t)floorf(rw*k+.5f);WORD_AT(view+0x10u)=(uint32_t)rh;
+    WORD_AT(view+0x1cu)=(uint32_t)floorf(((float)width*.5f-1.f)*k+.5f);
+    return view;
+}
 static uint32_t mapmaker_canvas_preview_rect(uint32_t frame,uint32_t saved[8])
 {
     if(!mapmaker_canvas.active || WORD_AT(0x0079094Cu)!=102u ||

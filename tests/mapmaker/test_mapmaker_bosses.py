@@ -83,7 +83,7 @@ MUTATIONS = {
                    '        drawn=WORD_AT(buf+0x40u);\n        g_esp=r.sp;'),
     'no-flag': ('    if(any) WORD_AT(hud+BOS_HUD_FLAGS)|=1u;', ''),
     'flag-always': ('    if(any) WORD_AT(hud+BOS_HUD_FLAGS)|=1u;', '    WORD_AT(hud+BOS_HUD_FLAGS)|=1u;'),
-    'no-name': ('bos_play.name[index[k]][0]?bos_play.name[index[k]]:"Boss"', '"Boss"'),
+    'no-name': ('index[k]<BOS_LEVEL_SLOTS && bos_play.name[index[k]][0]?bos_play.name[index[k]]:"Boss"', '"Boss"'),
     # several bars
     'one-bar': ('for(k=0;k<n && slot<cap;k++)', 'for(k=0;k<n && k<1u;k++)'),
     'no-stack': ('WORD_AT(BOS_MARGIN)=margin+(uint32_t)(step*(int)slot);', 'WORD_AT(BOS_MARGIN)=margin;'),

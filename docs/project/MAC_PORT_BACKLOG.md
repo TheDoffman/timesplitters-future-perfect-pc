@@ -1,3 +1,27 @@
+## MapMaker pre-publication native validation (2026-12-01)
+
+Shared query-readiness and native float-contract repairs are implemented; clean
+release rebuilds remain pending. Vulkan now preserves pending results after
+timeline completion instead of treating `VK_NOT_READY` as failure. The actual
+Mac GPU contract and frame replay pass in the isolated repair. Patch3065 keeps
+native floating operations separate; the original bounce fixture passes its
+unchanged exact state/sound checks with that policy. Windows D3D11 behavior is
+unchanged. The POSIX crash fixture now captures its own fault site, retains dSYM
+inputs and waits for report completion; this is a fixture repair, not a new crash
+adapter. Source and measured validation are in STATUS and the owning guides.
+
+MAC-009 remains a genuine native-media exception: Windows/Linux XMV decoding
+uses `src/video/xmv_decode.c` and its FFmpeg loader; Mac production skips movies
+without verified bundled headers and has no native dylib loader. Homebrew
+headers do not establish support. The local real-file fixture now reports that
+capability explicitly on Darwin. Remaining work: native loader/dependency
+packaging, original XMV video/PCM cadence, startup playback and listening checks.
+WAV custom-map music remains separate; native MP3 is also still unavailable.
+
+## MapMaker0.8.0-mapmaker.2 release preparation (2026-12-01)
+
+**Implemented; release builds and package acceptance pending.** Shared game fixes are retained and the launcher source is synchronized to the prepared1.8.3 branch. Windows x64, native Mac ARM64 and Linux x64 game packages must use this exact source revision and pass their supported build/package checks. Native input/MP3, physical controller and full public-WAN acceptance limits remain explicit in `../release/notes/v0.8.0-mapmaker.2.md`; publication does not claim those adapters are complete. All nine assets must be verified before the new build becomes current on Preview > MapMaker.
+
 ## MapMaker contributor integration (2026-11-28)
 
 **Implemented in shared source; native Mac acceptance pending.** Local branch
@@ -14,6 +38,36 @@ WAV and existing settings must continue working. Build the native game and
 launcher, run the listed shared/SDL tests, and exercise original and expanded
 maps, save/load/export/import, custom music and the debug panel on a Mac before
 marking these entries verified. Linux gameplay acceptance is also pending.
+
+## Launcher1.8.3 release preparation (2026-12-01)
+
+**Implemented; release validation pending.** The shared launcher version and numeric assembly versions advance to1.8.3. No platform adapter changes are introduced by the version preparation. Windows x64, Mac ARM64, Linux x64/ARM64 must build/test/package from one revision through the existing four-platform workflow; all22 assets must verify before publication. Reviewed notes: `../release/notes/launcher-v1.8.3.md`. Prior setup validation remains recorded below.
+
+## Offline setup and installed-version completion (2026-12-01)
+
+**Implemented; native build and shared UI verified.** Draft PR637 uses the same tutorial on WPF and Avalonia. Both hosts pass the actual installed tag; completion names the installed game and explains separate update downloads. LauncherPlatform.SetupRuntimeExists uses existing host launch paths, and the shared card checks actual files before readiness and at Play/Finish/Explore. Windows full -Test passes70.94s. Shared tests cover the older-installed offline report, absent/removed runtime and unchanged setup persistence. No OS adapter work, data migration or settings change is required; native Mac local checks pass27 regression groups and87 UI groups, and Linux x64 passes27 plus89. Windows and Linux x64/ARM64 CI is green; hosted Mac CI is queued due to runner capacity. See STATUS and launcher-appearance.md.
+
+## Shared Home status row integration (2026-11-28)
+
+**Implemented; host checks follow the associated PR.** HomeStatusPage rehosts
+existing kind/status/texture/progress controls in measured shared rows, replacing
+absolute offsets that caused texture-status overlap. Both WPF/Avalonia hosts use
+the same geometry; existing update opt-out and SteamOS dock adaptation remain.
+Recovered console/focus work is integrated on c1a5d828a, including Linux ARM64.
+Original native UI evidence is below; current clean-host build/package checks
+are separate PR evidence. See STATUS.md and launcher-appearance.md.
+
+## Console severity colors and pointer focus (2026-11-26)
+
+**Implemented locally; native UI verified.** Shared ConsolePage classification
+and palette render through WPF RichTextBox/native SelectableTextBlock adapters;
+copyable original logs, filters, pause and bounded tails remain shared. Native
+empty states and generated tools find ConsoleOutput. WPF dropdown/disclosure
+focus is keyboard-only; native focus-visible cues remain. Mac67/Linux69 UI groups
+and60 page/size renders per host pass; Windows compilation, rich-run and focus
+checks pass, with full regressions blocked by an unrelated game. Base eec4cb2bf,
+uncommitted; no platform capability deferred. Physical input/display acceptance
+and Mac package lifecycle were not rerun. See STATUS and launcher-appearance.md.
 
 ## Linux launcher architecture and installer (2026-11-27)
 
@@ -8254,6 +8308,13 @@ none of the renderer entries above is a confirmed diagnosis of that symptom.
   passed. Native injected-HTTP discovery/physical activation remains unrun.
   No new native OS capability required. [Contract](../agent-context/release-auto-checks.md).
 
+- **Launcher1.8.2 release integration (2026-11-30):** Automatic game/Preview
+  polling from PR633 and MapMaker map/music controls are ported to a focused
+  branch from current main, preserving its Home update, console and focus fixes.
+  Shared policy/native adapters included; game runtime changes remain on the
+  MapMaker branch. Windows release-candidate regressions pass. Four-platform
+  native CI/package acceptance pending; see STATUS. No new OS capability added.
+
 - **Status:** Awaiting validation
 - **PC behavior:** Launcher 1.3.0 chooses Stable or a named opt-in game preview,
   keeps launcher updates independent, and confirms return to a lower Stable game.
@@ -12051,3 +12112,5 @@ Renderer menu alignment (2026-11-23, current branch): the user superseded immedi
 - **Mac implementation and evidence:** Shared source present; native Mac build,
   gameplay and physical interoperability unverified. Linux Clang/UDP fixture
   passes do not establish Mac/Linux GPU gameplay.
+
+MapMaker UI follow-up (2026-12-01, source5785bf233/final87a4c932f8, draft PR636): shared helpers repair picker coordinates, actual submenu help ownership/occlusion, numeric arrow sizing and console-pointer sprites. All93 affected fixture checks pass on Windows, Linux/Clang and the Mac Mini. The isolated Windows Release rebuild passes; live D3D11 review covers picker/root previews, resizing, Sky dropdown clearance, compact numeric art, and enabled native numeric increment/decrement. Six inherited Mac fixture failures are repaired; native Mac combined checks pass346 with19 skips, and final menu/icon checks pass24. Linux combined checks pass354 with11 skips. Physical controller switching, exact wheel transient frames and Mac/Linux live visuals remain unverified. A subsequent root-zoom flicker capture and read-only trace established cleared Select action IDs; shared source retains their native captions as disabled hints. Final production prompt checks pass on all three hosts and the Windows rebuild passes; actual-window acceptance of this last case remains pending because the capture connection failed. No OS adapter or save-format change is required. Source and measured limits: STATUS and the MapMaker canvas/controls guides. The final wheel fix is now visually accepted in48 Windows frames. Subsequent Linux CI exposed periodic-loss retry lock across acknowledgement blocks; the shared sender now aligns windows, with a failing-before/passing-after codec regression. Native Mac codec/Online checks pass8 with6 LAN skips; Windows checks pass16 and Linux repeated expanded Online transfers pass24. Windows supported rebuild passes. Broad CI is still pending, including a Mac runner-acquisition cancellation caused by hosted ARM64 capacity.

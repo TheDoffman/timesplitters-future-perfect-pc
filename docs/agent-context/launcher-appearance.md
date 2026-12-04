@@ -1,3 +1,51 @@
+## Home status text overlap (2026-11-28)
+
+HomeStatusPage.cs is shared by WPF LauncherAppearance and native NativeAppearance.
+Game status/kind, optional texture status and progress occupy measured rows. The
+old absolute texture-label bottom offset intersected the game-status row; it is
+removed on both hosts. Texture status is single-line/ellipsized at narrow widths,
+retaining its existing host tooltip/details and visibility. Update now/current
+Play and download/Playing eligibility remain unchanged. Shared HomeStatusLayout
+measures actual row geometry at300/536/780 logical widths, including long texture
+messages; the regular native/Windows page-size matrices cover the real shell.
+
+## Console severity colors (2026-11-26)
+
+ConsolePage.cs keeps GameLogTail's explicit-level-first severity rules and adds
+Normal/Debug/Info/Warning/Error. Error/Fatal/Panic/Critical are coral #FF9E95;
+Warn/Warning are amber #FFD18A; Info is blue #85D4FF; Debug/Trace use #9EB4C8;
+normal output remains #C7D9E8. OUT/ERR identify the stream, never importance.
+Explicit Info/Warning overrides failure-related wording; zero-error counters stay
+neutral while positive failures remain errors. Errors only uses this same policy.
+
+ConsoleOutput is a selectable read-only document adapter: WPF RichTextBox and
+native SelectableTextBlock inside ScrollViewer. Both render shared classified
+runs and retain original line text/stream markers for copying. No capture/log
+files change. Existing bounded tail, pause, clear and follow controls remain.
+The footer legend explains colors. MinimalTools/empty-state adapters now find
+ConsoleOutput rather than TextBox. Shared ConsolePresentation checks exercise
+both streams, explicit priorities, failure counters, colored runs and original
+UTF8/newlines/clear; existing tail/filter tests remain authoritative.
+
+## Dropdown mouse focus (2026-11-26)
+
+ComboBox no longer paints its border for IsKeyboardFocusWithin; the field and
+Expander HeaderToggle use NavigationFocus through WPF FocusVisualStyle, which is
+keyboard-only. The expander's IsKeyboardFocused template trigger is removed.
+Native generation strips WPF adorner attributes and retains a focus-visible
+header border; native ComboBox already uses focus-visible. Hover, selection,
+Tab/keyboard operation, controller focus and control focusability are preserved.
+Windows appearance checks focus both controls and assert normal borders plus
+available keyboard cues; Python generation checks guard the shared/native mapping.
+
+## Home Update now and Play current version (2026-11-27)
+
+[Update action contract and checks](launcher-update-action.md): a strictly newer
+release on the installed/selected branch promotes the existing update command;
+a compact installed-version Play link preserves the opt-out. Running/transfer
+states keep priority, and native checks clear stale candidates. Both adapters
+use the shared GameUpdateActionPage eligibility and link event.
+
 ## Coordinated color treatment (2026-11-25)
 
 The launcher retains its navy/blue identity while echoing the game's permanent
@@ -295,3 +343,11 @@ Python launcher tests remain under `tests/launcher`. Native Linux checks use
 passing them validates existing Avalonia behavior, not the new Windows layout.
 Actual Mac execution, native visual adaptation and physical scaling acceptance
 remain separate release checks. See STATUS and MAC_PORT_BACKLOG.
+
+## Offline setup and installed-version completion (2026-12-01)
+
+The tester confirmed an older runtime was installed: offline play was valid, but generic completion copy obscured which version would launch. Both appearance hosts now pass the installed game tag to the shared tutorial; the ready card names that tag, labels the action Play installed, and explains that updates require a separate download. It does not use the selected release/catalog tag as installed state. Existing offline Play remains available; no automatic download or channel switch is added.
+
+The card independently checks actual runtime files through LauncherPlatform.SetupRuntimeExists. Packaged Windows requires the executable and Launch.ps1; native hosts use their normal GamePath, including checkout paths. UpdateSetup normalizes supplied readiness against file presence. Play, Finish and Explore recheck at the action edge, returning to Install if files vanished after refresh without marking setup complete. This is a demonstrated stale-state guard, not a claim that the tester had no runtime.
+
+Shared WPF/Avalonia tests cover data-only import, false/stale host readiness, a present inert runtime, removal between render and each completion action, retained pending markers, installed0.7.0 versus undownloaded0.8.0 copy, and playing the existing version without an install request. The absent-runtime regression compiles and fails against the earlier implementation. Windows full build -Test passes. Mac native checks pass27 regression groups plus87 UI groups; Linux x64 passes27 plus89. The WPF completion card is rendered with Georgia and checked for unclipped copy/actions. Exact source receipts, CI status and host limits are recorded in STATUS.

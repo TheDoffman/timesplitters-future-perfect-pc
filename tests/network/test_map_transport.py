@@ -1,5 +1,6 @@
 """Real two-process LAN/Online framing with a lossy owned loopback bridge."""
 import os
+import json
 from pathlib import Path
 import socket
 import subprocess
@@ -30,7 +31,7 @@ def test_map_transport(tmp_path,mode,size,choice):
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as choose:
         choose.bind(('127.0.0.1',0));port=choose.getsockname()[1]
     bridge=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);bridge.bind(('127.0.0.1',0));bridge.settimeout(.01)
-    stop=threading.Event();forwarded=[];failures=[]
+    stop=threading.Event();forwarded=[];failures=[];trace=[]
     def relay():
         peers={};pending=[];data_seq=ack_seq=0
         try:
@@ -47,12 +48,16 @@ def test_map_transport(tmp_path,mode,size,choice):
                 target,token=peers[target_ip];out=data[:40]+token+data[56:]
                 if len(data)>84 and data[68:76]==b'TSFMAP2\0':
                     kind=int.from_bytes(data[84:88],'little')
+                    event={'kind':kind,'generation':int.from_bytes(data[88:92],'little'),
+                           'part':int.from_bytes(data[100:104],'little'),'source':ip.hex(),'drop':False}
+                    if kind==2:event['bits']=data[108:116].hex()
+                    trace.append(event)
                     if kind==1:
                         data_seq+=1
-                        if data_seq%11==0:continue
+                        if data_seq%11==0:event['drop']=True;continue
                     else:
                         ack_seq+=1
-                        if ack_seq%7==0:continue
+                        if ack_seq%7==0:event['drop']=True;continue
                     forwarded.append(kind)
                     # Delay alternating data packets to exercise out-of-order arrival.
                     if kind==1 and data_seq%2:pending.append((now+.015,out,target));continue
@@ -69,10 +74,13 @@ def test_map_transport(tmp_path,mode,size,choice):
         assert key.exists() and key.stat().st_size==8,host.communicate(timeout=2)
         guest=subprocess.Popen([str(exe),'guest',*common],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,**flags);processes.append(guest)
         outputs=[]
-        for process in processes:
+        for index,process in enumerate(processes):
             out,err=process.communicate(timeout=70);outputs.append((process.returncode,out,err))
+            (tmp_path/('host' if index==0 else 'guest')).with_suffix('.log').write_text(out+err)
         assert not failures,failures
-        assert all(code==0 and 'PASS:' in out for code,out,_ in outputs),outputs
+        if not all(code==0 and 'PASS:' in out for code,out,_ in outputs):
+            (tmp_path/'relay.json').write_text(json.dumps(trace))
+            pytest.fail('\n\n'.join(f'{peer}: exit {code}\n{out}{err}' for peer,(code,out,err) in zip(('host','guest'),outputs)))
         if mode=='online':assert 1 in forwarded and 2 in forwarded and 3 in forwarded
     finally:
         stop.set();thread.join(timeout=2);bridge.close()

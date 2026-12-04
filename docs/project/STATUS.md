@@ -1,3 +1,65 @@
+## MapMaker release validation repairs (2026-12-01)
+
+Launcher1.8.3 is public from main0adb08f71798a5a34f9e9ecf9d9caac9c2dbcb22:
+official release run46689625114 passed all four targets. All22 published assets
+were independently downloaded and checked against manifests, receipts, hashes,
+architecture and aliases. Latest remains the stable launcher. PR637 is merged.
+
+Game candidate0e5fbab69 was not published. Its complete Windows suite passed
+8,893 tests with62 skips and127 subtests in1,845.92s after removing a broken
+task-only injected Git config from child PowerShell environments. A focused
+repeat passed107 tests/3 skips/59 subtests. Package creation then stopped on
+missing local launcher artwork, now restored from the checksum-pinned artwork.
+The native Linux supported build and protected-MMIO test also passed.
+
+Mac candidate build/self-tests,87 launcher UI groups,1412-file package
+installation/preservation, and a70s/3900-present/zero-Vulkan-error menu boot
+passed; an isolated editor route visibly fits Small Open in its preview frame.
+Broader native checking found5 failures among7,957 passes/203 skips: two crash
+fixture races/symbol issues, two unsupported native XMV cases, and ARM64 fused
+rounding in an exact bounce comparison. All75 patch cases passed with2 skips.
+
+The extra Mac GPU gate exposed a real pending-query bug. Diagnostic results
+show `VK_NOT_READY` after timeline completion and success about1ms later. The
+old production adapter fails the new Windows query regression; its repair
+passes, and the isolated Mac GPU exact-count and frame-replay contracts pass.
+Shared native compile policy now prevents floating contraction; the original
+bounce fixture passes exact assertions without relaxed tolerances. Crash
+fixtures retain objects for dSYM, fault at their own symbol and wait for report
+completion. The Mac XMV skip records the existing MAC-009 capability gap rather
+than claiming playback from available headers. Focused repair checks pass93 tests with8 platform skips on Windows and22 tests with4 explicit media/timer skips on Mac. The complete existing110-entry patch order remains unchanged, with3065 separately required last; full-stack application updates only the title CMake file. Fresh clean-source package and
+whole-suite checks are pending before publishing the replacement Preview.
+
+## MapMaker0.8.0-mapmaker.2 release preparation (2026-12-01)
+
+User authorized publication of a new launcher and replacement MapMaker Preview for Windows/Mac/Linux. The integration retains the MapMaker game source and imports the verified launcher1.8.3 branch, including main's newer console, Home status and Update now controls. Launcher source is identical to the prepared1.8.3 branch; native/Windows launcher regressions must run again in this integration. Existing preview-only packaging tests are retained. Reviewed player notes accompany VERSION0.8.0-mapmaker.2. The expected final game release has nine Windows x64/Mac ARM64/Linux x64 ZIP/checksum/BUILD assets, channelmapmaker, prerelease=true,latest=false. Stable0.7.2 remains unchanged. Builds, package checks and publication are still pending.
+
+## Reported issues completion follow-up (2026-12-01)
+
+Final wheel fix abf765a3f now has actual-window acceptance:48 frames across four native wheel events retain the primary mouse/keyboard rows and panel geometry, with Select using disabled tint briefly. This supersedes the earlier capture limitation. The bounded D3D11 run used1280x720 rendering on the3440x1440 display and preserved profiles/signatures. Evidence: wheel-confirmed-frames.json and wheel-confirmed-contact.jpg.
+
+CI5c64bb4ae passed every Windows/Mac runtime and patch job plus the Mac GPU job. Linux repeated an expanded Online transfer stall. A local instrumented reproduction found generation2 stuck at hole213:22 outstanding packets crossed a64-part acknowledgement boundary, and dropping every11th DATA packet repeatedly discarded the same missing chunks. The new codec regression reproduces this before the fix and passes after it. Sender windows now stop at the acknowledgement block boundary; packet formats, consent and timeouts are unchanged. The Windows codec checks pass2 cases; the full Windows codec/transport/native-handoff selection passes16 in92.54s. Native Mac codec/Online transport checks pass8 with6 LAN skips in44.46s. Linux repeated expanded Online transfers pass all24 cases (8 repetitions across3 consent/music choices). The supported Windows Release build and its complete required build checks also pass. Per-peer failure logs now include an owned relay trace and untruncated diagnostics. Evidence: ack-before/after.log, ack-windows.log, ack-mac.log, stall-fixed-1..8.log, ack-game-build.log. Fresh broad CI remains a separate gate: a Mac job was cancelled before receiving a runner, with GitHub reporting macOS ARM64 capacity constraints. A retry was refused while the rest of the run was still active; that cancellation is not a code-test result.
+
+## MapMaker reported UI repairs (2026-12-01)
+
+Implementation source5785bf233085a8ae48a163d921cf55d774ebea1e, draft PR636 from MapMaker baseb3da0d534. Shared repairs cover the tile-picker viewport/clip, no-argument help painter, actual type0 submenu ownership and parent-dialog avoidance, numeric spinner art, and duplicate console-pointer sprites. Controller behavior, native interaction rectangles, map data and installed files are preserved.
+
+All93 affected production-source fixture checks pass on each host: Windows x64/MSVC14.44 in46.47s; Ubuntu24.04/Clang in166.09s; Mac Mini/macOS27.0.1 ARM64/Apple Clang21/Python3.12.12 in66.01s. Suites cover canvas/resize and restoration, pointer ownership/mutations, menu input/mutations, and text/icon/prompt scopes. The full pinned runtime patch stack applies cleanly. Repository context/backlog checks pass (23 policy/canvas checks). Evidence: D:/CodexValidation/mapmaker-reported-ui, including windows-final.log, linux-final-5785.log and final-validation.log/json. The native Mac handoff used a verified Git source archive; no personal game data or saves were used.
+
+The Mac widget fixture originally required bit-exact geometry after an affine round trip. Measurement found five target-X floats differing by7.63e-6 logical units. The fixture now uses its existing coordinate tolerance for owned geometry while retaining exact metadata/timer and inactive-state comparisons. No production floating-point policy changed.
+
+An additional GCC probe initially passed75/93, with18 blocked by existing whole-menu guest-stub attribute/format warnings and indentation. Indentation-only ambiguity is repaired; broader GNU fixture warnings remain outside this visual change. The documented Linux compiler is Clang, with strict warnings retained.
+
+The isolated Windows Release rebuild completed with all supported build tests and executable sealing. Live D3D11 review used a disposable Test Lab profile at1280x720, switching between1920x1080 fullscreen and a640x480 window: the picker remains centered/unclipped, the grid preview fits its frame, and the help panel stays left of the pause menu and nested Sky dropdown. A room and Story AI entry were created; numeric arrows render compactly. Three actual-window images and windows-visual-validation.json are retained in the validation directory. CPU shadow dumps can omit surrounding2D content during preview rendering; they are not reliable substitutes for the observed window. The bounded runner exited cleanly, reporting unchanged profile files and valid signatures.
+
+The six inherited Mac CI fixture failures are repaired without weakening production checks: deterministic RNG evaluation, defined invalid-table test data, alias-safe float-bit reads, valid runtime mutations, and populated icon fixture data. Combined checks pass on native Mac (346 passed,19 skipped) and Linux/Clang (354 passed,11 skipped). Windows repaired families passed271 with one icon fixture failure, followed by all8 corrected icon cases; UI/FOV checks pass102 with2 skips. Linux transport matrix passes12 cases plus8 repeated expanded Online transfers; fresh CI remains required because a previous Linux job hit its transfer deadline. Per-peer logs and failure progress are now retained for diagnosis, with no protocol or timeout change.
+
+Final source87a4c932f8 retains native numeric input. A temporary generic choice-arrow route was rejected after live clicks showed interception. Numeric rows must not enter that cache; a regression assertion now enforces this. Native7FD20 calls756A0/755D0; Stationary and Patrol disable respawn controls. Live D3D11 arrow-center clicks with Spawn & Attack selected changed maximum1→2→1 and delay00:00→00:01→00:00. Final supported Windows rebuild passes; final menu/context checks pass37 on Windows, menu checks16 on Linux and menu/icon checks24 on native Mac. Actual capture: live-native-numeric.jpg. Wheel replay delivered four native wheel events and help remained present afterward; exact transient-frame flicker and physical controller switching remain unverified. Mac/Linux live visuals remain pending. Existing black numeric value rectangles are still native rendering and are not claimed repaired.
+
+A follow-up actual-window burst captured remaining root zoom flicker: native wheel ticks temporarily clear Select's action ID to FFFFFFFF while retaining its caption, which removed both its mouse and keyboard rows and changed panel height. The shared panel now retains root rows with disabled tint, leaving native input flags unchanged; submenu filtering remains strict. The initial +8 disabled-flag handling alone was insufficient; a read-only115-second native trace established the cleared-ID case. Both production prompt fixtures pass on Windows, native Mac and Linux/Clang, including suspended IDs, unchanged eligibility and submenu exclusion. The final supported Windows rebuild and37 text/prompt/context checks pass. The final bounded replay ended cleanly with profiles unchanged and signatures valid. Actual-window acceptance of the last cleared-ID handling remains unverified: the desktop capture tool disconnected after the initial64-frame retest and reset also failed. That retest exposed the missing case before the final fix; it is not passing evidence for the final fix. Evidence: wheel-probe-state.json, wheel-id-fixtures.log, wheel-id-mac.log, wheel-id-linux.log, wheel-id-build.log, wheel-final-checks.log. Earlier CI88be53 passed all Mac and Linux jobs; Windows runtime shards were still running at the last check, and that revision does not cover this final prompt follow-up.
+
+These source fixes are not merged or published. The separate offline setup report has not been reproduced: PR637 adds coverage for data import without runtime installation and passes all four launcher platform checks without claiming a production fix.
+
 ## MapMaker consent silver divider (2026-11-29)
 
 The confirmation uses the existing native silver separator between map details
@@ -598,6 +660,93 @@ Logs and isolated build outputs are under `D:/CodexBuilds/TSFP-mapmaker` on this
 host; private game data, personal saves/settings and the other working checkout
 were preserved. No release was published and no native Mac/Linux execution is
 claimed. See [Mac follow-up](MAC_PORT_BACKLOG.md#mapmaker-contributor-integration-2026-11-28).
+
+## Launcher1.8.3 publication preparation (2026-12-01)
+
+User requested a new launcher and replacement current MapMaker Preview for Windows/Mac/Linux. Launcher1.8.3 advances shared version/assembly metadata and includes the verified offline setup fixes. Player notes were written and checked against the launcher-v1.8.2 source range. The official22-asset four-platform workflow remains the publication route; preparation is not publication. Required checks will run on this exact versioned source. The Stable game remains0.7.2.
+
+## Offline setup completion and installed version (2026-12-01)
+
+Draft PR637 now includes production repairs. The user confirmed the report involved an older installed game: the generic ready card did not identify that version, making it appear that undownloaded0.8.0 was ready. Both hosts now pass the actual installed tag to the shared card. It names that tag, offers Play installed and explains separate update downloads. Offline play of an existing game remains available.
+
+Independent stale-state coverage also demonstrated that host-ready booleans could show completion when launch files were absent. The card now checks actual runtime files and rechecks Play, Finish and Explore. Missing/removed runtime returns to Install and preserves pending setup. The new regression failed before the change; all shared UI tests pass afterward, including0.7.0 installed/0.8.0 undownloaded, data-only import, three stale completion actions, explicit install/play separation and existing tour persistence.
+
+Windows full launcher build -Test passes70.94s, including116 updater checks and the complete shared UI/appearance/download/recovery/settings suites. The same sourcef08c7cada builds and tests on the Mac Mini:27 native regression groups and87 shared UI groups pass. Native Linux x64 also builds and passes27 native regression groups plus89 shared UI groups. Windows/Linux x64/Linux ARM64 launcher CI is green; hosted Mac CI remains queued amid GitHub ARM64 capacity constraints. The native Mac source archive SHA-256 is872cebbde6c9ff15da6898b40e6f48aab29b78a44713ae55c7ed14e3ba07430e, with an exact shallow Git metadata handoff preservingf08c7cada and clean source status. Linux uses a separate D: archive/metadata validation copy because a Windows linked worktree gitdir cannot be resolved by native Linux Git. Local LFS passthrough is confined to the validation copies; no private assets were transferred. The actual WPF ready card was rendered with Georgia and checked for complete text and button layout: launcher-ready-card.png. Evidence: launcher-final-windows/mac/linux.log. No installed launcher, personal maps, saves or settings were modified. The original regression-only CI evidence below is historical and does not establish this new implementation's native acceptance.
+
+## 2026-11-28 - Console/focus integration and Home status overlap
+
+Recovered the complete previously staged console/focus change from the missing
+Launcher Redesign worktree's retained Git index. The original index/branch and
+other active checkouts were preserved. Integrated onto current main c1a5d828a in
+feature/launcher-console-focus-status; newer Home Update now/Play current version,
+launcher1.8.1 and Linux ARM64 changes remain intact. Earlier November26 evidence
+below describes the original task snapshot, not today's integration build.
+
+The reported Home overlap came from an absolute texture-status bottom offset
+intersecting the game-status line. Shared HomeStatusPage now lays out game status,
+texture status and progress in measured rows on WPF/Avalonia. Real Home previews
+at1184/940 widths were inspected with the reported text. Shared regression checks
+assert non-overlap with long messages at300/536/780 logical widths. Updated the
+existing appearance test to find the new selectable ConsoleOutput adapter.
+Windows full -Test passes121.86s; initial PR628 CI passes Windows, Mac ARM64,
+Linux x64/ARM64, combined package and PR validation. A later README-only main
+merge retains identical launcher/test bytes and both status entries; the updated
+PR runs fresh validation. Python shared-theme/focus propagation passes4 cases. No game data or preferences
+were changed; publication/version updates are outside this source integration.
+
+## 2026-11-26 - Console severity colors and dropdown focus (local)
+
+Uncommitted feature/console-severity-colors, based on eec4cb2bf. Shared severity
+classification colors selectable console lines by importance on WPF/Avalonia;
+original logs and stream tags stay intact. Dropdowns and disclosure headers use
+keyboard-only focus cues, avoiding persistent mouse-focus boxes.
+
+Windows x64/.NET Framework4.8 app/test compilation passes. Standalone shared
+ConsolePresentation checks pass explicit levels on both pipes, zero/positive
+failure counters, distinct rich runs, original UTF8/newlines and read-only/clear.
+WPF screenshot of the real Console page was inspected. Appearance tests pass
+button/dropdown/disclosure focus guards, then stop at the existing download guard
+because an unrelated game process is running. Full Windows -Test remains blocked
+by that session; no unrelated processes were stopped. Local logs are
+build/integration-notes/console-{windows,focus,linux}.log.
+
+Linux/WSL Ubuntu24.04 x64/.NET8/Avalonia11.3.22 passes69 shared UI groups and
+package install/corruption/repair/helper-restart preservation checks. Native Mac
+ARM64/.NET8/Avalonia11.3.22 compiles/signs and passes67 shared UI groups. Both
+native hosts pass60 page/size renders at1x including the console, settings draft
+retention and animation cancellation. Mac package lifecycle was not rerun;
+physical Deck, Retina/multi-monitor and physical controller acceptance are not
+claimed. Existing isolated native fixtures were updated only after baseline
+checks of affected compiled files. No version bump, push, merge or release.
+## Borderless README downloads
+
+The platform download table is replaced with centered inline links, removing
+GitHub's cell borders around the Windows/Mac/Linux choices. Existing compact
+navy SVG buttons and all six platform/download/source destinations are retained.
+Platform requirements and Linux installer/manual ZIP/ARM64 game notes remain
+visible below the buttons. Structural/link checks, context and whitespace
+checks pass. Documentation-only layout; no runtime build required.
+
+## Compact README platform buttons
+
+README download buttons are196x40 navy SVGs with pale-blue platform icons and
+clear labels. Direct download destinations remain unchanged. A local browser
+render of all three at their actual size was visually inspected on white and
+GitHub-dark backgrounds; labels/icons/arrows fit without clipping. SVG XML,
+self-contained asset checks, link preservation, whitespace and context checks
+pass. Documentation artwork only; no launcher/game build required.
+
+## Launcher1.8.1 release preparation
+
+Launcher-only patch release for merged PR625: Home offers Update now for a newer
+compatible game on the installed/selected channel, with explicit Play current
+version and preserved busy/Playing/download guards. Game stays0.7.2. Versioned
+Before/Now notes reviewed; public1.8.0 remains immutable. Windows maintained
+build-launcher.ps1 -Test -RequireArtwork passes, including full updater/sharedUI,
+settings, sessions and maintenance checks. Python launcher-publication/Linux
+installer tests pass68 tests and23 subtests. Context and whitespace checks pass.
+Four-platform candidate CI/package checks and main integration are still required;
+source preparation is not publication. Physical Deck acceptance is not claimed.
 
 ## README launcher1.8.0 preview refresh
 
@@ -48887,3 +49036,36 @@ limitless/mapmaker-canvas and made the count follow that fixed table. All seven
 Node tests pass, including denial of arbitrary/private paths and existing byte/
 redirect caps. No CI gate or security bound disabled. Launcher release1.8.2 is
 being integrated separately against main to preserve newer launcher fixes.
+
+## Launcher1.8.2 publication preparation (2026-11-30)
+
+User requested publishing Windows/Mac/Linux automatic checks and updating the
+existing D: copy while preserving all maps, saves and settings. Version1.8.2
+was unused in the release catalog. release/launcher-1.8.2 starts from main
+bf03b3d82. A scoped three-way patch brings launcher/launcher-test changes from
+PR633's lineage; it does not merge the experimental game branch or move its
+published tag/assets. Main's Home update/current-Play behavior, console colors,
+focus fixes and status-row layout are preserved. Overlapping native UI guards
+and tests were combined. Launcher version is numeric1.8.2; reviewed notes cover
+auto checks, MapMaker map/music UI and additional launcher changes since1.8.1.
+
+Windows candidate build/test passed in62.56seconds, including the real HTTP
+automatic-discovery case and current main's UI contracts. Official four-platform
+CI must pass before main integration/publication; this is not a published build.
+Root D: game's current version/channel and every personal file will be measured
+at installation time, backed up and reverified after a launcher-only update.
+
+PR633 itself is still separate against feature/mapmaker-upstream. Its Scope
+failure came from an obsolete five-topic context-reader allowlist rejecting
+that branch's supported seven-topic manifest. The targeted fix explicitly
+admits limitless/mapmaker-canvas without loosening path/size/redirect guards;
+all seven Node tests pass. That branch is being revalidated rather than bypassed.
+
+Release-branch CI found an unrelated assertion carried from the experimental
+native game helper: test_native_mac_launcher.py expected TSFP_MUSIC_DIR from a
+Python game environment adapter that this launcher-only port deliberately does
+not change. Restored that file to current main, retaining its original tests;
+launcher music routing remains covered by the shared C# launcher tests. No game
+helper or CI gate was changed. The source-only release now excludes all such
+portable-game packaging/helper test additions. Native/Windows release packages
+are rebuilt and revalidated from the resulting commit.

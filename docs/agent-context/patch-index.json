@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "loaderSha256": "b783a9cf79d457198dd1c59486317b3a960f6368c7238761b145983fca12eeb1",
+  "loaderSha256": "a156863f646587f5d2bb4ace6f6cef306970bcabda63dcd2f6decee3743323ed",
   "patches": [
     {
       "name": "0010-dsound-audio-timing.patch",
@@ -2191,6 +2191,14 @@
       ]
     },
     {
+      "name": "2655-mapmaker-desktop-cursor.patch",
+      "path": "patches/graphics/interface/2655-mapmaker-desktop-cursor.patch",
+      "sha256": "e280615ee69d763ccbb3139ef994ba695861a9eb0269e9f042306eae5782ae35",
+      "targets": [
+        "titles/futureperfect/src/recomp_manual.c"
+      ]
+    },
+    {
       "name": "2660-mapmaker-map-consent.patch",
       "path": "patches/graphics/interface/2660-mapmaker-map-consent.patch",
       "sha256": "3bf53d81c3b8513ed29c24d64289263c7016f9fcfe2e53cc4cb0ed2771dceb7c",
@@ -4238,6 +4246,14 @@
       "name": "2160-custom-music-codec.patch",
       "path": "patches/media/2160-custom-music-codec.patch",
       "sha256": "ac44c0cacd1a23e30c78ff56a75cb280d817b4806c58739117a71709b7d3265d",
+      "targets": [
+        "titles/futureperfect/CMakeLists.txt"
+      ]
+    },
+    {
+      "name": "3065-native-float-contraction.patch",
+      "path": "patches/compiler/3065-native-float-contraction.patch",
+      "sha256": "4778342dbf04810925558a36e025069af2288eced03e9606d44088aaf027971b",
       "targets": [
         "titles/futureperfect/CMakeLists.txt"
       ]
