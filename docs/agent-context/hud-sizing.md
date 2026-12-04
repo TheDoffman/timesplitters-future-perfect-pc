@@ -57,3 +57,26 @@ ordinary/oversized bounds, aspect ratios, guest ABI/UV/colour preservation,
 deferred flush/restoration and unrelated/split-view guards. Removal controls
 reject old placement, missing flush and missing restoration. These CPU fixtures
 verify the placement boundary; real mission captures establish visible coverage.
+
+## Campaign cinematic bars
+
+Campaign Story and scripted in-game cinematic overlays draw no top/bottom bars
+on a resolved display, at4:3,16:9,16:10 or ultrawide, including animated phases.
+The existing0880 rectangle wrapper identifies only US return PCs6F322/6F34B and
+13970E/13972E; all other rectangles retain their original calls and arguments.
+`pc_cutscene_bar_height` returns zero for valid output/geometry. Unknown output
+and invalid geometry retain the original fallback. There is no new setting.
+
+`pc_cutscene_aperture_margin` retains the previous adaptive calculation solely
+for `pc_cutscene_camera_zoom`, so camera composition, original zoom transitions,
+projection/CPU culling and the ultrawide backdrop guard stay identical. Do not
+remove the camera correction together with the overlays. Subtitle calls, fades,
+scope borders, title reveal masks and recorded-movie fitting are separate.
+
+`test_cutscene_letterbox.py` compiles the actual patched wrapper and camera,
+checks all four matte callers and neighbouring/unrelated callers, both guest
+ABI paths, ratios and animation, and rejects retained-bar/camera/dispatch
+mutations. With the verified local US XBE it lifts and executes both original
+cinematic routines, preserving subtitle/render-state counts and other overlays.
+CPU fixtures are separate from a rebuilt game and reviewed scene captures;
+see STATUS for the validation scope.
