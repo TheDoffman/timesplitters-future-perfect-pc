@@ -1,3 +1,15 @@
+## Campaign cutscene bar removal (2026-12-04)
+
+**Shared source implemented; native Mac CPU fixture verified.** Existing exact
+Story/scripted matte caller filtering uses pc_cutscene_bar_height from the common
+header; valid resolved displays now suppress those overlays on Windows/Mac/Linux.
+The established camera aperture/zoom remains independent and unchanged, so no
+new OS adapter is needed. Native Darwin arm64 Clang passes production wrapper,
+camera and three causal controls; Windows34 focused/original-US tests and Linux
+GCC/Clang4 controls each pass. Full game build and live native scene acceptance
+remain unverified. This supersedes the older adaptive-visible-bars policy under
+MAC-020/MAC-035 for resolved outputs. No release or normal install changed.
+
 ## Chat appearance and channel switching (2026-12-03)
 
 Follow-up: size/opacity are sliders in the shared menu and launcher; duration

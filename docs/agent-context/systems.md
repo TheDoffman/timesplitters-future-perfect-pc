@@ -959,3 +959,5 @@ native starts/ends and altered-signature fallbacks.
 [Audio loop boundaries](systems-continuation.md#audio-loop-boundaries).
 
 [Linux ARM64 ucontext/MMIO and crash metadata](linux-game.md#linux-arm64).
+
+Campaign bars: [shared policy](hud-sizing.md#campaign-cinematic-bars).

@@ -34,14 +34,11 @@ static inline void pc_cutscene_movie_crop(unsigned width, unsigned height,
     if (width == 720 && height == 480) { *left = 38; *right = 42; }
 }
 
-/* The US game's camera/viewport coordinates have a 4:3 reference shape.
- * Preserve the original fully-open picture's aspect, then scale the current
- * animated matte by the resulting height. Work in guest pixels: each renderer
- * already maps those coordinates to the selected output resolution.
- * Wider-than-cinematic displays fill horizontally with a proportional crop
- * of the vertical aperture, never a side matte or a stretched projection.
- * A zero output mode retains the original/legacy presentation. */
-static inline int pc_cutscene_bar_height(unsigned width, unsigned height,
+/* Preserve the established cinematic camera aperture independently of the
+ * visible mattes. Guest pixels use a 4:3 reference shape; wider displays crop
+ * vertically to fill without exposing authored backdrop edges. This margin
+ * still controls camera framing, but no longer requests a black overlay. */
+static inline int pc_cutscene_aperture_margin(unsigned width, unsigned height,
                                          int viewport_height, int full_bar,
                                          int animated_bar)
 {
@@ -54,6 +51,21 @@ static inline int pc_cutscene_bar_height(unsigned width, unsigned height,
     if (full <= 0) return 0;
     adjusted = animated_bar * full / full_bar;
     return (int)(adjusted + .5);
+}
+
+/* Campaign mattes are overlays, not missing scene pixels. Hide both pairs
+ * on a resolved display, including 4:3 and intermediate animation frames.
+ * Keep the established camera aperture separate so removing bars does not
+ * change the lens, reveal ultrawide backdrop edges, or add a zoom transition.
+ * Without a usable output retain the original fallback presentation. */
+static inline int pc_cutscene_bar_height(unsigned width, unsigned height,
+                                         int viewport_height, int full_bar,
+                                         int animated_bar)
+{
+    if (!width || !height || viewport_height <= 0 || full_bar <= 0 ||
+        full_bar >= viewport_height / 2 || animated_bar < 0 || animated_bar > full_bar)
+        return animated_bar;
+    return 0;
 }
 
 static inline int pc_cutscene_bar_width(unsigned width, unsigned height,
@@ -77,7 +89,7 @@ static inline float pc_cutscene_camera_zoom(unsigned width, unsigned height,
         animated_bar >= viewport_height / 2 || full_bar <= 0 ||
         animated_bar > full_bar || full_bar >= viewport_height / 2)
         return 1.f;
-    adjusted = pc_cutscene_bar_height(width,height,viewport_height,full_bar,animated_bar);
+    adjusted = pc_cutscene_aperture_margin(width,height,viewport_height,full_bar,animated_bar);
     zoom = (float)(viewport_height - 2 * adjusted) /
            (float)(viewport_height - 2 * animated_bar);
     if (!width || !height) return zoom;

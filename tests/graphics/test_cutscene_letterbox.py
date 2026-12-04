@@ -53,12 +53,21 @@ def fixture_source():
     return fixture.replace('/* PRODUCTION_WRAPPER */', wrapper.group()).replace('/* PRODUCTION_CAMERA */', camera)
 
 
-@pytest.mark.parametrize('mutation', ['none', 'bars', 'camera', 'menu-fov', 'air-lift-fov', 'movie-fit', 'movie-inset'])
+@pytest.mark.parametrize('mutation', ['none', 'bars', 'legacy-bars', 'camera', 'menu-fov', 'air-lift-fov', 'movie-fit', 'movie-inset'])
 def test_cutscene_rectangle_filter(tmp_path, mutation):
     source = fixture_source()
     if mutation == 'bars':
         source = source.replace('uint32_t frame = g_esp, caller = FP_MEM32(frame);',
                                 'uint32_t frame = g_esp, caller = 0;')
+    elif mutation == 'legacy-bars':
+        header = (ROOT / 'src/gameplay/pc_cutscene.h').read_text()
+        start = header.index('static inline int pc_cutscene_bar_height(')
+        end = header.index('static inline int pc_cutscene_bar_width(', start)
+        block = header[start:end]
+        assert '    return 0;' in block
+        header = header[:start] + block.replace('    return 0;',
+            '    return pc_cutscene_aperture_margin(width,height,viewport_height,full_bar,animated_bar);') + header[end:]
+        (tmp_path / 'pc_cutscene.h').write_text(header, encoding='utf-8')
     elif mutation == 'camera':
         source = source.replace('zoom=cutscene_camera_zoom();', 'zoom=1.f;')
     elif mutation == 'menu-fov':

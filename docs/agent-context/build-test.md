@@ -1036,7 +1036,7 @@ Mac omits2620/2625; Story uses production guards.
 
 [PR](release-speed.md).
 
-Coronas: [tests](hud-sizing.md#world-light-coronas).
+[Coronas and campaign bars](hud-sizing.md).
 
 [ARM64](build-test-continuation.md#linux-arm64).
 

@@ -253,7 +253,7 @@ static void original_scenes(void)
                 baseline = 0; mode = shapes[shape];
                 resized = pc_cutscene_bar_height(mode.width,mode.height,480,full,animated);
                 side = pc_cutscene_bar_width(mode.width,mode.height,640,480,full,animated);
-                if (!resized && !side && (!scene || phase)) expected -= 2;
+                if (mode.width && mode.height && (!scene || phase)) expected -= 2;
                 run_original(routine, expected);
                 CHECK(subtitles == original_subtitles && states == original_states);
                 for (i = 0; i < original_count; ++i) {
@@ -335,13 +335,13 @@ int main(void)
             draws = 0; sub_0001EFB0(); CHECK(draws == 1);
         }
     }
-    /* Independently calculated reference heights and animation checks. */
-    CHECK(pc_cutscene_bar_height(1280,960,480,69,69) == 69);
-    CHECK(pc_cutscene_bar_height(1920,1080,480,69,69) == 12);
-    CHECK(pc_cutscene_bar_height(3840,2160,480,69,69) == 12);
-    CHECK(pc_cutscene_bar_height(1920,1200,480,69,69) == 35);
+    /* Visible displays remove the mattes without changing the camera aperture. */
+    CHECK(pc_cutscene_bar_height(1280,960,480,69,69) == 0);
+    CHECK(pc_cutscene_bar_height(1920,1080,480,69,69) == 0);
+    CHECK(pc_cutscene_bar_height(3840,2160,480,69,69) == 0);
+    CHECK(pc_cutscene_bar_height(1920,1200,480,69,69) == 0);
     CHECK(pc_cutscene_bar_height(3440,1440,480,69,69) == 0);
-    CHECK(pc_cutscene_bar_height(1920,1080,480,71,36) == 7);
+    CHECK(pc_cutscene_bar_height(1920,1080,480,71,36) == 0);
     CHECK(pc_cutscene_bar_height(0,0,480,71,36) == 36);
     CHECK(pc_cutscene_bar_height(1920,1080,0,71,36) == 36);
     for (i = 0; i < sizeof other / sizeof *other; ++i) {
@@ -411,6 +411,8 @@ int main(void)
             for(int phase=0;phase<=71;phase++) {
                 float zoom=pc_cutscene_camera_zoom(width,height,480,71,phase);
                 CHECK(pc_cutscene_bar_width(width,height,640,480,71,phase)==0);
+                CHECK(pc_cutscene_bar_height(width,height,480,71,phase)==
+                      (width && height ? 0 : phase));
                 CHECK(isfinite(zoom) && zoom>0.f);
                 if(height && aspect>480.f/338.f*4.f/3.f)
                     CHECK(zoom>=previous-.00001f);
@@ -424,6 +426,6 @@ int main(void)
         }
     }
     free(memory);
-    puts("PASS: adaptive cutscene bars, animation, other overlays and guest ABI");
+    puts("PASS: no cinematic bars, preserved camera aperture/animation, overlays and guest ABI");
     return 0;
 }

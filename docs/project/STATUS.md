@@ -1,3 +1,21 @@
+## 2026-12-04 - Remove campaign cutscene bars (local)
+
+On fix/campaign-cutscene-bars, base e8a102934. The existing adaptive policy
+intentionally retained69 guest pixels at4:3,12 at16:9 and35 at16:10 for Story
+mattes. Both Story and scripted in-game cinematic matte pairs are now suppressed
+for valid resolved output. Existing exact caller filtering preserves all other
+rectangle draws, subtitle/state calls, movie fitting and the guest ABI.
+The previous adaptive margin is retained independently for camera zoom, preserving
+shot framing, transitions, projection/culling agreement and ultrawide backdrops.
+No changes to personal settings, saved games, assets or the installed executable.
+
+Windows MSVC34 focused tests pass, including original checksum-verified US
+cinematic routines, camera/feed/UI regressions and causal mutation controls.
+Native Mac arm64 Clang and Linux/WSL GCC/Clang each pass the production wrapper/
+camera fixture plus dispatch, retained-bars and camera removal controls (4 each).
+Full patch application succeeds. No full game rebuild or live mission capture
+is claimed. Source is local; no push, merge, package or publication performed.
+
 ## Chat size and opacity sliders (2026-12-03)
 
 Text size and background opacity now use sliders in game and launcher, with
