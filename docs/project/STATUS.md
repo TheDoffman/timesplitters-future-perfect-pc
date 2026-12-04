@@ -16,6 +16,15 @@ camera fixture plus dispatch, retained-bars and camera removal controls (4 each)
 Full patch application succeeds. No full game rebuild or live mission capture
 is claimed. Source is local; no push, merge, package or publication performed.
 
+## PR cleanup: launcher1.8.5 integration (2026-12-04)
+
+Integrated latest main into the release branch without rebasing or overwriting
+other worktrees. Two project-record add/add conflicts retain both release
+preparation and later chat acceptance notes. Notes now include the chat appearance
+controls already on main. Release-policy/Linux package-layout tests pass46 tests
+and27 subtests; context/whitespace checks pass. Fresh native launcher CI is
+required on the integrated candidate before merge. No release is published here.
+
 ## Chat size and opacity sliders (2026-12-03)
 
 Text size and background opacity now use sliders in game and launcher, with
@@ -54,6 +63,18 @@ isolated Windows Test Lab run, 137%/25%/15s custom values load unchanged;
 was rendered offline and the actual game/launcher pages visually inspected.
 Native package gameplay, physical focus/input and WAN acceptance remain pending.
 No public release or merge of this change has been performed.
+
+## Launcher 1.8.5 release preparation (2026-12-02)
+
+The user authorized publication for the Steam Deck launcher update failure.
+PR642's legacy Linux package path repair and PR641's launcher Communications
+controls are on main. The shared version is1.8.5 with player-facing notes covering
+both changes. The prior legacy-upgrade validation used published Linux1.7.2 for
+install, corruption detection, helper repair, restart/render and preservation;
+physical Steam Deck acceptance remains pending. Release CI must validate all
+four platform packages before publication. Game releases/channels are unchanged.
+Local preparation passes44 release-policy and2 Linux package-layout tests plus
+the repository context check. Native release checks remain required.
 
 ## Communications controls in game and launcher (2026-12-01)
 

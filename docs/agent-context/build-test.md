@@ -515,8 +515,8 @@ already registered issue-form and launcher workflows; native Mac builds consume
 the same `DiagnosticIssueDraft.cs` URL policy.
 The mocked version-refresh PR creation check also verifies that the generated
 description preserves Ideas routing instead of referring to a removed form.
-Version-only bumps use launcher release-policy, compatibility and both-host
-package checks without LFS hydration. They do not prove publication.
+For1.8.5 run launcher release-policy, compatibility, native package checks and
+test_linux_launcher_package_layout.py. No LFS hydration needed.
 
 Read each harness before assuming it is asset-free. Patch transition tests can
 need pristine pinned upstream files and Git access. Use existing dependencies;

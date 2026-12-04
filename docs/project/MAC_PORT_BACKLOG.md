@@ -26,6 +26,14 @@ pointer fixture passes the shared appearance path. Full native game
 package, physical keyboard/focus and cross-host gameplay acceptance remain
 separate; no native package is published by this change.
 
+## Launcher 1.8.5 release preparation (2026-12-02)
+
+**Shared version metadata; no new Mac adapter work.** This release packages
+the merged legacy Linux updater fix and shared Communications controls. Mac
+continues to use its existing package layout and shared settings model. The
+four-platform release workflow must verify Mac alongside Windows and both Linux
+architectures. Physical Steam Deck acceptance remains separate from native CI.
+
 ## Online text chat and shared chat controls (2026-12-01)
 
 **Implemented; native component checks passed, gameplay acceptance pending.**
