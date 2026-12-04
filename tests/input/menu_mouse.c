@@ -48,6 +48,9 @@ static unsigned slider_mix_index,slider_mix_value;
 static void menu_slider_audio_mix_pointer(unsigned i,float x,float left,float width)
 {slider_mix_index=i;slider_mix_value=pc_menu_slider_value(x,left,width,100);}
 static unsigned slider_keyboard;
+static unsigned slider_chat_option,slider_chat_value;
+static void menu_slider_chat_pointer(unsigned option,float x,float left,float width)
+{slider_chat_option=option;slider_chat_value=pc_menu_slider_value(x,left,width,option?255:75);}
 static void menu_slider_keyboard_pointer(float x,float left,float width)
 { slider_keyboard=pc_menu_slider_value(x,left,width,1000); }
 static unsigned character_previews;
@@ -642,6 +645,9 @@ static void character_tests(void)
 
 int main(void)
 {
+    MenuSliderTrack chat_track={.x=0,.w=100};
+    menu_slider_set(&chat_track,MENU_CHAT_SIZE,100);CHECK(slider_chat_option==0 && slider_chat_value==75);
+    menu_slider_set(&chat_track,MENU_CHAT_OPACITY,100);CHECK(slider_chat_option==1 && slider_chat_value==255);
     const uint32_t m=0x2000,item=0x3000,v=0x4000;
     float x,y;
     PcMenuPointer p={960,540,1920,1080,1,0,0,0};

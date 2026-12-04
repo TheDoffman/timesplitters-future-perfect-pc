@@ -43,5 +43,16 @@ int main(int argc,char **argv)
         assert(pc_settings_assign(&s,PC_CHAT_TEAM_ACTION,0,'L',0)==1);
         assert(pc_settings_save(&s,error,sizeof error));
     }
+    if(!strcmp(argv[2],"appearance")) {
+        PcChatSettings value={125,64,15};char error[256];
+        assert(pc_settings_chat_save(&value,error,sizeof error));
+    }
+    if(!strcmp(argv[2],"reject-appearance")) {
+        PcChatSettings value={151,64,15};char error[256];
+        assert(!pc_settings_chat_save(&value,error,sizeof error));
+        value=pc_chat_defaults();assert(!pc_settings_chat_save(&value,error,sizeof error));
+    }
+    PcChatSettings appearance;pc_settings_chat_read(&appearance);
+    printf("CHAT_APPEARANCE %d %d %d\n",appearance.text_size,appearance.background_opacity,appearance.message_duration);
     printf("CHAT_KEYS %d %d\n",all[0],team[0]);return 0;
 }

@@ -11,6 +11,14 @@ Launcher 1.8.5 restores automatic launcher upgrades for older Linux installation
 **Before:** The launcher did not have a dedicated Communications group for the All Chat and Team Chat bindings.
 **Now:** Controls has a Communications card with primary and alternate bindings for both actions, using the existing capture, conflict checking, clearing and saving controls. Existing bindings are retained. Using chat in the game requires a compatible game build; this launcher release does not update the game automatically.
 
+### Adjust chat text and background
+**Before:** Chat text and background appearance could not be adjusted through the
+new Communications controls.
+**Now:** Communications offers text-size and background-opacity sliders with
+percentage labels, plus a message-duration choice. These settings share the
+game's existing chat preferences and keep custom values when saved. Seeing the
+result during a match requires a compatible game build.
+
 ## How to update
 
 While connected, close the game and reopen the launcher to receive its normal launcher update. For manual installation, download and extract the complete package for your platform, keeping companion files together and preserving your game installation, Data, Maps, Saves, Settings, Music and Textures.
