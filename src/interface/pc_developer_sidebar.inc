@@ -500,6 +500,7 @@ static void sidebar_text_keys(const unsigned char keys[256]) {
 }
 void pc_developer_frame(void) {
     unsigned char keys[256]={0};int focused=pc_controls_developer_keys(keys);
+    if(multiplayer_chat_frame(keys,focused)){memcpy(previous,keys,sizeof previous);return;}
     int shortcut=0;
     for(int k=1;k<256;k++)if(focused&&sidebar_edge(keys,k)&&pc_developer_shortcut_key(k)){shortcut=1;break;}
     if(shortcut){pc_developer_toggle();memcpy(previous,keys,sizeof previous);return;}

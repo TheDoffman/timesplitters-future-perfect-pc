@@ -87,7 +87,7 @@ void pc_display_menu_mouse_mode(void)
 {
     int enabled=menu_mouse_context();
     pc_controls_menu_mode(enabled);
-    if(!enabled)pc_controls_text_mode(0);
+    if(!enabled)menu_text_clear();
     if(!enabled) {
         memset(&menu_mouse,0,sizeof menu_mouse);
         menu_slider_drag=0;

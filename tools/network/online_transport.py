@@ -19,6 +19,8 @@ else:
     def repo_file(root, area, name):
         return _LayoutPath(root) / area / name
 
+from online_chat import RoomChat
+
 import hmac
 import ipaddress
 import secrets
@@ -116,6 +118,7 @@ class Bridge:
         self.received = self.sent = self.dropped = 0
         self.last_ping = self.last_metrics = -10
         self.pending_pings, self.latencies = {}, {}
+        self.chat = RoomChat(self)
 
     def latency_snapshot(self):
         now = self.clock()
@@ -290,6 +293,8 @@ class Bridge:
                 return
             if source == self.host_peer and self.latency_control(kind, source, target, packet[WIRE.size+1:-32], endpoint, self.key):
                 return
+        if self.chat.receive(kind, source, target, packet[WIRE.size+1:-32]):
+            return
         if kind != DATA or dport not in (1000, 3000, 9999) or sport not in (1000, 3000, 9999):
             return
         if not 1 <= source <= 254:
@@ -303,6 +308,7 @@ class Bridge:
 
     def poll(self, timeout=.05):
         now = self.clock()
+        self.chat.poll()
         if self.arcade is not None:
             self.arcade.poll()
         if self.relay and now-self.last_registration >= 1:

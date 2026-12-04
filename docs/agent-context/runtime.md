@@ -1,3 +1,5 @@
+[Chat bindings](../development/multiplayer-chat.md): patch3070 follows2990; PC_ACTION_COUNT39 matches CONTROLS. Host shortcuts never reach Xbox pads. Historical fixtures omit3070.
+
 [GL gate](opengl-recovery.md).
 [Name fit](ultrawide-player-markers.md).
 [MP](native-multiplayer-menu.md).

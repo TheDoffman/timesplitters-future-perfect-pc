@@ -36,12 +36,17 @@ static int menu_text_ready(uint32_t menu) {
         guest_call(sub_00074760,1,menu);
 }
 static uint32_t menu_text_back;
+static uint32_t menu_text_owner;
+static void menu_text_clear(void) {
+    pc_controls_text_release(menu_text_owner);menu_text_owner=0;
+}
 static void menu_text_focus(uint32_t menu) {
     GuestRegisters r;save_registers(&r);
     if(guest_writable(menu,0x23c) && WORD_AT(menu+0x1b0)==3 &&
        guest_call(sub_00074760,1,menu)) {
         if(menu_text_back!=menu)menu_text_back=0;
-        pc_controls_text_mode(menu_text_keyboard(menu)?menu:0);
+        if(menu_text_keyboard(menu)) {pc_controls_text_mode(menu);menu_text_owner=menu;}
+        else menu_text_clear();
     }
     restore_registers(&r);
 }
@@ -81,7 +86,7 @@ static void menu_text_events(uint32_t menu) {
     /* Validate the original temporary edit buffer before invoking its routines. */
     uint32_t buffer=WORD_AT(menu+0x220),limit=WORD_AT(menu+0x230);
     if(!limit || limit>4096 || !guest_writable(buffer,limit+1)) {
-        pc_controls_text_mode(0);restore_registers(&r);return;
+        pc_controls_text_release(menu);restore_registers(&r);return;
     }
     for(unsigned n=0;n<64;n++) {
         unsigned event=pc_controls_text_event(menu),length=0;
@@ -95,10 +100,10 @@ static void menu_text_events(uint32_t menu) {
             guest_call(sub_0007CCA0,1,menu);
             uint32_t done=menu_text_row(menu,0x0007DA20u,0u);
             if(guest_writable(done,0x2c) && !(WORD_AT(done+0x28)&1u)) {
-                pc_controls_text_mode(0);guest_call(sub_0007C4F0,1,menu);break;
+                pc_controls_text_release(menu);guest_call(sub_0007C4F0,1,menu);break;
             }
         } else if(event==PC_TEXT_CANCEL) {
-            pc_controls_text_mode(0);menu_text_back=menu;break;
+            pc_controls_text_release(menu);menu_text_back=menu;break;
         } else if(event==PC_TEXT_BACKSPACE || event==PC_TEXT_DELETE) {
             if(event==PC_TEXT_DELETE && !(WORD_AT(menu+0x228)&0x10)) {
                 if(WORD_AT(menu+0x22c)==length)continue;

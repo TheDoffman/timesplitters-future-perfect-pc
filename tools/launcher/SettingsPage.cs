@@ -75,12 +75,12 @@ namespace TimeSplitters.Launcher
         readonly TextBlock status;
         readonly Button save;
         string savedDraft;
-        Slider PercentSlider(StackPanel section,string label,int minimum,int maximum,int value,string name)
+        Slider PercentSlider(StackPanel section,string label,int minimum,int maximum,int value,string name,int scale=100,int step=5)
         {
-            var row=new DockPanel();var caption=Text(value+"%",14);caption.MinWidth=48;caption.TextAlignment=TextAlignment.Right;caption.VerticalAlignment=VerticalAlignment.Center;caption.Margin=new Thickness(0);
+            var row=new DockPanel();var caption=Text(((value*100+scale/2)/scale)+"%",14);caption.MinWidth=48;caption.TextAlignment=TextAlignment.Right;caption.VerticalAlignment=VerticalAlignment.Center;caption.Margin=new Thickness(0);
             DockPanel.SetDock(caption,Dock.Right);row.Children.Add(caption);
-            var slider=new Slider {Name=name,Minimum=minimum,Maximum=maximum,Value=value,TickFrequency=5,IsSnapToTickEnabled=true,SmallChange=5,LargeChange=10,MinWidth=100,MaxWidth=360,Margin=new Thickness(0,6,12,6)};
-            AutomationProperties.SetName(slider,label+" in percent");Ui.ValueChanged(slider,()=>caption.Text=((int)Math.Round(slider.Value))+"%");row.Children.Add(slider);Field(section,label,row);return slider;
+            var slider=new Slider {Name=name,Minimum=minimum,Maximum=maximum,Value=value,TickFrequency=step,IsSnapToTickEnabled=true,SmallChange=step,LargeChange=10,MinWidth=100,MaxWidth=360,Margin=new Thickness(0,6,12,6)};
+            AutomationProperties.SetName(slider,label+" in percent");Ui.ValueChanged(slider,()=>caption.Text=((int)Math.Round(slider.Value*100/scale))+"%");row.Children.Add(slider);Field(section,label,row);return slider;
         }
         readonly Slider fov;
         readonly Slider crosshairSize;
@@ -121,9 +121,25 @@ namespace TimeSplitters.Launcher
                 Name="Settings"+String.Concat(title.Where(Char.IsLetterOrDigit))+"Section"};
             AutomationProperties.SetName(expander,title);
             var card=PageTheme.Card(expander);card.Padding=new Thickness(12);card.VerticalAlignment=VerticalAlignment.Top;card.Margin=new Thickness(0,0,0,12);
-            if(title=="Key bindings")card.Tag="bindings";
+            if(title=="Key bindings" || title=="Communications")card.Tag="bindings";
             if(title=="Local multiplayer")card.Tag="local";
             parent.Children.Add(card);return body;
+        }
+        static ComboBox ChatChoices(int[] choices,int current,Func<int,string> label)
+        {
+            var combo=new ComboBox();
+            foreach(int value in choices.Concat(new[]{current}).Distinct().OrderBy(v=>v)) {
+                var item=new ComboBoxItem {Content=label(value),Tag=value};combo.Items.Add(item);
+                if(value==current)combo.SelectedItem=item;
+            }
+            return combo;
+        }
+        static int ChatValue(ComboBox choice){return (int)((ComboBoxItem)choice.SelectedItem).Tag;}
+        static void BindingHeader(Panel parent)
+        {
+            var bindingHead=new Grid { Margin=new Thickness(0,0,0,6) };bindingHead.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(200)});
+            var actionHeading=PageTheme.Text("ACTION",11,"#B4C7D8");actionHeading.Margin=new Thickness(4,6,0,6);bindingHead.Children.Add(actionHeading);
+            for(int slot=0;slot<GameSettings.BindingSlots;slot++){bindingHead.ColumnDefinitions.Add(new ColumnDefinition());var label=PageTheme.Text(slot==0?"PRIMARY":"ALTERNATE",11,"#B4C7D8");label.HorizontalAlignment=HorizontalAlignment.Center;Grid.SetColumn(label,slot+1);bindingHead.Children.Add(label);}parent.Children.Add(bindingHead);
         }
         static void Field(Panel parent, string label, UIElement input)
         {
@@ -211,10 +227,9 @@ namespace TimeSplitters.Launcher
                 }
             }
             var localCard=controls.Children[1];controls.Children.RemoveAt(1);controls.Children.Add(localCard);
-            var bindings=Section(controls,"Key bindings","Select a slot, then press a key or mouse button. Mouse wheel is supported.");
-            var bindingHead=new Grid { Margin=new Thickness(0,0,0,6) };bindingHead.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(200)});
-            var actionHeading=PageTheme.Text("ACTION",11,"#B4C7D8");actionHeading.Margin=new Thickness(4,6,0,6);bindingHead.Children.Add(actionHeading);
-            for(int slot=0;slot<GameSettings.BindingSlots;slot++){bindingHead.ColumnDefinitions.Add(new ColumnDefinition());var label=PageTheme.Text("SLOT "+(slot+1),11,"#B4C7D8");label.HorizontalAlignment=HorizontalAlignment.Center;Grid.SetColumn(label,slot+1);bindingHead.Children.Add(label);}bindings.Children.Add(bindingHead);
+            var bindings=Section(controls,"Key bindings","Select a slot, then press a key or mouse button. Mouse wheel is supported. Chat shortcuts are in Communications.");
+            var communications=Section(controls,"Communications","Change All Chat and Team Chat for online lobbies and matches. Choose a primary or alternate slot, then press a key or mouse button.");
+            BindingHeader(bindings);BindingHeader(communications);
             for (int i=0;i<GameSettings.Actions.Length;i++)
             {
                 var row=new Grid { Margin=new Thickness(0,0,0,3), Background=i%2==0?PageTheme.Brush("#172B3F"):Brushes.Transparent };
@@ -223,11 +238,23 @@ namespace TimeSplitters.Launcher
                 for (int j=0;j<GameSettings.BindingSlots;j++)
                 {
                     row.ColumnDefinitions.Add(new ColumnDefinition());
-                    int action=i,slot=j;var button=Button("");button.FontSize=11;button.MinHeight=32;button.Padding=new Thickness(5,7,5,7);button.Margin=new Thickness(3);button.Background=PageTheme.Brush("#10243B");button.BorderBrush=PageTheme.Brush("#365069");Ui.Tip(button,GameSettings.Labels[i]+", binding "+(j+1));
+                    int action=i,slot=j;var button=Button("");button.Name="Binding_"+GameSettings.Actions[i]+"_"+j;AutomationProperties.SetName(button,GameSettings.Labels[i]+(j==0?" primary binding":" alternate binding"));button.FontSize=11;button.MinHeight=32;button.Padding=new Thickness(5,7,5,7);button.Margin=new Thickness(3);button.Background=PageTheme.Brush("#10243B");button.BorderBrush=PageTheme.Brush("#365069");Ui.Tip(button,GameSettings.Labels[i]+", binding "+(j+1));
                     button.Click+=(s,e)=>Capture(action,slot);Grid.SetColumn(button,j+1);row.Children.Add(button);bindingButtons[i,j]=button;
                 }
-                bindings.Children.Add(row);
+                bool chat=GameSettings.Actions[i]=="chat_all" || GameSettings.Actions[i]=="chat_team";
+                (chat?communications:bindings).Children.Add(row);
             }
+            var chatAppearance=new StackPanel();
+            chatTextSize=PercentSlider(chatAppearance,"Text size",75,150,model.ChatTextSize,"ChatTextSize",100,1);
+            chatOpacity=PercentSlider(chatAppearance,"Background opacity",0,255,model.ChatBackgroundOpacity,"ChatBackgroundOpacity",255,1);
+            chatDuration=ChatChoices(GameSettings.ChatMessageDurations,model.ChatMessageDuration,v=>v+" seconds");chatDuration.Name="ChatMessageDuration";
+            Field(chatAppearance,"Message duration",chatDuration);
+            var resetChat=Button("Restore chat appearance");resetChat.Name="ResetChatAppearance";
+            resetChat.Click+=(s,e)=> {
+                chatTextSize.Value=100;chatOpacity.Value=185;
+                chatDuration.SelectedItem=chatDuration.Items.Cast<ComboBoxItem>().Single(i=>(int)i.Tag==10);
+            };
+            PageTheme.Details(communications,"Chat appearance",chatAppearance,resetChat,Text("Recent messages fade individually. Opening chat shows history. Tab switches All/Team while typing.",12)).Name="ChatAppearanceDetails";
             var reset=Button("Restore default controls");reset.Margin=new Thickness(0,16,0,0);reset.HorizontalAlignment=HorizontalAlignment.Left;
             reset.Click+=(s,e)=>Confirm("Restore default controls?","Replace Player 1 bindings and mouse settings with the defaults? Changes apply only when you save.","Restore defaults",()=> { model.ResetControls(); sensitivity.Text="0.10"; enabled.IsChecked=true; invert.IsChecked=false; device.SelectedIndex=0; RefreshBindings(); });
             bindings.Children.Add(reset);tabs.Items.Add(new TabItem { Header="Controls",Content=Scroll(controls) });
@@ -463,10 +490,13 @@ namespace TimeSplitters.Launcher
             foreach(var cards in new[]{controls,graphics,viewHud,general,discord,audioPanel})cards.Reflow();
             foreach(var entry in new[]{sensitivity,width,height,discordId})Ui.TextChanged(entry,RefreshSaveState);
             foreach(var check in new[]{mapMakerLimits,mapMakerOverlap,mapMakerStackItems,enabled,invert,fullscreen,vrr,vsync,fps,skipSplashes,developerTools,discordEnabled,enhancedTextures,enhancedAudio,spatialAudio,extendedGunfire,environmentalAudio,ambientAudio,dialogueFocus,ambientOcclusion,shaderCache})Ui.CheckedChanged(check,RefreshSaveState);
-            foreach(var choice in new[]{mapMakerAlive,device,scale,filtering,frameRate,languagePack,msaa,edgeSmoothing,supersampling,impactRange,renderer})choice.SelectionChanged+=(s,e)=>RefreshSaveState();
+            foreach(var choice in new[]{mapMakerAlive,device,scale,filtering,frameRate,languagePack,msaa,edgeSmoothing,supersampling,impactRange,renderer,chatDuration})choice.SelectionChanged+=(s,e)=>RefreshSaveState();
+            Ui.ValueChanged(chatTextSize,RefreshSaveState);Ui.ValueChanged(chatOpacity,RefreshSaveState);
             Ui.ValueChanged(fov,RefreshSaveState);
             Ui.ValueChanged(crosshairSize,RefreshSaveState);
         }
+        Slider chatTextSize,chatOpacity;
+        ComboBox chatDuration;
         readonly ComboBox[] localDevices=new ComboBox[3];
         readonly Slider[] controllerDeadzones=new Slider[8];
         string Draft()
@@ -476,7 +506,7 @@ namespace TimeSplitters.Launcher
                 skipSplashes.IsChecked,developerTools.IsChecked,discordEnabled.IsChecked,enhancedTextures.IsChecked,enhancedAudio.IsChecked,
                 spatialAudio.IsChecked,extendedGunfire.IsChecked,environmentalAudio.IsChecked,ambientAudio.IsChecked,
                 audioVolumes.Select(slider=>(int)Math.Round(slider.Value)).ToArray(),
-                dialogueFocus.IsChecked,impactRange.SelectedIndex,renderer.SelectedIndex,
+                dialogueFocus.IsChecked,impactRange.SelectedIndex,renderer.SelectedIndex,chatTextSize.Value,chatOpacity.Value,ChatValue(chatDuration),
                 mapMakerLimits.IsChecked,mapMakerOverlap.IsChecked,mapMakerStackItems.IsChecked,mapMakerAlive.SelectedIndex,
                 controllerDeadzones.Select(x=>(int)Math.Round(x.Value)).ToArray(),device.SelectedIndex,localDevices.Select(x=>x.SelectedIndex).ToArray(),scale.SelectedIndex,filtering.SelectedIndex,frameRate.SelectedIndex,languagePack.SelectedIndex,msaa.SelectedIndex,edgeSmoothing.SelectedIndex,supersampling.SelectedIndex,
                 (int)Math.Round(fov.Value),(int)Math.Round(crosshairSize.Value),Enumerable.Range(0,GameSettings.Actions.Length).Select(i=>model.Binding(i)).ToArray()});
@@ -626,6 +656,7 @@ namespace TimeSplitters.Launcher
                 double number; int w=0,h=0;
                 Core.Require(Double.TryParse(sensitivity.Text,NumberStyles.Float,CultureInfo.InvariantCulture,out number),"Enter a numeric sensitivity, using a decimal point.");
                 Core.Require(Int32.TryParse(width.Text,out w) && Int32.TryParse(height.Text,out h),"Enter a whole-number width and height (0 × 0 keeps the console resolution).");
+                model.ChatTextSize=(int)Math.Round(chatTextSize.Value);model.ChatBackgroundOpacity=(int)Math.Round(chatOpacity.Value);model.ChatMessageDuration=ChatValue(chatDuration);
                 model.Sensitivity=number; model.MouseEnabled=enabled.IsChecked==true; model.InvertY=invert.IsChecked==true;
                 model.SetPlayerDevices(new[]{Devices[device.SelectedIndex]}.Concat(localDevices.Select(x=>Devices[x.SelectedIndex+1])).ToArray());
                 model.VerticalFov=(int)Math.Round(fov.Value);

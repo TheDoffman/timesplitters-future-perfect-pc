@@ -1,3 +1,43 @@
+## Chat appearance and channel switching (2026-12-03)
+
+Follow-up: size/opacity are sliders in the shared menu and launcher; duration
+remains a dropdown. Native pointer routing and90 launcher UI groups pass on the physical Mac.
+Sliders retain the existing JSON ranges/defaults; full native gameplay
+acceptance remains pending.
+
+Shared chat adds per-message fading, chat-owned Tab switching with draft/caret
+preservation, and cached appearance settings (size, backdrop, duration). The
+game and launcher use the same root `chat` JSON contract and original defaults.
+Physical Mac ARM64 chat/keyboard fixtures and35 socket/roster cases pass for
+this revision. Mac launcher model/UI checks pass90 groups and the native menu
+pointer fixture passes the shared appearance path. Full native game
+package, physical keyboard/focus and cross-host gameplay acceptance remain
+separate; no native package is published by this change.
+
+## Online text chat and shared chat controls (2026-12-01)
+
+**Implemented; native component checks passed, gameplay acceptance pending.**
+The shared lobby/in-match canvas, text ownership, host-derived names/teams,
+reliable authenticated chat and configurable All/Team bindings support Windows,
+Mac and Linux. Communications is a dedicated keyboard category and launcher
+Controls card; native keyboard-model and launcher UI regressions cover both
+actions and saving. Windows and native launchers share the same action vocabulary,
+default seeding and conflict preservation. The Mac/SDL text-owner access and owner-scoped release use
+the existing input lock; ordinary guest cleanup preserves active chat. Native
+menu/chat regressions cover this alongside Windows. No new OS dialog is used.
+Source is on `feature/multiplayer-text-chat`, draft PR641 (initial implementation
+940625d72, integrated with current main in1362ab974).
+
+Physical Mac ARM64 compiles/runs the shared chat input/layout and host-roster
+capture fixtures and socket checks. Native Mac launcher settings and87 shared
+UI groups pass using an isolated framework-dependent validation build. Linux
+x64/WSL and Windows have separate component/launcher evidence in STATUS.
+Windows local game build and isolated menu startup now pass. Matching native
+game packages, real cross-host lobby/game chat, focus/controller acceptance and
+WAN/rejoin/migration playtests remain pending.
+Team delivery waits for confirmed active-game teams; native LAN-only chat needs
+its separate transport adapter. See [the contract](../development/multiplayer-chat.md).
+
 ## Launcher1.8.4 release preparation (2026-12-01)
 
 **Shared version metadata; no new adapter work.** Offline-session PR639 passes

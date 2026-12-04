@@ -20,6 +20,7 @@ static PcWeaponKeys g_pc_weapon_keys;
 static unsigned long long now_ms(void);
 static int g_pc_developer_enabled;
 static PcViewSettings g_pc_view_settings;
+static PcChatSettings g_pc_chat_settings={100,185,10};
 int pc_weapon_slot_take(void)
 {
     int active=pc_controls_weapon_slots_active(),slot;
@@ -75,20 +76,20 @@ const char *const pc_action_labels[PC_ACTION_COUNT] = {
 #define PC_WEAPON_SLOT(n,key) "Weapon slot " #n,
 #include "pc_weapon_slots.def"
 #undef PC_WEAPON_SLOT
-    "Developer Tools", "Toggle no-clip", "Toggle free-cam",
+    "Developer Tools", "Toggle no-clip", "Toggle free-cam", "All Chat", "Team Chat",
 };
 
 void pc_settings_defaults(PcSettings *s)
 {
     static const int keys[PC_ACTION_COUNT][PC_BINDING_SLOTS] = {
-        {'E',VK_SPACE}, {'F',VK_MBUTTON}, {'R'}, {'Y'},
+        {'E',VK_SPACE}, {'F',VK_MBUTTON}, {'R'}, {'T'},
         {'X'}, {'Z'}, {VK_ESCAPE}, {VK_TAB}, {'G',VK_XBUTTON2}, {VK_LBUTTON},
         {VK_UP,VK_PRIOR}, {VK_DOWN,VK_NEXT}, {VK_LEFT,VK_F24}, {VK_RIGHT,VK_F23},
         {'W'}, {'S'}, {'A'}, {'D'}, {VK_CONTROL,'C'}, {0}, {0}, {0}, {0}, {VK_RBUTTON},
 #define PC_WEAPON_SLOT(n,key) {key},
 #include "pc_weapon_slots.def"
 #undef PC_WEAPON_SLOT
-        {VK_F1}, {0}, {0},
+        {VK_F1}, {0}, {0}, {'Y'}, {'U'},
     };
     memset(s, 0, sizeof *s);
     memcpy(s->keys, keys, sizeof keys);
@@ -465,6 +466,44 @@ void pc_settings_view_read(PcViewSettings *settings)
     AcquireSRWLockShared(&g_pc_bindings_lock);*settings=g_pc_view_settings;
     ReleaseSRWLockShared(&g_pc_bindings_lock);
 }
+void pc_settings_chat_read(PcChatSettings *settings)
+{
+    recomp_bindings_init();
+    AcquireSRWLockShared(&g_pc_bindings_lock);*settings=g_pc_chat_settings;
+    ReleaseSRWLockShared(&g_pc_bindings_lock);
+}
+static void pc_settings_chat_load(const char *text)
+{
+    PcChatSettings settings=pc_chat_defaults();
+    const char *chat=text?pc_member(text,"chat",NULL):NULL;
+    for(unsigned i=0;chat && *chat=='{' && i<PC_CHAT_OPTIONS;i++) {
+        const char *end,*value=pc_member(chat,pc_chat_key(i),&end);char *tail;
+        if(value) {
+            long number=strtol(value,&tail,10);
+            if(tail>value && ws(tail)==end && number>=pc_chat_min(i) && number<=pc_chat_max(i))pc_chat_set(&settings,i,(int)number);
+        }
+    }
+    g_pc_chat_settings=settings;
+}
+int pc_settings_chat_save(const PcChatSettings *settings,char *error,size_t bytes)
+{
+    recomp_bindings_init();
+    if(!settings || !pc_chat_valid(settings)) {snprintf(error,bytes,"Chat appearance is outside the supported range.");return 0;}
+    char *text=g_have_path?read_file(g_path):NULL;
+    const char *chat=text?pc_member(text,"chat",NULL):NULL;
+    int ok=text && *ws(text)=='{';
+    if(ok && !chat)ok=pc_replace_member(&text,ws(text),"chat","{}");
+    for(unsigned i=0;ok && i<PC_CHAT_OPTIONS;i++) {
+        char value[24];snprintf(value,sizeof value,"%d",pc_chat_value(settings,i));
+        chat=pc_member(text,"chat",NULL);
+        ok=chat && *chat=='{' && pc_replace_member(&text,chat,pc_chat_key(i),value);
+    }
+    if(ok)ok=pc_write_config(text);
+    free(text);
+    if(!ok) {snprintf(error,bytes,"Could not save chat appearance. Previous settings kept.");return 0;}
+    AcquireSRWLockExclusive(&g_pc_bindings_lock);g_pc_chat_settings=*settings;
+    ReleaseSRWLockExclusive(&g_pc_bindings_lock);return 1;
+}
 static void pc_settings_view_load(const char *text)
 {
     PcViewSettings *settings=&g_pc_view_settings;
@@ -681,6 +720,7 @@ failure:
 static void pc_weapon_bindings_migrate(const char *text)
 {
     pc_settings_view_load(text);
+    pc_settings_chat_load(text);
     const char *controller=pc_controller(text);
     const char *bindings=controller?pc_member(controller,"bindings",NULL):NULL;
     Controller *c=&g_ctl[0];
@@ -692,6 +732,18 @@ static void pc_weapon_bindings_migrate(const char *text)
         for(int i=0;i<PC_DEVELOPER_ACTION;i++)for(int j=0;j<c->bind[i].count;j++)
             if(c->bind[i].src[j].kind==SRC_KEY && c->bind[i].src[j].arg==VK_F1)used=1;
         if(!used){binding->count=1;binding->src[0].kind=SRC_KEY;binding->src[0].arg=VK_F1;}
+    }
+    for(int channel=0;channel<2;channel++) {
+        const int action=PC_CHAT_ALL_ACTION+channel;
+        if(bindings && pc_member(bindings,CONTROLS[action].name,NULL))continue;
+        Binding *binding=&c->bind[action];memset(binding,0,sizeof *binding);
+        const int choices[3]={channel?'U':'Y',channel?0:'T',channel?0:13};
+        for(unsigned k=0;k<3 && !binding->count;k++)if(choices[k]) {
+            int used=0;
+            for(int a=0;a<CONTROL_COUNT;a++)for(int j=0;j<c->bind[a].count;j++)
+                if(c->bind[a].src[j].kind==SRC_KEY && c->bind[a].src[j].arg==choices[k])used=1;
+            if(!used){binding->count=1;binding->src[0].kind=SRC_KEY;binding->src[0].arg=(short)choices[k];}
+        }
     }
     if(!bindings || c->device!=DEV_KEYBOARD)return;
     if(!pc_member(bindings,"weapon_slot_1",NULL)) {

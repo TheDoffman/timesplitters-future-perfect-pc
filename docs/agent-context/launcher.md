@@ -1,3 +1,5 @@
+[Chat controls](../development/multiplayer-chat.md): Communications size/opacity sliders show percentages; duration stays a dropdown. UI checks cover limits, custom values, save/reload and restore.
+
 [Offline play](launcher-startup.md) and [appearance/setup](launcher-appearance.md): shared UI, readiness and preservation checks.
 
 [Release notes](../release/release-notes.md): `release_notes.py` requires versioned
@@ -273,7 +275,8 @@ Linux x64 now links the existing Avalonia host/pages through
 `tools/launcher/linux/LinuxLauncher.csproj` (`LINUX`); Windows WPF and Mac
 `MACOS` retain their adapters. `build-linux-launcher.py` uses a SHA-512-pinned
 8.0.426 Linux SDK and the same locked Avalonia 11.3.22 graph. Layout/theme
-translation is shared; Linux generated XAML stays under its build output.
+translation is shared; generated XAML stays in build output.
+[Legacy update package contract](launcher-deck.md#legacy-linux-update-compatibility-2026-12-01).
 `LauncherPlatform` selects linux-x64 release names, ELF game paths in
 `build/linux/game`, POSIX locks, executable permissions and direct restart.
 `NativeHost` validates ELF x64 instead of Mach-O, uses the system Vulkan ICD,
@@ -967,12 +970,9 @@ change. See video-options.md for the shared live-window and rollback contract.
 
 ## Launcher 1.5.2 release preparation
 
-The shared version and numeric assembly/file attributes advance together to
-1.5.2 / 1.5.2.0. Publication still requires the existing Windows, Mac and Linux
-workflow checks and all fifteen verified assets. This version-only change
-retains update, installation, preservation and optional-texture contracts.
-Game 0.5.2 is prepared independently as a Windows/Linux draft, with native Mac
-game packaging deferred to the maintainer's Mac at the matching tag revision.
+Historical 1.5.2 / 1.5.2.0 preparation retained installation contracts and
+required Windows/Mac/Linux checks plus fifteen assets. Game 0.5.2 was a separate
+Windows/Linux draft; matching native Mac packaging remained deferred.
 
 Mac/Linux JsonAdapter writes JSON data with literal '+' axis tokens, matching
 the Framework writer. The compact runtime parser does not decode Unicode escapes;

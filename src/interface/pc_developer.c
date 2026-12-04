@@ -11,6 +11,7 @@
 
 static SRWLOCK dev_lock=SRWLOCK_INIT;
 static volatile LONG opened,shortcut_blocked;
+static volatile LONG chat_typing;
 static char lobby_notice[1152];
 static ULONGLONG lobby_notice_at;
 static void (*audio_set_speed)(float);
@@ -68,7 +69,7 @@ void pc_developer_match_policy(int online,int allowed) {
     ReleaseSRWLockExclusive(&dev_lock);
 }
 int pc_developer_shortcut_key(int key) {
-    if(key<=0 || key>255 || !pc_developer_enabled() || pc_settings_capture_blocked() ||
+    if(key<=0 || key>255 || InterlockedCompareExchange(&chat_typing,0,0) || !pc_developer_enabled() || pc_settings_capture_blocked() ||
        InterlockedCompareExchange(&shortcut_blocked,0,0))return 0;
     int keys[PC_BINDING_SLOTS];pc_settings_developer_keys(keys);
     for(unsigned i=0;i<PC_BINDING_SLOTS;i++)if(keys[i]==key)return 1;
@@ -168,7 +169,7 @@ void pc_developer_publish(int play,int campaign,int online) {
 int pc_developer_hud_visible(void) {PcDeveloperState s;pc_developer_get(&s);return !s.hide_hud;}
 int pc_developer_watermark_visible(void) {PcDeveloperState s;pc_developer_get(&s);return !s.hide_watermark;}
 int pc_developer_flying(void) {PcDeveloperState s;pc_developer_get(&s);return s.noclip||s.freecam;}
-int pc_developer_blocks_player(void) {PcDeveloperState s;pc_developer_get(&s);return s.freecam;}
+int pc_developer_blocks_player(void) {PcDeveloperState s;pc_developer_get(&s);return s.freecam || InterlockedCompareExchange(&chat_typing,0,0);}
 int pc_developer_mouse(PcInput *input,uint64_t now,float sensitivity,int invert,float scale) {
     AcquireSRWLockExclusive(&dev_lock);
     int active=state.noclip||state.freecam;
@@ -323,5 +324,6 @@ static void activate(int direction) {
         }
     }
 }
+#include "pc_multiplayer_chat.inc"
 #include "pc_developer_sidebar.inc"
 #include "pc_match_overlay.inc"

@@ -3,6 +3,7 @@
 #if defined(_WIN32) || defined(TSFP_NATIVE_NETWORK)
 #include "network/pc_online_menu.h"
 #include "network/pc_online_roster.h"
+#include "network/pc_chat_roster.h"
 #include "pc_feature_flags.h"
 #define MP_BUILD 0x123f3u
 #define MP_SELECT 0x123f4u
@@ -489,6 +490,8 @@ static void mp_publish_metadata(void)
         PcOnlineRoster roster;
         const int captured=pc_online_roster_capture(&roster,NULL,mp_roster_read,mp_roster_portrait);
         const int published=captured?pc_online_menu_publish_roster(&roster):0;
+        PcChatRoster chat_roster;
+        if(pc_chat_roster_capture(&chat_roster,NULL,mp_roster_read))pc_online_menu_publish_chat_roster(&chat_roster);
         if(getenv("TSFP_NATIVE_MENU_TRACE"))fprintf(stderr,"[PC-ONLINE-UI] roster captured=%d published=%d game=%u mode=%u\n",captured,published,WORD_AT(0x7de30cu),(unsigned)pc_online_mode());
     }
     const uint8_t *settings=(const uint8_t *)((uintptr_t)config+g_xbox_mem_offset);

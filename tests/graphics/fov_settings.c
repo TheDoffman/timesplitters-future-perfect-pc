@@ -42,6 +42,14 @@ static int developer_hud_visible=1;
 static PcViewSettings view_preferences;
 static int view_save_ok=1;
 void pc_settings_view_read(PcViewSettings *out){*out=view_preferences;}
+static PcChatSettings chat_preferences={100,185,10};
+static int chat_save_ok=1,chat_saves;
+void pc_settings_chat_read(PcChatSettings *out){*out=chat_preferences;}
+int pc_settings_chat_save(const PcChatSettings *value,char *error,size_t bytes){
+    if(!chat_save_ok){snprintf(error,bytes,"Test chat save failed");return 0;}
+    if(!pc_chat_valid(value))return 0;
+    chat_preferences=*value;chat_saves++;return 1;
+}
 int pc_settings_view_save(const PcViewSettings *value,char *error,size_t bytes){
     if(!view_save_ok){snprintf(error,bytes,"Could not save view settings.");return 0;}
     view_preferences=*value;return 1;
@@ -141,6 +149,7 @@ int pc_online_menu_copy(const char *text){(void)text;CHECK(0);return 0;}
 int pc_online_menu_paste(char *text,size_t bytes){(void)text;(void)bytes;CHECK(0);return 0;}
 int pc_online_menu_publish(PcOnlineMatchInfo *info){(void)info;CHECK(0);return 0;}
 int pc_online_menu_publish_roster(struct PcOnlineRoster *info){CHECK(roster_fixture && info->count==1 && !strcmp(info->people[0].name,"Fixture player") && !strcmp(info->people[0].character_name,"Cortez") && info->people[0].portrait==528);roster_publications++;return 1;}
+int pc_online_menu_publish_chat_roster(PcChatRoster *info){(void)info;return 1;}
 PcOnlineMode pc_online_mode(void) { return native_retire_fixture?PC_ONLINE_ARCADE:PC_ONLINE_NONE; }
 /* This menu-only fixture does not link the desktop transport. */
 void pc_network_doors_context(unsigned role,uint32_t ip,uint32_t match)
@@ -198,6 +207,7 @@ TUTORIAL_STUB(sub_0001ED50) TUTORIAL_STUB(sub_0001ED60) TUTORIAL_STUB(sub_0001F0
 /* Mouse-menu behavior is exercised by menu_mouse.c. Keep its dependencies
  * linked here, but fail if this settings-only fixture enters those paths. */
 void pc_controls_text_mode(uint32_t owner) {(void)owner;CHECK(0);}
+void pc_controls_text_release(uint32_t owner) {(void)owner;}
 unsigned pc_controls_text_event(uint32_t owner) {(void)owner;CHECK(0);return 0;}
 void pc_settings_active_ports_reader(PcActiveInputPorts reader) {(void)reader;}
 static int controls_test_menu_active=1;
@@ -1425,7 +1435,31 @@ int main(int argc,char **argv)
     CHECK(controls_tab==2 && kb_page==KB_HOME && controls_test_saves==0);
     CHECK(built_ids[0]==CONTROLS_TABS_ID && kb_widget_id(0)==200);
     CHECK(kb_local_id(200)==0 && kb_local_id(205)==5);
-    CHECK(built_ids[built_row_count-1]==205); /* Restore defaults; no preset selector. */
+    CHECK(built_ids[built_row_count-1]==206); /* Restore defaults follows Communications. */
+    unsigned communications_pointer_valid=tab_pointer.valid;int communications_slider=slider_capture_enabled;
+    tab_pointer.valid=0;slider_capture_enabled=1;
+    call(KB_SELECT,205,0);CHECK(kb_page==KB_LIST && kb_group==4 && !kb_offset);
+    CHECK(pc_keyboard_groups[kb_group][0]==PC_CHAT_ALL_ACTION && pc_keyboard_groups[kb_group][1]==PC_CHAT_TEAM_ACTION);
+    for(unsigned i=0;i<built_row_count;i++)CHECK(built_ids[i]!=208); /* Both fit one page. */
+    call(KB_SELECT,200,0);CHECK(kb_page==KB_ACTION && kb_action==PC_CHAT_ALL_ACTION);
+    kb_back_action();call(KB_SELECT,201,0);CHECK(kb_page==KB_ACTION && kb_action==PC_CHAT_TEAM_ACTION);
+    kb_back_action();call(KB_SELECT,202,0);CHECK(kb_page==KB_CHAT && !chat_saves);
+    tab_pointer.left=0;WORD_AT(kb_menu+0xc4)=0;clock_ms=19000;menu_slider_chat_pointer(0,50,0,75);
+    call(0x2eab30,kb_widget_id(0),0);CHECK(!chat_saves);
+    tab_pointer.left=1;clock_ms+=250;call(0x2eab30,kb_widget_id(0),0);CHECK(!chat_saves);
+    tab_pointer.left=0;call(0x2eab30,kb_widget_id(0),0);
+    CHECK(chat_preferences.text_size==125 && chat_saves==1);
+    call(0x2eab30,kb_widget_id(0),0);CHECK(chat_saves==1);
+    chat_save_ok=0;menu_slider_chat_pointer(0,75,0,75);clock_ms+=250;call(0x2eab30,kb_widget_id(0),0);
+    CHECK(kb_chat.text_size==125 && chat_preferences.text_size==125 && chat_saves==1);
+    chat_save_ok=1;call(KB_SELECT,kb_widget_id(3),0);CHECK(chat_preferences.text_size==100 && chat_saves==2);
+    call(0x2eab30,kb_widget_id(3),0);CHECK(chat_preferences.text_size==100 && chat_saves==2);
+    CHECK(kb_chat_choices[2][WORD_AT(kb_chat_rows[2]+0xc8)]==chat_preferences.message_duration);
+    call(0x2eab30,kb_widget_id(0),0x80000);CHECK(kb_chat.text_size==101 && chat_saves==2);
+    kb_back_action();CHECK(kb_page==KB_LIST && chat_preferences.text_size==101 && chat_saves==3);
+    kb_back_action();CHECK(kb_page==KB_HOME && !controls_test_saves);
+    call(KB_SELECT,206,0);CHECK(kb_page==KB_RESET);kb_back_action();
+    tab_pointer.valid=communications_pointer_valid;slider_capture_enabled=communications_slider;
     kb_group=0;kb_refresh(KB_LIST,0);
     CHECK(separators==1 && built_ids[built_row_count-1]==208);
     CHECK(separator_positions[0]==built_row_count-2); /* Next below divider. */

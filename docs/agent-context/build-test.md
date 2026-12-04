@@ -1,8 +1,10 @@
-[605](terminal-confirmation.md). [Offline](launcher-startup.md) [GPU](uplink-color.md). [Frame](../development/renderer-frame-pacing-focused.md). [Net](multiplayer-exit.md#backend). [1.8.4 version/notes gates](launcher-update-action.md). Mac: fallback. [Scope](ultrawide-player-markers.md). [GL](opengl-recovery.md#publication-ci). [Sync](network-sync-telemetry.md). [Turn](controls-options.md). [IDs](online-player-identities.md). [UI](native-multiplayer-menu.md#one-player-arcade-lobbies). [Actors](network-actor-lifetime.md). [Undo](control-presets.md); [Tex](texture-preference.md). [JIP](arcade-join-in-progress.md); [Routes](online-client-boundary.md). [Doors](network-doors.md).
+[605](terminal-confirmation.md). [Offline](launcher-startup.md) [GPU](uplink-color.md). [Frame](../development/renderer-frame-pacing-focused.md). [Net](multiplayer-exit.md#backend). [1.8.4](launcher-update-action.md). Mac: fallback. [Scope](ultrawide-player-markers.md). [GL](opengl-recovery.md#publication-ci). [Sync](network-sync-telemetry.md). [Turn](controls-options.md). [IDs](online-player-identities.md). [UI](native-multiplayer-menu.md#one-player-arcade-lobbies). [Actors](network-actor-lifetime.md). [Undo](control-presets.md); [Tex](texture-preference.md). [JIP](arcade-join-in-progress.md); [Routes](online-client-boundary.md). [Doors](network-doors.md).
 
 [Throw](native-uplink.md); [Beams](native-projectiles.md).
 [Vietnam](network-performance.md).
 [Tools](developer-tools-integration.md).
+[Sliders](../development/multiplayer-chat.md#validation).
+
 [Startup](launcher-startup.md); [Logs](launcher.md).
 [Save tests](multiplayer-exit.md#validation).
 
@@ -1036,6 +1038,8 @@ Mac omits2620/2625; Story uses production guards.
 
 Coronas: [tests](hud-sizing.md#world-light-coronas).
 
-[Linux ARM64 build/tests](build-test-continuation.md#linux-arm64).
+[ARM64](build-test-continuation.md#linux-arm64).
 
-[Linux installer/CPU](linux-launcher-architecture.md).
+[Linux](linux-launcher-architecture.md).
+
+[Upgrades](launcher-deck.md).

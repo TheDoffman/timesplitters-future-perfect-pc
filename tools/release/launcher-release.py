@@ -112,8 +112,9 @@ def allowed_file(name, platform):
     if platform == 'windows-x64':
         return name in ('TimeSplitters Launcher.exe', 'Bin/TimeSplitters.App.exe')
     if platform in ('linux-x64', 'linux-arm64'):
-        return name in ('TimeSplitters.Launcher', 'Support/Launcher/application.json',
-                        'Support/Launcher/SteamDeck.txt') or (
+        # Keep new releases installable by pre-redesign native updaters.
+        # Current clients still accept the old 1.8.x guide path for repair.
+        return name in ('TimeSplitters.Launcher', 'Support/Launcher/application.json') or (
             name.startswith('Support/Launcher/Licenses/') and name.endswith('.txt'))
     prefix = 'TimeSplitters Launcher.app/Contents/'
     return name in (prefix+'Info.plist', prefix+'MacOS/TimeSplitters.Launcher',

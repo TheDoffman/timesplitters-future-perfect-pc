@@ -1,6 +1,7 @@
 #define RECOMP_TLS _Thread_local
 #define TSFP_MENU_MOUSE_TEST
 #include "pc_menu_mouse.h"
+#include "pc_text_input.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -13,7 +14,9 @@ typedef struct GuestRegisters { uint32_t sp,c,d,di; } GuestRegisters;
 static void save_registers(GuestRegisters *r) { r->sp=g_esp;r->c=g_ecx;r->d=g_edx;r->di=g_edi; }
 static void restore_registers(GuestRegisters *r) { g_esp=r->sp;g_ecx=r->c;g_edx=r->d;g_edi=r->di; }
 static int guest_writable(uint32_t p,unsigned n) { return p>=0x1000 && p<sizeof memory && n<=sizeof memory-p; }
-void pc_controls_text_mode(uint32_t owner) {(void)owner;}
+static PcTextInput text_queue;
+void pc_controls_text_mode(uint32_t owner) {pc_text_session(&text_queue,owner);}
+void pc_controls_text_release(uint32_t owner){pc_text_release(&text_queue,owner);}
 unsigned pc_controls_text_event(uint32_t owner) {(void)owner;return 0;}
 void sub_0007DB20(void) {} void sub_0007C410(void) {}
 void sub_0007C300(void) {} void sub_0007C390(void) {}
@@ -45,6 +48,9 @@ static unsigned slider_mix_index,slider_mix_value;
 static void menu_slider_audio_mix_pointer(unsigned i,float x,float left,float width)
 {slider_mix_index=i;slider_mix_value=pc_menu_slider_value(x,left,width,100);}
 static unsigned slider_keyboard;
+static unsigned slider_chat_option,slider_chat_value;
+static void menu_slider_chat_pointer(unsigned option,float x,float left,float width)
+{slider_chat_option=option;slider_chat_value=pc_menu_slider_value(x,left,width,option?255:75);}
 static void menu_slider_keyboard_pointer(float x,float left,float width)
 { slider_keyboard=pc_menu_slider_value(x,left,width,1000); }
 static unsigned character_previews;
@@ -639,6 +645,9 @@ static void character_tests(void)
 
 int main(void)
 {
+    MenuSliderTrack chat_track={.x=0,.w=100};
+    menu_slider_set(&chat_track,MENU_CHAT_SIZE,100);CHECK(slider_chat_option==0 && slider_chat_value==75);
+    menu_slider_set(&chat_track,MENU_CHAT_OPACITY,100);CHECK(slider_chat_option==1 && slider_chat_value==255);
     const uint32_t m=0x2000,item=0x3000,v=0x4000;
     float x,y;
     PcMenuPointer p={960,540,1920,1080,1,0,0,0};
@@ -659,6 +668,24 @@ int main(void)
     CHECK(pc_menu_mouse_position(p,16.f/9,640,480,&x,&y) && x==320 && y==340);
 
     g_xbox_mem_offset=(intptr_t)memory;
+    /* Ordinary guest ticks must not dismiss a host chat editor. */
+    pc_controls_text_mode(0x54414843u);
+    WORD_AT(0x79094c)=0;
+    for(unsigned tick=0;tick<120;tick++)pc_display_menu_mouse_mode();
+    CHECK(text_queue.owner==0x54414843u);
+    WORD_AT(m+0x1b0)=3;
+    for(unsigned tick=0;tick<120;tick++)menu_text_focus(m);
+    CHECK(text_queue.owner==0x54414843u);
+    /* A real guest keyboard can take over, but its later cleanup may only
+     * release that keyboard, even if chat has since acquired the queue. */
+    WORD_AT(m+0x178)=item;WORD_AT(item+0x38)=0x7db20;
+    menu_text_focus(m);CHECK(text_queue.owner==m);
+    pc_controls_text_mode(0x54414843u);pc_text_character(&text_queue,'x');
+    WORD_AT(item+0x38)=0;menu_text_focus(m);
+    CHECK(text_queue.owner==0x54414843u && pc_text_get(&text_queue)=='x');
+    WORD_AT(item+0x38)=0x7db20;menu_text_focus(m);
+    pc_display_menu_mouse_mode();CHECK(!text_queue.owner);
+    WORD_AT(item+0x38)=0;
     WORD_AT(0x79094c)=101;WORD_AT(0x7e71c8)=v;
     WORD_AT(0x4e8cf0)=640;WORD_AT(0x4e8cf4)=480;
     WORD_AT(v+4)=640;WORD_AT(v+0x18)=480;

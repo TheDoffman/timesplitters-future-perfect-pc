@@ -1,3 +1,5 @@
+[Multiplayer chat](../development/multiplayer-chat.md): Communications size/opacity sliders share native pointer capture; debounce/release saves, Back flush and rollback preserve root `chat` values. Duration stays a dropdown. Session/serial expiry and atomic Windows/SDL text ownership remain unchanged.
+
 [605](terminal-confirmation.md).
 [Bob](weapon-bob.md), [Exit](pause-settings.md), [Turn](controls-options.md).
 [V-Sync](video-options.md); [229](gladiator-selection.md). [Doors](network-doors.md).

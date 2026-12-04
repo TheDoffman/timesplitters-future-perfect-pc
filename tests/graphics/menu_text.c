@@ -17,6 +17,7 @@ enum { MENU=0x1000, BUFFER=0x2000, DONE=0x3000, LETTER=0x4000 };
 static PcTextInput queue;
 static int focused=1,accepted,cancelled,insertions,refreshes;
 void pc_controls_text_mode(uint32_t owner){pc_text_session(&queue,owner);}
+void pc_controls_text_release(uint32_t owner){pc_text_release(&queue,owner);}
 unsigned pc_controls_text_event(uint32_t owner){return owner==queue.owner?pc_text_get(&queue):0;}
 static int guest_writable(uint32_t p,size_t n){return p>=0x1000 && p<sizeof memory && n<=sizeof memory-p;}
 typedef struct GuestRegisters { uint32_t a,b,c,d,si,sp,di,bp; } GuestRegisters;

@@ -150,6 +150,19 @@ public static class LauncherSettingsChecks
         Directory.CreateDirectory(temp);
         try
         {
+            Test("online chat keys share defaults, preserve conflicts and round trip",()=>{
+                int all=Array.IndexOf(GameSettings.Actions,"chat_all"),team=Array.IndexOf(GameSettings.Actions,"chat_team");
+                Require(all>=0 && team>=0 && GameSettings.Labels[all]=="All Chat" && GameSettings.Labels[team]=="Team Chat");
+                var fresh=GameSettings.Load(Root("chat-fresh"),null);
+                Require(GameSettings.KeyCode(fresh.Binding(all)[0])=='Y' && GameSettings.KeyCode(fresh.Binding(team)[0])=='U');
+                var r=Root("chat-legacy");Put(r,"Settings/pc-controls.json","{\"future_option\":\"preserve\",\"controllers\":[{\"port\":1,\"device\":\"keyboard\",\"bindings\":{\"y\":\"key:Y\"}}]}");
+                var model=GameSettings.Load(r,null);Require(GameSettings.KeyCode(model.Binding(all)[0])=='T' && GameSettings.KeyCode(model.Binding(3)[0])=='Y');
+                model.Assign(all,0,'K',false);model.Assign(team,0,'L',false);model.Save();
+                model=GameSettings.Load(r,null);Require(GameSettings.KeyCode(model.Binding(all)[0])=='K' && GameSettings.KeyCode(model.Binding(team)[0])=='L');
+                Require(Read(r,"Settings/pc-controls.json").Contains("future_option"));
+                var none=Root("chat-unbound");Put(none,"Settings/pc-controls.json","{\"controllers\":[{\"port\":1,\"device\":\"keyboard\",\"bindings\":{\"chat_all\":\"none\",\"chat_team\":\"none\"}}]}");
+                model=GameSettings.Load(none,null);Require(model.Binding(all)[0]=="none" && model.Binding(team)[0]=="none");
+            });
             Test("local player assignments are exclusive and preserve bindings",()=>{
                 var r=Root("local-players");var m=GameSettings.Load(r,null);
                 m.Assign(2,0,'T',true);
@@ -175,7 +188,7 @@ public static class LauncherSettingsChecks
                 var r=Root("weapon-slots");
                 Put(r,"Settings/pc-controls.json","{\"controllers\":[{\"port\":1,\"device\":\"keyboard\",\"bindings\":{\"white\":\"key:1\",\"black\":\"key:2\",\"x\":\"key:3\"}}]}");
                 var m=GameSettings.Load(r,null);
-                Require(GameSettings.Actions.Length==37 && GameSettings.Labels.Length==37);
+                Require(GameSettings.Actions.Length==39 && GameSettings.Labels.Length==39);
                 Require(GameSettings.KeyCode(m.Binding(4)[0])=='X' && GameSettings.KeyCode(m.Binding(5)[0])=='Z');
                 Require(GameSettings.KeyCode(m.Binding(24)[0])=='1' && GameSettings.KeyCode(m.Binding(25)[0])=='2');
                 Require(m.Binding(26)[0]=="none" && GameSettings.KeyCode(m.Binding(2)[0])=='3');

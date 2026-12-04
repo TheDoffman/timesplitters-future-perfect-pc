@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "loaderSha256": "9243c4c4d3a7257da95ce34f5a8d125c214a4ef59924fcde44d0489cf23c7e77",
+  "loaderSha256": "041aa7b121f9af70b9a7fcee139c7da5b5d651b1cc488d428af4aea0d7ce852b",
   "patches": [
     {
       "name": "0010-dsound-audio-timing.patch",
@@ -3999,6 +3999,14 @@
       "name": "2990-rollback-control-presets.patch",
       "path": "patches/input/2990-rollback-control-presets.patch",
       "sha256": "875b6dae4a6f7c077f2c87e9ee70bd840ff9f172fa2a0aadbabc89f2a88f7c08",
+      "targets": [
+        "src/input/input_bindings.c"
+      ]
+    },
+    {
+      "name": "3070-multiplayer-chat-bindings.patch",
+      "path": "patches/input/3070-multiplayer-chat-bindings.patch",
+      "sha256": "22a7e7b3a8db2dbca1ef6dfe5d4d165d7d508a90881577e0c2083452168c9a5f",
       "targets": [
         "src/input/input_bindings.c"
       ]

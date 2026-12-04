@@ -60,6 +60,7 @@ class NativeArcade:
         self.match_info = None
         self.roster_info = None
         self.roster_at = -10
+        self.chat_report_at = -10
         self.offer = None
         self.ack = None
         self.leaving = self.departed = False
@@ -76,6 +77,7 @@ class NativeArcade:
             bridge = self.bridge
             bridge.migration_frozen = reply['phase'] in ('preparing', 'closed')
             if changed:
+                if getattr(bridge,'chat',None):bridge.chat.invalidate_roster()
                 bridge.ready.clear()
                 bridge.host_sequence = -1
                 bridge.pending_pings.clear();bridge.latencies.clear()
@@ -175,6 +177,10 @@ class NativeArcade:
             status = self.status
             body = dict(compatibility=compatibility, epoch=status['epoch'],
                         native_counter=self.counter, active=self.active, native_peer=self.native_peer)
+            if (status.get('chat_observer') is True and status['host_peer']==self.bridge.peer_id
+                    and self.bridge.clock()-self.chat_report_at>=1):
+                self.chat_report_at=self.bridge.clock()
+                body['live_chat']={**self.bridge.chat.observer(),'round_id':status['match_id']}
             if self.match_info and status['host_peer'] == self.bridge.peer_id:
                 body['match_info'] = dict(self.match_info)
             if (self.roster_info and status['host_peer']==self.bridge.peer_id

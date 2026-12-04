@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 #include "pc_binding_capture.h"
 #include "pc_keyboard_menu_model.h"
 int main(void) {
@@ -27,8 +28,10 @@ int main(void) {
     pc_binding_capture_begin(&c,50000);pc_binding_capture_step(&c,keys,1,50001);
     pc_binding_capture_key(&c,0xa3);assert(c.event==0x12); /* Right Ctrl shares Ctrl. */
     assert(sizeof pc_keyboard_action_labels/sizeof pc_keyboard_action_labels[0]==PC_ACTION_COUNT);
+    assert(PC_KEYBOARD_GROUP_COUNT==5 && !strcmp(pc_keyboard_group_names[4],"Communications"));
+    assert(pc_keyboard_groups[4][0]==PC_CHAT_ALL_ACTION && pc_keyboard_groups[4][1]==PC_CHAT_TEAM_ACTION && pc_keyboard_groups[4][2]==-1);
     int seen[PC_ACTION_COUNT]={0};
-    for(int g=0;g<4;g++)for(int i=0;i<12;i++) {
+    for(int g=0;g<PC_KEYBOARD_GROUP_COUNT;g++)for(int i=0;i<12;i++) {
         int action=pc_keyboard_groups[g][i];if(action>=0){assert(action<PC_ACTION_COUNT);seen[action]++;}
     }
     for(int i=0;i<PC_ACTION_COUNT;i++)assert(seen[i]==1);
